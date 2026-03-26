@@ -1,0 +1,8 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "esModuleInterop": true,
+    "importHelpers": true
+  },
+  "include": ["src/**/*.ts", "../../libs/shared-types/src/**/*.ts"]
+}

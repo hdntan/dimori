@@ -1,0 +1,17 @@
+node_modules
+dist
+build
+coverage
+.next
+.cache
+*.lock
+bun.lockb
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+.cursor
+
+
+/.nx/cache
+/.nx/workspace-data
