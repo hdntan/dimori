@@ -1,0 +1,79 @@
+import { useState } from 'react';
+
+import { t } from '@lingui/macro';
+
+import { Button } from '@frontend/components/Button';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@frontend/components/Dialog';
+import { useCreateProject } from '@frontend/hooks/useProjects';
+
+type Props = {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  workspaceId: string;
+};
+
+export const CreateProjectDialog = ({ open, onOpenChange, workspaceId }: Props) => {
+  const [name, setName] = useState('');
+  const [description, setDescription] = useState('');
+  const createProject = useCreateProject();
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      await createProject.mutateAsync({ workspaceId, name, description: description || undefined });
+      setName('');
+      setDescription('');
+      onOpenChange(false);
+    } catch {
+      // error handled by mutation
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{t`Create Project`}</DialogTitle>
+          <DialogDescription>{t`Add a new project to manage its services and credentials.`}</DialogDescription>
+        </DialogHeader>
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="space-y-2">
+            <label htmlFor="project-name" className="text-sm font-medium">{t`Name`}</label>
+            <input
+              id="project-name"
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              required
+              autoFocus
+              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              placeholder={t`e.g., E-commerce Platform`}
+            />
+          </div>
+
+          <div className="space-y-2">
+            <label htmlFor="project-desc" className="text-sm font-medium">{t`Description`}</label>
+            <textarea
+              id="project-desc"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              rows={3}
+              className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              placeholder={t`Optional description...`}
+            />
+          </div>
+
+          <div className="flex justify-end gap-3">
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+              {t`Cancel`}
+            </Button>
+            <Button type="submit" disabled={!name.trim() || createProject.isPending}>
+              {createProject.isPending ? t`Creating...` : t`Create`}
+            </Button>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+};

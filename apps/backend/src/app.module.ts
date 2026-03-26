@@ -1,9 +1,16 @@
+import { ActivityModule } from '@backend/activity/activity.module';
 import { AppController } from '@backend/app.controller';
 import { AppService } from '@backend/app.service';
+import { AuthModule } from '@backend/auth/auth.module';
+import { JwtAuthGuard } from '@backend/auth/jwt-auth.guard';
 import { HealthModule } from '@backend/health/health.module';
+import { ProjectServicesModule } from '@backend/project-services/project-services.module';
+import { ProjectsModule } from '@backend/projects/projects.module';
 import { SupabaseModule } from '@backend/supabase/supabase.module';
+import { VaultModule } from '@backend/vault/vault.module';
 import { Module } from '@nestjs/common';
-import { ConfigModule } from '@nestjs/config';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { APP_GUARD, Reflector } from '@nestjs/core';
 
 @Module({
   imports: [
@@ -14,8 +21,22 @@ import { ConfigModule } from '@nestjs/config';
     }),
     HealthModule,
     SupabaseModule,
+    AuthModule,
+    VaultModule,
+    ProjectsModule,
+    ProjectServicesModule,
+    ActivityModule,
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [
+    AppService,
+    {
+      provide: APP_GUARD,
+      useFactory: (reflector: Reflector, configService: ConfigService) => {
+        return new JwtAuthGuard(reflector, configService);
+      },
+      inject: [Reflector, ConfigService],
+    },
+  ],
 })
 export class AppModule {}

@@ -1,15 +1,44 @@
-import { createBrowserRouter, createRoutesFromElements, Route } from 'react-router';
+import { createBrowserRouter, createRoutesFromElements, Navigate, Route } from 'react-router';
 
+import { AuthLayout } from '@frontend/pages/auth/layout';
+import { LoginPage } from '@frontend/pages/auth/login/page';
+import { RegisterPage } from '@frontend/pages/auth/register/page';
+import { DashboardLayout } from '@frontend/pages/dashboard/layout';
+import { ProjectsPage } from '@frontend/pages/dashboard/projects/page';
+import { ProjectDetailPage } from '@frontend/pages/dashboard/projects/detail/page';
 import { ErrorPage } from '@frontend/pages/error/page';
 import { HomeLayout } from '@frontend/pages/home/layout';
 import { HomePage } from '@frontend/pages/home/page';
 import { Providers } from '@frontend/providers';
+import { AuthGuard } from '@frontend/router/guards/AuthGuard';
+import { GuestGuard } from '@frontend/router/guards/GuestGuard';
 
 export const routes = createRoutesFromElements(
   <Route element={<Providers />}>
     <Route errorElement={<ErrorPage />}>
       <Route element={<HomeLayout />}>
         <Route path="/" element={<HomePage />} />
+      </Route>
+
+      <Route path="auth">
+        <Route element={<AuthLayout />}>
+          <Route element={<GuestGuard />}>
+            <Route path="login" element={<LoginPage />} />
+            <Route path="register" element={<RegisterPage />} />
+          </Route>
+        </Route>
+        <Route index element={<Navigate replace to="/auth/login" />} />
+      </Route>
+
+      <Route path="dashboard">
+        <Route element={<AuthGuard />}>
+          <Route element={<DashboardLayout />}>
+            <Route index element={<Navigate replace to="/dashboard/projects" />} />
+            <Route path="projects" element={<ProjectsPage />} />
+          </Route>
+          {/* Project detail — no DashboardLayout for full-width */}
+          <Route path="projects/:id" element={<ProjectDetailPage />} />
+        </Route>
       </Route>
     </Route>
   </Route>

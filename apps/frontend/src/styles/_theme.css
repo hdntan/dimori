@@ -39,6 +39,11 @@
     --success: var(--emerald-500);
     --success-accent: var(--emerald-400);
     --success-foreground: var(--emerald-50);
+
+    /* Vault */
+    --vault-locked-blur: 8px;
+    --vault-unlock-color: 142 71% 45%;
+    --vault-unlock-duration: 800ms;
   }
 
   .dark {

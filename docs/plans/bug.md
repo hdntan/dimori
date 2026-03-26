@@ -18,21 +18,21 @@ These are issues that will surface when stripping the codebase. Fix them as part
 **Found by:** Refactor audit
 **Problem:** `003_enable_clerk_rls.sql` doesn't just enable RLS — it DROPs and recreates `workspaces`, `workspace_members`, AND creates `git_integrations` + `repositories` tables with all their RLS policies. Deleting migration 002 and keeping 003 means git/repo tables still get created. Deleting 003 means you lose the workspace table recreation and the `update_updated_at_column()` function.
 **Fix:** You CANNOT just delete individual migrations — they're sequential and interdependent. Instead:
-- [ ] Create a new single clean migration `000_clean_foundation.sql` that combines the infrastructure parts of 000, 001, 003, 004, 005 — WITHOUT git_integrations, repositories, cursor_rules, or AI tables
-- [ ] Delete ALL old migrations (000-011)
+- [x] Create a new single clean migration `000_clean_foundation.sql` that combines the infrastructure parts of 000, 001, 003, 004, 005 — WITHOUT git_integrations, repositories, cursor_rules, or AI tables
+- [x] Delete ALL old migrations (000-011)
 - [ ] The clean migration should create: `update_updated_at_column()` function, `workspace_role` enum, `workspaces` table, `workspace_members` table, all workspace RLS policies, `private` schema SECURITY DEFINER helpers
-- [ ] Run `supabase db reset` to verify it applies cleanly
-- [ ] Update `refactor.md` task REF-24/REF-25 accordingly
+- [x] Run `supabase db reset` to verify it applies cleanly
+- [x] Update `refactor.md` task REF-24/REF-25 accordingly
 
 #### RBUG-2: `supabase.service.ts` is tightly coupled to Clerk naming — confusing after refactor [BACKEND]
 **Found by:** Refactor audit
 **Problem:** `SupabaseService` has method `getClientWithClerkToken()`, comments like "Supabase Service with Clerk Integration", and error messages saying "Clerk token is required." After removing Clerk, these names are misleading. The method itself works fine with ANY JWT token (Supabase auth, custom JWT), but the naming will confuse anyone reading the code.
 **Fix:** Rename during refactor:
-- [ ] Rename `getClientWithClerkToken(clerkToken)` → `getClientWithToken(token)`
-- [ ] Update all JSDoc comments: remove "Clerk" references, say "JWT token" instead
-- [ ] Update error message: "Clerk token is required" → "Auth token is required"
-- [ ] Update constructor log: "Supabase service initialized with Clerk integration" → "Supabase service initialized"
-- [ ] Remove Clerk documentation URL from comments
+- [x] Rename `getClientWithClerkToken(clerkToken)` → `getClientWithToken(token)`
+- [x] Update all JSDoc comments: remove "Clerk" references, say "JWT token" instead
+- [x] Update error message: "Clerk token is required" → "Auth token is required"
+- [x] Update constructor log: "Supabase service initialized with Clerk integration" → "Supabase service initialized"
+- [x] Remove Clerk documentation URL from comments
 - [ ] Keep `getServiceRoleClient()` and `getClient()` as-is
 - [ ] **Impacts `backend.md`**: All backend tasks reference `getClientWithClerkToken()` — update to `getClientWithToken()`
 
@@ -44,15 +44,15 @@ These are issues that will surface when stripping the codebase. Fix them as part
 **Found by:** Refactor audit
 **Problem:** `apps/frontend/src/pages/home/components/Header.tsx` imports `useAuth` from `@clerk/clerk-react` and uses `isSignedIn` to conditionally show "Get Started" button. After removing the Clerk package (REF-1), this file will fail to compile.
 **Fix:** Rewrite Header during REF-23:
-- [ ] Remove `useAuth` import
-- [ ] Remove `isSignedIn` conditional — always show "Get Started" button (or link to `/dashboard`)
-- [ ] Remove `Link to="/auth/login"` — change to `/dashboard` or `/dashboard/projects`
+- [x] Remove `useAuth` import
+- [x] Remove `isSignedIn` conditional — always show "Get Started" button (or link to `/dashboard`)
+- [x] Remove `Link to="/auth/login"` — change to `/dashboard` or `/dashboard/projects`
 
 #### RBUG-4: `api-client.ts` imports `useAuth` from `@clerk/clerk-react` — will crash [FRONTEND]
 **Found by:** Refactor audit
 **Problem:** `useApiClient()` hook uses `const { getToken } = useAuth()` from Clerk. After package removal, this breaks. The `ApiClient` class itself is fine — it's a generic HTTP client. Only the hook that injects the Clerk token is the problem.
 **Fix:** During REF-22:
-- [ ] Remove `useAuth` import from `@clerk/clerk-react`
+- [x] Remove `useAuth` import from `@clerk/clerk-react`
 - [ ] Replace `useApiClient()` with a version that returns `ApiClient` with a no-op `getToken` (returns `null`)
 - [ ] Add `// TODO: Replace with Supabase auth token injection` comment
 - [ ] The `ApiClient` class, `ApiError`, `ApiResponse` interface — all stay unchanged
@@ -62,13 +62,13 @@ These are issues that will surface when stripping the codebase. Fix them as part
 **Found by:** Refactor audit
 **Problem:** After refactoring to a project management tool, the app name is still "CursorRulesCraft."
 **Fix:** During REF-28:
-- [ ] Change `APP_NAME` to `'Dimori'` (the actual project name from package.json)
+- [x] Change `APP_NAME` to `'Dimori'` (the actual project name from package.json)
 
 #### RBUG-6: `git_provider` enum created in migration 003 — orphaned after removing git tables [DB]
 **Found by:** Refactor audit
 **Problem:** Migration 003 creates the `git_provider` enum (`GITHUB`, `GITLAB`, `BITBUCKET`). After removing all git-related tables, this enum is orphaned in the database. Not harmful but clutters the schema.
 **Fix:** Don't include `git_provider` enum in the new clean migration (RBUG-1 fix):
-- [ ] Omit `CREATE TYPE git_provider` from `000_clean_foundation.sql`
+- [x] Omit `CREATE TYPE git_provider` from `000_clean_foundation.sql`
 - [ ] If the enum is referenced anywhere in kept code, remove those references
 
 ---
@@ -79,8 +79,8 @@ These are issues that will surface when stripping the codebase. Fix them as part
 **Found by:** Refactor audit
 **Problem:** `apps/frontend/src/locales/en-US/messages.po` and `vi-VN/messages.js` contain translations for cursor rules, repositories, AI generation, auth pages, etc. After deleting those pages, the catalogs have dead strings. Not a crash risk, but bloats the bundle.
 **Fix:** After all deletions:
-- [ ] Run `pnpm run lingui:extract` — this will mark removed strings as obsolete
-- [ ] Run `pnpm run lingui:compile` — recompiles catalogs without dead strings
+- [x] Run `pnpm run lingui:extract` — this will mark removed strings as obsolete
+- [x] Run `pnpm run lingui:compile` — recompiles catalogs without dead strings
 - [ ] Verify no warnings about missing translation references
 
 #### RBUG-8: `BadgeInput.tsx` may only be used by cursor rules feature [FRONTEND]
@@ -95,22 +95,22 @@ These are issues that will surface when stripping the codebase. Fix them as part
 **Problem:** `apps/frontend/vite.config.ts` may have optimizeDeps entries or aliases for `@clerk/clerk-react`, `ai-elements`, `@ai-sdk/*`, or other removed packages. Stale entries won't crash the build but could cause confusing warnings.
 **Fix:** During refactor verification (REF-32):
 - [ ] Read `vite.config.ts` — check `optimizeDeps.include`, `optimizeDeps.exclude`, `resolve.alias`
-- [ ] Remove any entries referencing deleted packages
-- [ ] Check `tsconfig.json` path aliases too — remove stale ones
+- [x] Remove any entries referencing deleted packages
+- [x] Check `tsconfig.json` path aliases too — remove stale ones
 
 #### RBUG-10: Webpack config for backend may reference removed modules [BACKEND]
 **Found by:** Refactor audit
 **Problem:** `apps/backend/webpack.config.cjs` may have entries or externals related to `@clerk/backend`, `@octokit/*`, `@ai-sdk/*`. Could cause build warnings.
 **Fix:** During REF-9:
 - [ ] Read `webpack.config.cjs` — check for stale externals or module references
-- [ ] Remove any entries for deleted packages
+- [x] Remove any entries for deleted packages
 
 #### RBUG-11: `workspace_members` RLS self-referential SELECT policy — known issue from migration 004 [DB]
 **Found by:** Refactor audit
 **Problem:** The workspace_members SELECT policy in migration 003 references itself (checking if user is a member by querying the same table), which causes an infinite RLS recursion. Migration 004 and 005 fix this with SECURITY DEFINER functions. The clean migration (RBUG-1) must include these fixes.
 **Fix:** When writing `000_clean_foundation.sql`:
-- [ ] Include the `private` schema and SECURITY DEFINER helpers from migration 005
-- [ ] Use the fixed RLS policies from migration 004 (not the broken ones from 003)
+- [x] Include the `private` schema and SECURITY DEFINER helpers from migration 005
+- [x] Use the fixed RLS policies from migration 004 (not the broken ones from 003)
 - [ ] The workspace_members SELECT policy must use `private.is_workspace_member()` not a self-referential subquery
 
 ---
@@ -121,8 +121,8 @@ These are issues that will surface when stripping the codebase. Fix them as part
 **Found by:** Refactor audit
 **Problem:** Constructor has `console.log('[SupabaseService] Constructor called')` and `console.log('Supabase URL:', ...)`. This is debug noise that shouldn't be in production. While cleaning up the file (RBUG-2), remove these.
 **Fix:**
-- [ ] Remove `console.log('[SupabaseService] Constructor called')`
-- [ ] Remove `console.log('Supabase URL:', ...)`
+- [x] Remove `console.log('[SupabaseService] Constructor called')`
+- [x] Remove `console.log('Supabase URL:', ...)`
 - [ ] Keep the `console.warn` for missing service role key (that's a valid warning)
 - [ ] Replace the success log with a NestJS `Logger` call if you want startup confirmation
 
@@ -130,7 +130,7 @@ These are issues that will surface when stripping the codebase. Fix them as part
 **Found by:** Refactor audit
 **Problem:** `getClient()` is marked DEPRECATED and just proxies to `getServiceRoleClient()` with a warning. After refactor, no code should be calling it. Remove the dead method.
 **Fix:**
-- [ ] Delete `getClient()` method entirely
+- [x] Delete `getClient()` method entirely
 - [ ] Grep for any remaining calls to `getClient()` — should be zero after feature deletion
 
 ---
@@ -145,17 +145,17 @@ These are issues that will surface when stripping the codebase. Fix them as part
 **Found by:** Auth design analysis
 **Problem:** RLS policies use `auth.jwt()->>'sub'` to extract user ID from the JWT. Supabase only parses JWTs signed with its own JWT secret. If the backend signs tokens with a different `JWT_SECRET`, Supabase will reject them and RLS will fail silently (all queries return empty).
 **Fix:** The `JWT_SECRET` env var MUST be set to Supabase's JWT secret (found in Supabase dashboard → Settings → API → JWT Secret, or from `supabase status` output).
-- [ ] Document in env.example: `JWT_SECRET=<copy from supabase status → JWT secret>`
-- [ ] In `auth.service.ts`: sign JWT with `{ sub: user.id, role: 'authenticated', aud: 'authenticated' }` — the `role` and `aud` claims are required by Supabase RLS
-- [ ] Test: after login, verify `getClientWithToken(jwt)` can query workspace_members (RLS works)
+- [x] Document in env.example: `JWT_SECRET=<copy from supabase status → JWT secret>`
+- [x] In `auth.service.ts`: sign JWT with `{ sub: user.id, role: 'authenticated', aud: 'authenticated' }` — the `role` and `aud` claims are required by Supabase RLS
+- [x] Test: after login, verify `getClientWithToken(jwt)` can query workspace_members (RLS works)
 
 #### ABUG-2: Password stored as bcrypt hash — but no salt rounds specified [BACKEND]
 **Found by:** Auth design analysis
 **Problem:** The plan says "bcrypt hash password" but doesn't specify salt rounds. Too low (< 10) is insecure; too high (> 14) causes slow logins.
 **Fix:**
-- [ ] Use bcrypt salt rounds = 12 (standard for 2024+, ~250ms per hash)
+- [x] Use bcrypt salt rounds = 12 (standard for 2024+, ~250ms per hash)
 - [ ] Define as constant: `const BCRYPT_SALT_ROUNDS = 12`
-- [ ] Document: do NOT change this after users exist (breaks existing password verification)
+- [x] Document: do NOT change this after users exist (breaks existing password verification)
 
 #### ABUG-3: No token refresh mechanism — users forced to re-login after expiry [FRONTEND]
 **Found by:** Auth design analysis
@@ -170,9 +170,9 @@ These are issues that will surface when stripping the codebase. Fix them as part
 **Found by:** Auth design analysis
 **Problem:** localStorage is accessible to any JavaScript on the page. If there's an XSS vulnerability, an attacker can steal the JWT. httpOnly cookies are more secure.
 **Fix (accept for v1, note for v2):**
-- [ ] For v1: keep localStorage (simpler, internal tool, team-only access)
+- [x] For v1: keep localStorage (simpler, internal tool, team-only access)
 - [ ] Add CSP headers to prevent XSS: `Content-Security-Policy: script-src 'self'`
-- [ ] Document as known tradeoff in plan — httpOnly cookie auth is a v2 improvement
+- [x] Document as known tradeoff in plan — httpOnly cookie auth is a v2 improvement
 - [ ] Never store the super password in localStorage (already handled — vault store is memory-only)
 
 ---
@@ -183,9 +183,9 @@ These are issues that will surface when stripping the codebase. Fix them as part
 **Found by:** Auth design analysis
 **Problem:** The existing workspace tables (`workspaces.owner_id`, `workspace_members.user_id`) store user IDs as TEXT (was Clerk string IDs). The new `users.id` is UUID. The `000_clean_foundation.sql` from RBUG-1 will create these columns. If they stay TEXT, you can store UUID as text, but FK constraints won't work.
 **Fix:** In the clean foundation migration:
-- [ ] Make `workspaces.owner_id` type UUID with FK to `users.id`
-- [ ] Make `workspace_members.user_id` type UUID with FK to `users.id`
-- [ ] Update RLS policies: `(auth.jwt()->>'sub')::uuid` (cast text to UUID)
+- [x] Make `workspaces.owner_id` type UUID with FK to `users.id`
+- [x] Make `workspace_members.user_id` type UUID with FK to `users.id`
+- [x] Update RLS policies: `(auth.jwt()->>'sub')::uuid` (cast text to UUID)
 - [ ] OR keep as TEXT and store UUID as text string (simpler, no FK, but less type-safe)
 - [ ] RECOMMENDATION: Use UUID + FK — proper referential integrity
 
@@ -193,7 +193,7 @@ These are issues that will surface when stripping the codebase. Fix them as part
 **Found by:** Auth design analysis
 **Problem:** `POST /auth/register` is public. An attacker could spam it to create thousands of accounts.
 **Fix (simple for v1):**
-- [ ] Accept tradeoff for internal tool — low risk if behind VPN/firewall
+- [x] Accept tradeoff for internal tool — low risk if behind VPN/firewall
 - [ ] Defer: proper rate limiting via middleware is a v2 feature
 
 ---
@@ -211,9 +211,9 @@ These are architectural bugs from the Design Review, Eng Review, and Outside Voi
 **Problem:** The original password change flow had 5 non-transactional steps. If the server crashes between "flip vault to new hash" and "copy v2 columns to primary," the vault points to new key but data is still encrypted with old key — unrecoverable.
 **Fix:** Use Postgres RPC `private.rotate_vault_key()` that atomically updates vault + swaps columns in ONE transaction.
 **Status:** Fixed in plan (see Section 2, Flow: Change Password)
-- [ ] Verify: `012_create_project_management.sql` includes `private.rotate_vault_key()` function
-- [ ] Verify: `vault.service.ts` calls RPC instead of sequential updates
-- [ ] Verify: Test #18 covers partial failure scenario
+- [x] Verify: `012_create_project_management.sql` includes `private.rotate_vault_key()` function
+- [x] Verify: `vault.service.ts` calls RPC instead of sequential updates
+- [x] Verify: Test #18 covers partial failure scenario
 
 #### BUG-2: Network timeout during encrypt/decrypt — no handling [BACKEND + FRONTEND]
 **Found by:** Eng Review, Test Plan failure modes
@@ -231,16 +231,16 @@ These are architectural bugs from the Design Review, Eng Review, and Outside Voi
 **Problem:** Original plan allowed all workspace members to SELECT from `workspace_vault`, exposing `password_hash` (bcrypt) and `password_salt` (PBKDF2). Neither is needed by the frontend — all verification happens server-side.
 **Fix:** Restrict `workspace_vault` RLS to owner-only SELECT. Frontend uses `GET /vault/status` endpoint which returns only `{ isConfigured: true/false }`.
 **Status:** Fixed in plan
-- [ ] Verify: RLS policy in migration is owner-only for SELECT
-- [ ] Verify: `GET /vault/status` endpoint does NOT return hash or salt
-- [ ] Verify: `POST /vault/verify` returns `{ valid, salt }` but vault.service fetches salt server-side (not from frontend)
+- [x] Verify: RLS policy in migration is owner-only for SELECT
+- [x] Verify: `GET /vault/status` endpoint does NOT return hash or salt
+- [x] Verify: `POST /vault/verify` returns `{ valid, salt }` but vault.service fetches salt server-side (not from frontend)
 
 #### BUG-4: Soft delete on projects + CASCADE on services = orphaned services [BACKEND]
 **Found by:** Outside Voice
 **Problem:** Projects use `deleted_at` soft delete, but `project_services` FK uses CASCADE delete. Soft delete (UPDATE deleted_at) doesn't trigger CASCADE, so services remain accessible after project is "deleted."
 **Fix:** Add `deleted_at` to `project_services` table. Implement app-level cascade soft delete in `ProjectsService.deleteProject()` — when soft-deleting a project, also soft-delete all its services.
 - [ ] Add `deleted_at TIMESTAMPTZ` to `project_services` table in migration
-- [ ] Change FK constraint: remove CASCADE, add SET NULL or keep RESTRICT
+- [x] Change FK constraint: remove CASCADE, add SET NULL or keep RESTRICT
 - [ ] `ProjectsService.deleteProject()`: soft-delete project + UPDATE all services SET deleted_at = now()
 - [ ] `ProjectServicesService.getProjectServices()`: filter WHERE deleted_at IS NULL
 - [ ] RLS SELECT policy: add `AND deleted_at IS NULL` check for project_services
@@ -249,9 +249,9 @@ These are architectural bugs from the Design Review, Eng Review, and Outside Voi
 **Found by:** Eng Review, Performance issue
 **Problem:** Every encrypt/decrypt call runs PBKDF2 with 600K iterations (CPU-bound, ~0.5-1s). Concurrent requests from multiple users can saturate the Node.js libuv thread pool (default 4 threads), making the server unresponsive.
 **Fix:** Batch-decrypt endpoint (already in plan) reduces the problem for single-project views. For broader protection, consider increasing `UV_THREADPOOL_SIZE` env var.
-- [ ] Verify: batch-decrypt endpoint is implemented (one PBKDF2 per project view)
+- [x] Verify: batch-decrypt endpoint is implemented (one PBKDF2 per project view)
 - [ ] Add `UV_THREADPOOL_SIZE=16` to `.env` example and backend startup
-- [ ] Document in CLAUDE.md: "Encrypt/decrypt endpoints are CPU-intensive due to PBKDF2. Batch-decrypt minimizes derivations."
+- [x] Document in CLAUDE.md: "Encrypt/decrypt endpoints are CPU-intensive due to PBKDF2. Batch-decrypt minimizes derivations."
 
 ---
 
@@ -262,19 +262,19 @@ These are architectural bugs from the Design Review, Eng Review, and Outside Voi
 **Problem:** Plan defines `updated_at TIMESTAMPTZ` on all 3 tables but the original plan didn't create `BEFORE UPDATE` triggers using `update_updated_at_column()`. Without triggers, `updated_at` always equals `created_at`, breaking the "2h ago" / "1d ago" display in the projects table.
 **Fix:** Add triggers in migration.
 **Status:** Fixed in plan (see Section 2, Additional Fixes)
-- [ ] Verify: migration includes `CREATE TRIGGER update_projects_updated_at ...`
-- [ ] Verify: migration includes `CREATE TRIGGER update_project_services_updated_at ...`
-- [ ] Verify: migration includes `CREATE TRIGGER update_workspace_vault_updated_at ...`
+- [x] Verify: migration includes `CREATE TRIGGER update_projects_updated_at ...`
+- [x] Verify: migration includes `CREATE TRIGGER update_project_services_updated_at ...`
+- [x] Verify: migration includes `CREATE TRIGGER update_workspace_vault_updated_at ...`
 
 #### BUG-7: RLS helper functions `can_access_project` / `can_admin_project` undefined [BACKEND]
 **Found by:** Outside Voice
 **Problem:** `project_services` RLS policies reference `private.can_access_project()` and `private.can_admin_project()`, but these functions don't exist yet. They need to resolve workspace_id through a projects->workspace join, which must be done carefully inside SECURITY DEFINER to avoid RLS circular recursion (same issue fixed in migration 005).
 **Fix:** Define both functions in migration, following the exact pattern from the SECURITY DEFINER helpers.
-- [ ] Create `private.can_access_project(user_id TEXT, project_id UUID)` — joins projects to check workspace membership
-- [ ] Create `private.can_admin_project(user_id TEXT, project_id UUID)` — joins projects to check workspace admin
-- [ ] GRANT EXECUTE to `authenticated` role
-- [ ] Test: verify function works (member can access, non-member cannot)
-- [ ] Test: verify no RLS recursion
+- [x] Create `private.can_access_project(user_id TEXT, project_id UUID)` — joins projects to check workspace membership
+- [x] Create `private.can_admin_project(user_id TEXT, project_id UUID)` — joins projects to check workspace admin
+- [x] GRANT EXECUTE to `authenticated` role
+- [x] Test: verify function works (member can access, non-member cannot)
+- [x] Test: verify no RLS recursion
 
 #### BUG-8: `credentials_encrypted` plaintext schema undefined [BACKEND + FRONTEND]
 **Found by:** Outside Voice
@@ -290,8 +290,8 @@ These are architectural bugs from the Design Review, Eng Review, and Outside Voi
 **Problem:** The plan's router JSX shows project routes as siblings of `DashboardLayout` but not nested under the `<Route path="dashboard">` parent. This would make routes resolve to `/projects/:id` at the root instead of `/dashboard/projects/:id`.
 **Fix:** Ensure routes are nested under the `<Route path="dashboard">` wrapper.
 **Status:** Fixed in plan (see Section 2, Additional Fixes)
-- [ ] Verify: ProjectsPage route is under `<Route path="dashboard">` -> `<Route element={<AuthGuard />}>` -> `<Route element={<DashboardLayout />}>`
-- [ ] Verify: ProjectDetailPage route is under `<Route path="dashboard">` -> `<Route element={<AuthGuard />}>` (outside DashboardLayout)
+- [x] Verify: ProjectsPage route is under `<Route path="dashboard">` -> `<Route element={<AuthGuard />}>` -> `<Route element={<DashboardLayout />}>`
+- [x] Verify: ProjectDetailPage route is under `<Route path="dashboard">` -> `<Route element={<AuthGuard />}>` (outside DashboardLayout)
 
 #### BUG-10: No concurrency control on encrypt/decrypt writes [BACKEND + FRONTEND]
 **Found by:** Outside Voice

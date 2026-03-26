@@ -165,8 +165,10 @@ export class ApiClient {
 }
 
 export function useApiClient() {
-  // TODO: Replace with auth token injection from useAuthStore
   return useMemo(() => {
-    return new ApiClient(API_BASE_URL, () => Promise.resolve(null));
+    return new ApiClient(API_BASE_URL, () => {
+      const token = localStorage.getItem('auth-token');
+      return Promise.resolve(token);
+    });
   }, []);
 }

@@ -1,0 +1,141 @@
+import { useState } from 'react';
+
+import { t } from '@lingui/macro';
+import { ArrowLeftIcon, PlusIcon } from '@phosphor-icons/react';
+import { motion } from 'framer-motion';
+import { Link, useParams } from 'react-router';
+
+import { Badge } from '@frontend/components/Badge';
+import { Button } from '@frontend/components/Button';
+import { ScrollArea } from '@frontend/components/ScrollArea';
+import { useProject } from '@frontend/hooks/useProjects';
+import { useProjectServices } from '@frontend/hooks/useProjectServices';
+import { useVaultStore } from '@frontend/stores/vault';
+import { cn } from '@frontend/lib/utils';
+import type { ProjectService } from '@frontend/types/project';
+
+import { ServiceDetailPanel } from './_components/ServiceDetailPanel';
+import { ServiceListItem } from './_components/ServiceListItem';
+
+export const ProjectDetailPage = () => {
+  const { id } = useParams<{ id: string }>();
+  const { data: project, isLoading: projectLoading, error: projectError } = useProject(id);
+  const { data: services, isLoading: servicesLoading } = useProjectServices(id);
+  const [selectedServiceId, setSelectedServiceId] = useState<string | null>(null);
+  const vaultUnlocked = useVaultStore((s) => s.isUnlocked);
+
+  const selectedService = services?.find((s: ProjectService) => s.id === selectedServiceId);
+
+  if (projectLoading) {
+    return (
+      <div className="space-y-4 p-6">
+        <div className="h-8 w-48 animate-pulse rounded bg-muted" />
+        <div className="h-4 w-96 animate-pulse rounded bg-muted" />
+        <div className="mt-8 flex gap-4">
+          <div className="h-[60vh] w-[280px] animate-pulse rounded-lg bg-muted" />
+          <div className="h-[60vh] flex-1 animate-pulse rounded-lg bg-muted" />
+        </div>
+      </div>
+    );
+  }
+
+  if (projectError || !project) {
+    return (
+      <div className="flex flex-col items-center justify-center py-20">
+        <p className="text-destructive">{t`Failed to load project`}</p>
+        <Button asChild variant="outline" className="mt-4">
+          <Link to="/dashboard/projects">{t`Back to Projects`}</Link>
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex h-screen flex-col">
+      {/* Header */}
+      <div className="flex items-center gap-4 border-b border-border px-6 py-4">
+        <Button asChild variant="ghost" size="icon">
+          <Link to="/dashboard/projects">
+            <ArrowLeftIcon size={20} />
+          </Link>
+        </Button>
+        <div className="flex-1">
+          <div className="flex items-center gap-3">
+            <h1 className="text-xl font-bold">{project.name}</h1>
+            <Badge variant={project.status === 'ACTIVE' ? 'success' : 'secondary'}>{project.status}</Badge>
+          </div>
+          {project.description && (
+            <p className="mt-1 text-sm text-muted-foreground">{project.description}</p>
+          )}
+        </div>
+        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+          {vaultUnlocked ? (
+            <Badge variant="success" outline>{t`Vault Unlocked`}</Badge>
+          ) : (
+            <Badge variant="secondary" outline>{t`Vault Locked`}</Badge>
+          )}
+        </div>
+      </div>
+
+      {/* Master-detail split */}
+      <div className="flex flex-1 overflow-hidden">
+        {/* Service list panel (left) */}
+        <div className="w-[280px] shrink-0 border-r border-border">
+          <div className="flex items-center justify-between border-b border-border px-4 py-3">
+            <span className="text-sm font-medium text-muted-foreground">{t`Services`}</span>
+            <Button variant="ghost" size="icon" className="h-7 w-7">
+              <PlusIcon size={16} />
+            </Button>
+          </div>
+
+          <ScrollArea className="h-[calc(100vh-180px)]">
+            {servicesLoading && (
+              <div className="space-y-2 p-3">
+                {Array.from({ length: 4 }).map((_, i) => (
+                  <div key={i} className="h-12 animate-pulse rounded-md bg-muted" />
+                ))}
+              </div>
+            )}
+
+            {!servicesLoading && (!services || services.length === 0) && (
+              <div className="flex flex-col items-center justify-center px-4 py-12 text-center">
+                <p className="text-sm text-muted-foreground">{t`No services yet`}</p>
+                <Button variant="outline" size="sm" className="mt-3">
+                  <PlusIcon size={14} className="mr-1" />
+                  {t`Add Service`}
+                </Button>
+              </div>
+            )}
+
+            {services?.map((svc: ProjectService) => (
+              <ServiceListItem
+                key={svc.id}
+                service={svc}
+                isSelected={svc.id === selectedServiceId}
+                onClick={() => setSelectedServiceId(svc.id)}
+              />
+            ))}
+          </ScrollArea>
+        </div>
+
+        {/* Service detail panel (right) */}
+        <div className="flex-1 overflow-auto">
+          {selectedService ? (
+            <motion.div
+              key={selectedService.id}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.2 }}
+            >
+              <ServiceDetailPanel service={selectedService} projectId={id!} />
+            </motion.div>
+          ) : (
+            <div className="flex h-full flex-col items-center justify-center text-muted-foreground">
+              <p>{t`Select a service from the left panel`}</p>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
