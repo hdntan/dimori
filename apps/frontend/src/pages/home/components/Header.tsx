@@ -1,4 +1,3 @@
-import { useAuth } from '@clerk/clerk-react';
 import { t } from '@lingui/macro';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router';
@@ -7,8 +6,6 @@ import { Button } from '@frontend/components/Button';
 import { Logo } from '@frontend/components/Logo';
 
 export const Header = () => {
-  const { isSignedIn } = useAuth();
-
   return (
     <motion.header
       className="fixed inset-x-0 top-0 z-20"
@@ -21,11 +18,9 @@ export const Header = () => {
             <Logo size={24} />
           </Link>
 
-          {!isSignedIn && (
-            <Button asChild>
-              <Link to="/auth/login">{t`Get Started`}</Link>
-            </Button>
-          )}
+          <Button asChild>
+            <Link to="/dashboard">{t`Get Started`}</Link>
+          </Button>
         </div>
       </div>
     </motion.header>

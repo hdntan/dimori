@@ -2,12 +2,12 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## Security — MANDATORY RULES
+## Security -- MANDATORY RULES
 
 **NEVER read, write, cat, grep, or access these files:**
-- `.env` — contains database credentials, JWT secrets, API keys
-- `.env.local`, `.env.*.local` — local overrides with secrets
-- `env.docker` — Docker secrets
+- `.env` -- contains database credentials, JWT secrets, API keys
+- `.env.local`, `.env.*.local` -- local overrides with secrets
+- `env.docker` -- Docker secrets
 - Any file matching `*.pem`, `*.key`, `*.secret`
 
 **NEVER include secrets in:**
@@ -18,13 +18,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 **When you need env var names** (not values), read `env.example` instead of `.env`.
 
-**If a task requires an env var value**, ask the user — do not read the file yourself.
+**If a task requires an env var value**, ask the user -- do not read the file yourself.
 
 ---
 
 ## Project Overview
 
-CursorRuleCraft (Dimori) is a SaaS platform for managing Cursor IDE rules across repositories and workspaces. Users connect GitHub repositories, then create/edit/generate cursor rules (project rules, user rules, commands) with AI assistance. The app uses Clerk for authentication, Supabase for the database, and AI SDK (Groq/OpenAI) for rule generation.
+Dimori is a Project Management System. The app uses custom username/password authentication with JWT tokens, and Supabase for the database.
+
+Auth is custom username/password with JWT -- see backend.md and frontend.md for details.
 
 ## Commands
 
@@ -71,30 +73,28 @@ make docker-health          # Check service health
 
 ### Apps
 
-- **`apps/frontend`** — React 19 SPA built with Vite. Uses TailwindCSS, Radix UI primitives, Tanstack Query for server state, Zustand for client state (workspace store), react-router v7 for routing, and Clerk for auth. The `useApiClient` hook (`src/lib/api-client.ts`) auto-injects Clerk tokens into backend requests.
+- **`apps/frontend`** -- React 19 SPA built with Vite. Uses TailwindCSS, Radix UI primitives, Tanstack Query for server state, Zustand for client state (workspace store), react-router v7 for routing.
 
-- **`apps/backend`** — NestJS API server built with Webpack. Clerk auth guard applied globally (routes marked `@Public()` skip auth). Supabase client injected via `SupabaseModule`. Modules: AI (rule generation via AI SDK), Repositories (CRUD + GitHub App integration via Octokit), Workspaces, Webhooks, Health.
+- **`apps/backend`** -- NestJS API server built with Webpack. Backend has HealthModule + SupabaseModule only. Supabase client injected via `SupabaseModule`.
 
 ### Shared Library
 
-- **`libs/shared-types`** — TypeScript types shared between frontend and backend: Database schema types, API response wrappers, rule types (`PROJECT_RULE`, `USER_RULE`, `COMMAND`), git provider enum.
+- **`libs/shared-types`** -- TypeScript types shared between frontend and backend: API response wrappers, pagination types, base entity interface.
 
 ### Key Patterns
 
-- **Single `.env` file at workspace root** — both apps read from it. Frontend vars must have `VITE_` prefix. Do NOT create `.env` files inside app directories.
+- **Single `.env` file at workspace root** -- both apps read from it. Frontend vars must have `VITE_` prefix. Do NOT create `.env` files inside app directories.
 - **Path aliases**: Frontend uses `@frontend/...`, Backend uses `@backend/...`, shared types via `@dimori/shared-types`.
 - **Frontend pages** follow file-based convention: `src/pages/<route>/page.tsx` with optional `layout.tsx` and `_components/` for co-located components.
 - **Backend modules** follow NestJS conventions: `<module>.module.ts`, `<module>.controller.ts`, `<module>.service.ts`.
-- **Auth flow**: Clerk handles all authentication. Frontend has `AuthGuard` and `GuestGuard` route wrappers. Backend has global `ClerkAuthGuard` with `@Public()` decorator for opt-out.
-- **Database**: Supabase PostgreSQL with Row Level Security. Migrations in `supabase/migrations/` (numbered sequentially). Clerk user IDs are used as foreign keys.
+- **Auth flow**: Custom username/password authentication with JWT tokens.
+- **Database**: Supabase PostgreSQL with Row Level Security. Migrations in `supabase/migrations/` (numbered sequentially). JWT sub claims are used as foreign keys.
 
 ### Frontend Component Layers
 
-- `src/components/ui/` — Low-level shadcn/ui primitives (auto-generated, rarely hand-edit)
-- `src/components/` — App-level reusable components wrapping Radix UI
-- `src/components/ai-elements/` — AI chat/canvas UI components (from `ai-elements` package)
-- `src/components/chat/` — Chat-specific components for rule generation
-- `src/pages/*/_components/` — Page-specific components
+- `src/components/ui/` -- Low-level shadcn/ui primitives (auto-generated, rarely hand-edit)
+- `src/components/` -- App-level reusable components wrapping Radix UI
+- `src/pages/*/_components/` -- Page-specific components
 
 ### Styling
 

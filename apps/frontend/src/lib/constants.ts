@@ -2,7 +2,7 @@
  * Application-wide constants
  */
 
-export const APP_NAME = 'CursorRulesCraft';
+export const APP_NAME = 'Dimori';
 
 /**
  * Backend API base URL

@@ -5,7 +5,7 @@ import { ConfigModule } from '@nestjs/config';
 /**
  * Global Supabase Module
  *
- * This module provides Supabase clients that use Clerk session tokens for authentication.
+ * This module provides Supabase clients that use JWT tokens for authentication.
  * This respects Row Level Security (RLS) policies based on the authenticated user.
  *
  * @Global decorator makes this module available throughout the application

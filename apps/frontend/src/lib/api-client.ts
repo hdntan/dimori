@@ -1,6 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
-
-import { useAuth } from '@clerk/clerk-react';
+import { useMemo } from 'react';
 
 import { API_BASE_URL } from '@frontend/lib/constants';
 
@@ -167,18 +165,8 @@ export class ApiClient {
 }
 
 export function useApiClient() {
-  const { getToken } = useAuth();
-
-  // Use ref to store the latest getToken without causing re-renders
-  const getTokenRef = useRef(getToken);
-
-  // Update ref when getToken changes
-  useEffect(() => {
-    getTokenRef.current = getToken;
-  }, [getToken]);
-
-  // Create API client with stable reference that uses the latest getToken
+  // TODO: Replace with auth token injection from useAuthStore
   return useMemo(() => {
-    return new ApiClient(API_BASE_URL, () => getTokenRef.current());
+    return new ApiClient(API_BASE_URL, () => Promise.resolve(null));
   }, []);
 }
