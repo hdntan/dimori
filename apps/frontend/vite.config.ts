@@ -8,7 +8,7 @@ import react from '@vitejs/plugin-react';
 export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
   process.env = {
     ...process.env,
-    ...loadEnv(mode, process.cwd(), ''),
+    ...loadEnv(mode, searchForWorkspaceRoot(process.cwd()), ''),
   };
 
   const isDev = mode === 'development';

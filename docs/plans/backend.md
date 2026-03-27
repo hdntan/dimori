@@ -89,17 +89,17 @@
 - [x] Install `bcrypt` + `@types/bcrypt` packages
 
 ### BE-A10: Auth integration tests — `auth.controller.spec.ts`
-- [ ] Test: `POST /auth/register` — creates user, returns token + profile
-- [ ] Test: `POST /auth/register` — duplicate username → 409 Conflict
-- [ ] Test: `POST /auth/register` — weak password → 400
-- [ ] Test: `POST /auth/login` — correct credentials → token + profile
-- [ ] Test: `POST /auth/login` — wrong password → 401
-- [ ] Test: `POST /auth/login` — nonexistent username → 401
-- [ ] Test: `GET /auth/profile` — valid token → user profile
-- [ ] Test: `GET /auth/profile` — no token → 401
-- [ ] Test: `GET /auth/profile` — expired token → 401
-- [ ] Test: `POST /auth/change-password` — wrong current → 401
-- [ ] Test: `POST /auth/change-password` — success → can login with new password
+- [x] Test: `POST /auth/register` — creates user, returns token + profile
+- [x] Test: `POST /auth/register` — duplicate username → 409 Conflict
+- [x] Test: `POST /auth/register` — weak password → 400
+- [x] Test: `POST /auth/login` — correct credentials → token + profile
+- [x] Test: `POST /auth/login` — wrong password → 401
+- [x] Test: `POST /auth/login` — nonexistent username → 401
+- [x] Test: `GET /auth/profile` — valid token → user profile
+- [x] Test: `GET /auth/profile` — no token → 401
+- [x] Test: `GET /auth/profile` — expired token → 401
+- [x] Test: `POST /auth/change-password` — wrong current → 401
+- [x] Test: `POST /auth/change-password` — success → can login with new password
 
 ---
 
@@ -299,47 +299,47 @@
 ## Phase 8: Backend Tests
 
 ### BE-25: CryptoService unit tests — `crypto.service.spec.ts`
-- [ ] Test 1: `deriveKey()` returns 32-byte Buffer
-- [ ] Test 2: `encrypt()` → `decrypt()` round-trip matches
-- [ ] Test 3: `decrypt()` with wrong password throws
-- [ ] Test 4: `decrypt()` with tampered ciphertext — auth tag fails
-- [ ] Test 5: `decrypt()` with malformed payload (missing iv) throws
-- [ ] Test 6: `encrypt()` with empty string works
-- [ ] Test 7: `encrypt()` with 100KB input works in reasonable time
-- [ ] Test 8: `hashPassword()` → `verifyPassword()` round-trip returns true
-- [ ] Test 9: `verifyPassword()` with wrong password returns false
-- [ ] Test 10: `generateSalt()` returns non-empty base64 string
+- [x] Test 1: `deriveKey()` returns 32-byte Buffer
+- [x] Test 2: `encrypt()` → `decrypt()` round-trip matches
+- [x] Test 3: `decrypt()` with wrong password throws
+- [x] Test 4: `decrypt()` with tampered ciphertext — auth tag fails
+- [x] Test 5: `decrypt()` with malformed payload (missing iv) throws
+- [x] Test 6: `encrypt()` with empty string works
+- [x] Test 7: `encrypt()` with 100KB input works in reasonable time
+- [x] Test 8: `hashPassword()` → `verifyPassword()` round-trip returns true
+- [x] Test 9: `verifyPassword()` with wrong password returns false
+- [x] Test 10: `generateSalt()` returns non-empty base64 string
 
 ### BE-26: VaultController integration tests — `vault.controller.spec.ts`
-- [ ] Test 11: `GET /vault/status` — no vault → `{ isConfigured: false }`
-- [ ] Test 12: `GET /vault/status` — vault exists → `{ isConfigured: true }`
-- [ ] Test 13: `POST /vault/setup` — owner creates vault → 201
-- [ ] Test 14: `POST /vault/setup` — non-owner → 403
-- [ ] Test 15: `POST /vault/setup` — vault already exists → 409
-- [ ] Test 16: `POST /vault/verify` — correct password → `{ valid: true }`
-- [ ] Test 17: `POST /vault/verify` — wrong password → `{ valid: false }`
-- [ ] Test 18: `POST /vault/change-password` — happy path, all data re-encrypted
-- [ ] Test 19: `POST /vault/change-password` — wrong current password → 401
+- [x] Test 11: `GET /vault/status` — no vault → `{ isConfigured: false }`
+- [x] Test 12: `GET /vault/status` — vault exists → `{ isConfigured: true }`
+- [x] Test 13: `POST /vault/setup` — owner creates vault → 201
+- [x] Test 14: `POST /vault/setup` — non-owner → 403
+- [x] Test 15: `POST /vault/setup` — vault already exists → 409
+- [x] Test 16: `POST /vault/verify` — correct password → `{ valid: true }`
+- [x] Test 17: `POST /vault/verify` — wrong password → `{ valid: false }`
+- [x] Test 18: `POST /vault/change-password` — happy path, all data re-encrypted
+- [x] Test 19: `POST /vault/change-password` — wrong current password → 401
 
 ### BE-27: ProjectsController integration tests — `projects.controller.spec.ts`
-- [ ] Test 20: `GET /projects` — returns workspace projects
-- [ ] Test 21: `GET /projects` — non-member → empty (RLS)
-- [ ] Test 22: `POST /projects` — admin creates → 201
-- [ ] Test 23: `POST /projects` — non-admin → 403
-- [ ] Test 24: `DELETE /projects/:id` — soft delete sets deleted_at
-- [ ] Test 25: `GET /projects/:id` — deleted project → 404
+- [x] Test 20: `GET /projects` — returns workspace projects
+- [x] Test 21: `GET /projects` — non-member → empty (RLS)
+- [x] Test 22: `POST /projects` — admin creates → 201
+- [x] Test 23: `POST /projects` — non-admin → 403
+- [x] Test 24: `DELETE /projects/:id` — soft delete sets deleted_at
+- [x] Test 25: `GET /projects/:id` — deleted project → 404
 
 ### BE-28: ProjectServicesController integration tests — `project-services.controller.spec.ts`
-- [ ] Test 26: `POST .../services` — creates service → 201
-- [ ] Test 27: `POST .../encrypt-secret` — encrypts .env, stores payload
-- [ ] Test 28: `POST .../decrypt-secret` — decrypts .env, returns plaintext
-- [ ] Test 29: `POST .../decrypt-secret` — wrong password → error
-- [ ] Test 30: `POST .../batch-decrypt` — decrypts all services in one call
+- [x] Test 26: `POST .../services` — creates service → 201
+- [x] Test 27: `POST .../encrypt-secret` — encrypts .env, stores payload
+- [x] Test 28: `POST .../decrypt-secret` — decrypts .env, returns plaintext
+- [x] Test 29: `POST .../decrypt-secret` — wrong password → error
+- [x] Test 30: `POST .../batch-decrypt` — decrypts all services in one call
 
 ### BE-29: E2E test flows
-- [ ] Test 31: Full vault cycle — setup → encrypt .env → verify → decrypt → matches
-- [ ] Test 32: Password change — old password rejected, new works, data intact
-- [ ] Test 33: RLS enforcement — non-workspace user cannot access projects/services
+- [x] Test 31: Full vault cycle — setup → encrypt .env → verify → decrypt → matches
+- [x] Test 32: Password change — old password rejected, new works, data intact
+- [x] Test 33: RLS enforcement — non-workspace user cannot access projects/services
 
 ---
 

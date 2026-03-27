@@ -7,9 +7,7 @@ import { motion } from 'framer-motion';
 import { Button } from '@frontend/components/Button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@frontend/components/Dialog';
 import { useVerifyVault, useSetupVault } from '@frontend/hooks/useVault';
-
-// TODO: Replace with actual workspace ID
-const TEMP_WORKSPACE_ID = '00000000-0000-0000-0000-000000000000';
+import { useAuthStore } from '@frontend/stores/auth';
 
 type Props = {
   open: boolean;
@@ -23,6 +21,7 @@ export const SuperPasswordDialog = ({ open, onOpenChange, mode }: Props) => {
   const [error, setError] = useState('');
   const verifyVault = useVerifyVault();
   const setupVault = useSetupVault();
+  const workspaceId = useAuthStore((s) => s.user?.workspaceId) || '';
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -40,9 +39,9 @@ export const SuperPasswordDialog = ({ open, onOpenChange, mode }: Props) => {
 
     try {
       if (mode === 'setup') {
-        await setupVault.mutateAsync({ workspaceId: TEMP_WORKSPACE_ID, superPassword: password });
+        await setupVault.mutateAsync({ workspaceId, superPassword: password });
       } else {
-        await verifyVault.mutateAsync({ workspaceId: TEMP_WORKSPACE_ID, superPassword: password });
+        await verifyVault.mutateAsync({ workspaceId, superPassword: password });
       }
       setPassword('');
       setConfirmPassword('');

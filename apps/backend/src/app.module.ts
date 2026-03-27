@@ -8,6 +8,7 @@ import { ProjectServicesModule } from '@backend/project-services/project-service
 import { ProjectsModule } from '@backend/projects/projects.module';
 import { SupabaseModule } from '@backend/supabase/supabase.module';
 import { VaultModule } from '@backend/vault/vault.module';
+import { WorkspacesModule } from '@backend/workspaces/workspaces.module';
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_GUARD, Reflector } from '@nestjs/core';
@@ -16,7 +17,7 @@ import { APP_GUARD, Reflector } from '@nestjs/core';
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      envFilePath: '.env',
+      envFilePath: ['.env.local', '.env'],
       ignoreEnvFile: false,
     }),
     HealthModule,
@@ -26,6 +27,7 @@ import { APP_GUARD, Reflector } from '@nestjs/core';
     ProjectsModule,
     ProjectServicesModule,
     ActivityModule,
+    WorkspacesModule,
   ],
   controllers: [AppController],
   providers: [

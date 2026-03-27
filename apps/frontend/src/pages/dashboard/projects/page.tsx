@@ -8,13 +8,12 @@ import { useNavigate } from 'react-router';
 import { Badge } from '@frontend/components/Badge';
 import { Button } from '@frontend/components/Button';
 import { useProjects } from '@frontend/hooks/useProjects';
+import { useApiClient } from '@frontend/lib/api-client';
 import { cn } from '@frontend/lib/utils';
+import { useAuthStore } from '@frontend/stores/auth';
 import type { Project } from '@frontend/types/project';
 
 import { CreateProjectDialog } from './_dialog/CreateProjectDialog';
-
-// TODO: Replace with actual workspace ID from workspace selection
-const TEMP_WORKSPACE_ID = '00000000-0000-0000-0000-000000000000';
 
 const statusTabs = ['ALL', 'ACTIVE', 'ARCHIVED', 'ON_HOLD'] as const;
 
@@ -31,11 +30,47 @@ export const ProjectsPage = () => {
   const navigate = useNavigate();
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
   const [showCreate, setShowCreate] = useState(false);
-  const { data: projects, isLoading, error } = useProjects(TEMP_WORKSPACE_ID);
+  const [creatingWorkspace, setCreatingWorkspace] = useState(false);
+  const { user, setUser } = useAuthStore();
+  const workspaceId = user?.workspaceId;
+  const { data: projects, isLoading, error } = useProjects(workspaceId);
+  const apiClient = useApiClient();
 
   const filtered = statusFilter === 'ALL'
     ? projects
     : projects?.filter((p: Project) => p.status === statusFilter);
+
+  const handleCreateWorkspace = async () => {
+    setCreatingWorkspace(true);
+    try {
+      const result = await apiClient.post<any>('/workspaces', { name: `${user?.username}'s Workspace` });
+      if (!result.error && result.data?.data) {
+        // Update user with new workspaceId
+        setUser({ ...user!, workspaceId: result.data.data.id });
+      }
+    } catch {
+      // handled
+    } finally {
+      setCreatingWorkspace(false);
+    }
+  };
+
+  // No workspace yet — prompt to create one
+  if (!workspaceId) {
+    return (
+      <div className="flex flex-col items-center justify-center py-20 text-center">
+        <BriefcaseIcon size={48} weight="duotone" className="mb-4 text-muted-foreground" />
+        <h3 className="text-lg font-medium">{t`Welcome to Dimori`}</h3>
+        <p className="mt-1 text-sm text-muted-foreground">
+          {t`Create your workspace to start managing projects.`}
+        </p>
+        <Button className="mt-4" onClick={handleCreateWorkspace} disabled={creatingWorkspace}>
+          <PlusIcon size={16} className="mr-2" />
+          {creatingWorkspace ? t`Creating...` : t`Create Workspace`}
+        </Button>
+      </div>
+    );
+  }
 
   return (
     <div>
@@ -146,7 +181,7 @@ export const ProjectsPage = () => {
       <CreateProjectDialog
         open={showCreate}
         onOpenChange={setShowCreate}
-        workspaceId={TEMP_WORKSPACE_ID}
+        workspaceId={workspaceId || ''}
       />
     </div>
   );

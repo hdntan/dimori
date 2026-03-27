@@ -11,11 +11,6 @@ export const Copyright = ({ className }: Props) => (
       className
     )}
   >
-    <span>
-      A passion project by <a href="https://www.phonghub.com/">Phong Lee</a>
-    </span>
-    <span className="italic">Software Engineer on the way to becoming AI Engineering</span>
-
-    <span className="mt-4">{`CursorRulesCraft`} v0.0.1</span>
+    <span>{`Dimori`} v0.0.1</span>
   </div>
 );

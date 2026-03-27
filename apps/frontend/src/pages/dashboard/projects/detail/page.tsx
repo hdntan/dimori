@@ -16,12 +16,14 @@ import type { ProjectService } from '@frontend/types/project';
 
 import { ServiceDetailPanel } from './_components/ServiceDetailPanel';
 import { ServiceListItem } from './_components/ServiceListItem';
+import { CreateServiceDialog } from './_dialog/CreateServiceDialog';
 
 export const ProjectDetailPage = () => {
   const { id } = useParams<{ id: string }>();
   const { data: project, isLoading: projectLoading, error: projectError } = useProject(id);
   const { data: services, isLoading: servicesLoading } = useProjectServices(id);
   const [selectedServiceId, setSelectedServiceId] = useState<string | null>(null);
+  const [showCreateService, setShowCreateService] = useState(false);
   const vaultUnlocked = useVaultStore((s) => s.isUnlocked);
 
   const selectedService = services?.find((s: ProjectService) => s.id === selectedServiceId);
@@ -83,7 +85,7 @@ export const ProjectDetailPage = () => {
         <div className="w-[280px] shrink-0 border-r border-border">
           <div className="flex items-center justify-between border-b border-border px-4 py-3">
             <span className="text-sm font-medium text-muted-foreground">{t`Services`}</span>
-            <Button variant="ghost" size="icon" className="h-7 w-7">
+            <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setShowCreateService(true)}>
               <PlusIcon size={16} />
             </Button>
           </div>
@@ -100,7 +102,7 @@ export const ProjectDetailPage = () => {
             {!servicesLoading && (!services || services.length === 0) && (
               <div className="flex flex-col items-center justify-center px-4 py-12 text-center">
                 <p className="text-sm text-muted-foreground">{t`No services yet`}</p>
-                <Button variant="outline" size="sm" className="mt-3">
+                <Button variant="outline" size="sm" className="mt-3" onClick={() => setShowCreateService(true)}>
                   <PlusIcon size={14} className="mr-1" />
                   {t`Add Service`}
                 </Button>
@@ -136,6 +138,12 @@ export const ProjectDetailPage = () => {
           )}
         </div>
       </div>
+
+      <CreateServiceDialog
+        open={showCreateService}
+        onOpenChange={setShowCreateService}
+        projectId={id!}
+      />
     </div>
   );
 };

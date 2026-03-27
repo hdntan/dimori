@@ -10,6 +10,7 @@ export interface UserProfile {
   id: string;
   username: string;
   displayName?: string;
+  workspaceId?: string;
 }
 
 export interface AuthResponse {
@@ -66,10 +67,26 @@ export class AuthService {
       throw new Error(`Failed to create user: ${error?.message}`);
     }
 
+    // Auto-create default workspace for new user
+    const { data: workspace } = await client
+      .from('workspaces')
+      .insert({ owner_id: user.id, name: `${user.username}'s Workspace` })
+      .select('id')
+      .single();
+
+    if (workspace) {
+      await client.from('workspace_members').insert({
+        workspace_id: workspace.id,
+        user_id: user.id,
+        role: 'OWNER',
+      });
+    }
+
     const profile: UserProfile = {
       id: user.id,
       username: user.username,
       displayName: user.display_name,
+      workspaceId: workspace?.id,
     };
 
     const accessToken = this.generateJwt(profile);
@@ -104,10 +121,19 @@ export class AuthService {
     // Update last login
     await client.from('users').update({ last_login_at: new Date().toISOString() }).eq('id', user.id);
 
+    // Get user's workspace
+    const { data: membership } = await client
+      .from('workspace_members')
+      .select('workspace_id')
+      .eq('user_id', user.id)
+      .limit(1)
+      .single();
+
     const profile: UserProfile = {
       id: user.id,
       username: user.username,
       displayName: user.display_name,
+      workspaceId: membership?.workspace_id,
     };
 
     const accessToken = this.generateJwt(profile);
@@ -128,10 +154,18 @@ export class AuthService {
       throw new UnauthorizedException('User not found');
     }
 
+    const { data: membership } = await client
+      .from('workspace_members')
+      .select('workspace_id')
+      .eq('user_id', userId)
+      .limit(1)
+      .single();
+
     return {
       id: user.id,
       username: user.username,
       displayName: user.display_name,
+      workspaceId: membership?.workspace_id,
     };
   }
 
