@@ -56,3 +56,4 @@ backup_*.sql
 .github/instructions/nx.instructions.md
 vite.config.*.timestamp*
 vitest.config.*.timestamp*
+.gstack/

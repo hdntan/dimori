@@ -3,7 +3,6 @@ import { motion } from 'framer-motion';
 import { Link } from 'react-router';
 
 import { Button } from '@frontend/components/Button';
-import { Logo } from '@frontend/components/Logo';
 
 export const Header = () => {
   return (
@@ -14,8 +13,8 @@ export const Header = () => {
     >
       <div className="border-border/40 bg-background/70 border-b py-3 shadow-sm backdrop-blur-md">
         <div className="container flex items-center justify-between">
-          <Link to="/">
-            <Logo size={24} />
+          <Link to="/" className="font-display text-base font-bold tracking-tight">
+            Dimori
           </Link>
 
           <Button asChild>

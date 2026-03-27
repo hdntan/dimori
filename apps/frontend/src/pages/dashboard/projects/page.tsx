@@ -122,7 +122,7 @@ export const ProjectsPage = () => {
         )}
 
         {error && (
-          <div className="bg-destructive/10 text-destructive rounded-md p-4 text-sm">
+          <div className="bg-error/10 text-error rounded-md p-4 text-sm">
             {t`Failed to load projects. Please try again.`}
           </div>
         )}

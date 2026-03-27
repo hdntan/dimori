@@ -29,12 +29,12 @@ export const LoginPage = () => {
   };
 
   return (
-    <div className="border-border bg-card rounded-lg border p-8 shadow-sm">
-      <h1 className="mb-6 text-center text-2xl font-bold">{t`Log in`}</h1>
+    <div className="border-border rounded-lg border bg-background p-8 shadow-sm">
+      <h1 className="font-display mb-6 text-center text-2xl font-bold">{t`Log in`}</h1>
 
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
-          <div className="bg-destructive/10 text-destructive rounded-md px-4 py-3 text-sm">
+          <div className="bg-error/10 text-error rounded-md px-4 py-3 text-sm">
             {error}
           </div>
         )}
@@ -51,7 +51,7 @@ export const LoginPage = () => {
             autoFocus
             autoComplete="username"
             required
-            className="border-input bg-background ring-offset-background placeholder:text-muted-foreground focus-visible:ring-ring flex h-10 w-full rounded-md border px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2"
+            className="border-border bg-background ring-offset-background placeholder:text-muted-foreground focus-visible:ring-primary flex h-10 w-full rounded-md border px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2"
             placeholder={t`Enter your username`}
           />
         </div>
@@ -67,7 +67,7 @@ export const LoginPage = () => {
             onChange={(e) => setPassword(e.target.value)}
             autoComplete="current-password"
             required
-            className="border-input bg-background ring-offset-background placeholder:text-muted-foreground focus-visible:ring-ring flex h-10 w-full rounded-md border px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2"
+            className="border-border bg-background ring-offset-background placeholder:text-muted-foreground focus-visible:ring-primary flex h-10 w-full rounded-md border px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2"
             placeholder={t`Enter your password`}
           />
         </div>

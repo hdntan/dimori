@@ -77,7 +77,7 @@ export const SuperPasswordDialog = ({ open, onOpenChange, mode }: Props) => {
         <form onSubmit={handleSubmit} className="space-y-4">
           {error && (
             <motion.div
-              className="bg-destructive/10 text-destructive rounded-md px-4 py-3 text-sm"
+              className="bg-error/10 text-error rounded-md px-4 py-3 text-sm"
               initial={{ x: 0 }}
               animate={{ x: [0, -10, 10, -10, 10, 0] }}
               transition={{ duration: 0.4 }}

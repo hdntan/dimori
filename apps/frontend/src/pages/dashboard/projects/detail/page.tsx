@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 import { t } from '@lingui/macro';
 import { ArrowLeftIcon, PlusIcon } from '@phosphor-icons/react';
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { Link, useParams } from 'react-router';
 
 import { Badge } from '@frontend/components/Badge';
@@ -44,7 +44,7 @@ export const ProjectDetailPage = () => {
   if (projectError || !project) {
     return (
       <div className="flex flex-col items-center justify-center py-20">
-        <p className="text-destructive">{t`Failed to load project`}</p>
+        <p className="text-error">{t`Failed to load project`}</p>
         <Button asChild variant="outline" className="mt-4">
           <Link to="/dashboard/projects">{t`Back to Projects`}</Link>
         </Button>
@@ -134,20 +134,30 @@ export const ProjectDetailPage = () => {
 
         {/* Service detail panel (right) */}
         <div className="flex-1 overflow-auto">
-          {selectedService ? (
-            <motion.div
-              key={selectedService.id}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.2 }}
-            >
-              <ServiceDetailPanel service={selectedService} projectId={id!} />
-            </motion.div>
-          ) : (
-            <div className="text-muted-foreground flex h-full flex-col items-center justify-center">
-              <p>{t`Select a service from the left panel`}</p>
-            </div>
-          )}
+          <AnimatePresence mode="wait">
+            {selectedService ? (
+              <motion.div
+                key={selectedService.id}
+                initial={{ opacity: 0, x: 12 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -8 }}
+                transition={{ duration: 0.22, ease: 'easeOut' }}
+              >
+                <ServiceDetailPanel service={selectedService} projectId={id!} />
+              </motion.div>
+            ) : (
+              <motion.div
+                key="empty"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.15 }}
+                className="text-muted-foreground flex h-full flex-col items-center justify-center"
+              >
+                <p>{t`Select a service from the left panel`}</p>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </div>
 

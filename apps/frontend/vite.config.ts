@@ -50,7 +50,7 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
       global: 'globalThis',
     },
     server: {
-      port: 3000,
+      port: 3001,
       open: true,
       proxy: {
         '/api': {

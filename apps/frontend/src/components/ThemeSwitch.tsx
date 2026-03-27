@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 
 import { CloudSunIcon, MoonIcon, SunIcon } from '@phosphor-icons/react';
 import type { Variants } from 'framer-motion';
@@ -6,6 +6,8 @@ import { motion } from 'framer-motion';
 
 import { Button } from '@frontend/components/Button';
 import { useTheme } from '@frontend/hooks/useTheme';
+import { useVaultStore } from '@frontend/stores/vault';
+import { SuperPasswordDialog } from '@frontend/pages/dashboard/projects/detail/_dialog/SuperPasswordDialog';
 
 type Props = {
   size?: number;
@@ -14,6 +16,8 @@ type Props = {
 
 export const ThemeSwitch = ({ size = 20, className }: Props) => {
   const { theme, toggleTheme } = useTheme();
+  const { isUnlocked } = useVaultStore();
+  const [showDialog, setShowDialog] = useState(false);
 
   const variants: Variants = useMemo(() => {
     return {
@@ -23,18 +27,29 @@ export const ThemeSwitch = ({ size = 20, className }: Props) => {
     };
   }, [size]);
 
+  const handleClick = () => {
+    if (isUnlocked) {
+      toggleTheme();
+    } else {
+      setShowDialog(true);
+    }
+  };
+
   return (
-    <Button size="icon" variant="ghost" className={className} onClick={toggleTheme}>
-      <div
-        className="flex cursor-pointer items-center justify-start overflow-hidden"
-        style={{ width: size, height: size }}
-      >
-        <motion.div animate={theme} variants={variants} className="flex gap-1">
-          <SunIcon size={size} className="ml-0.5 shrink-0" aria-label={`Switch to Light Mode`} />
-          <CloudSunIcon size={size} className="shrink-0" aria-label={`Use System Theme`} />
-          <MoonIcon size={size} className="shrink-0" aria-label={`Switch to Dark Mode`} />
-        </motion.div>
-      </div>
-    </Button>
+    <>
+      <Button size="icon" variant="ghost" className={className} onClick={handleClick}>
+        <div
+          className="flex cursor-pointer items-center justify-start overflow-hidden"
+          style={{ width: size, height: size }}
+        >
+          <motion.div animate={theme} variants={variants} className="flex gap-1">
+            <SunIcon size={size} className="ml-0.5 shrink-0 text-foreground" aria-label={`Switch to Light Mode`} />
+            <CloudSunIcon size={size} className="shrink-0 text-foreground" aria-label={`Use System Theme`} />
+            <MoonIcon size={size} className="shrink-0 text-foreground" aria-label={`Switch to Dark Mode`} />
+          </motion.div>
+        </div>
+      </Button>
+      <SuperPasswordDialog open={showDialog} onOpenChange={setShowDialog} mode="verify" />
+    </>
   );
 };

@@ -1,7 +1,13 @@
-/* Font: IBM Plex Sans */
-@import url('@fontsource/ibm-plex-sans/latin-400.css');
-@import url('@fontsource/ibm-plex-sans/latin-400-italic.css');
-@import url('@fontsource/ibm-plex-sans/latin-500.css');
-@import url('@fontsource/ibm-plex-sans/latin-500-italic.css');
-@import url('@fontsource/ibm-plex-sans/latin-600.css');
-@import url('@fontsource/ibm-plex-sans/latin-600-italic.css');
+/* Font: Satoshi (Display/Headings) — via Fontshare CDN */
+@import url('https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap');
+
+/* Font: DM Sans (Body/UI) */
+@import url('@fontsource/dm-sans/latin-400.css');
+@import url('@fontsource/dm-sans/latin-400-italic.css');
+@import url('@fontsource/dm-sans/latin-500.css');
+@import url('@fontsource/dm-sans/latin-600.css');
+@import url('@fontsource/dm-sans/latin-700.css');
+
+/* Font: JetBrains Mono (Code/Data) */
+@import url('@fontsource/jetbrains-mono/latin-400.css');
+@import url('@fontsource/jetbrains-mono/latin-500.css');

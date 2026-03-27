@@ -53,7 +53,7 @@ export const CreateProjectDialog = ({ open, onOpenChange, workspaceId }: Props) 
               onChange={(e) => setName(e.target.value)}
               required
               autoFocus
-              className="border-input bg-background ring-offset-background placeholder:text-muted-foreground focus-visible:ring-ring flex h-10 w-full rounded-md border px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2"
+              className="border-border bg-background ring-offset-background placeholder:text-muted-foreground focus-visible:ring-primary flex h-10 w-full rounded-md border px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2"
               placeholder={t`e.g., E-commerce Platform`}
             />
           </div>
@@ -65,7 +65,7 @@ export const CreateProjectDialog = ({ open, onOpenChange, workspaceId }: Props) 
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               rows={3}
-              className="border-input bg-background ring-offset-background placeholder:text-muted-foreground focus-visible:ring-ring flex w-full rounded-md border px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2"
+              className="border-border bg-background ring-offset-background placeholder:text-muted-foreground focus-visible:ring-primary flex w-full rounded-md border px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2"
               placeholder={t`Optional description...`}
             />
           </div>

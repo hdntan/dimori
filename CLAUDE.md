@@ -100,7 +100,7 @@ make docker-health          # Check service health
 
 ### Styling
 
-Use `cn()` utility from `src/lib/utils.ts` (clsx + tailwind-merge) for conditional class merging. Theme uses CSS variables defined in `src/styles/`. IBM Plex Sans font.
+Use `cn()` utility from `src/lib/utils.ts` (clsx + tailwind-merge) for conditional class merging. Theme uses CSS variables defined in `src/styles/`. See `DESIGN.md` for the full design system. Key font classes: `font-sans` (DM Sans), `font-display` (Satoshi), `font-mono` (JetBrains Mono). Primary accent is blue (#2563EB). Neutrals use slate palette.
 
 ### i18n
 

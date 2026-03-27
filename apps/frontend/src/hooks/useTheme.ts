@@ -41,6 +41,14 @@ export const useTheme = (): UseThemeOutput => {
     }
   }, [theme, isDarkOS]);
 
+  useEffect(() => {
+    if (isDarkMode) {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  }, [isDarkMode]);
+
   function toggleTheme() {
     const toggleDict: Record<Theme, Theme> = {
       light: 'system',

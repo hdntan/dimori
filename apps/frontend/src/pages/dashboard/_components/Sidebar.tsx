@@ -4,7 +4,6 @@ import { Link, useLocation } from 'react-router';
 
 import { Button } from '@frontend/components/Button';
 import { Copyright } from '@frontend/components/Copyright';
-import { Logo } from '@frontend/components/Logo';
 import { Separator } from '@frontend/components/Separator';
 import { useAuth } from '@frontend/hooks/useAuth';
 import { cn } from '@frontend/lib/utils';
@@ -24,7 +23,7 @@ export const Sidebar = ({ setOpen }: Props) => {
   return (
     <div className="border-border bg-background flex h-full w-full flex-col border-r p-4">
       <Link to="/dashboard" onClick={() => setOpen?.(false)}>
-        <Logo size={24} />
+        <span className="font-display text-base font-bold tracking-tight">Dimori</span>
       </Link>
 
       <Separator className="my-4" />

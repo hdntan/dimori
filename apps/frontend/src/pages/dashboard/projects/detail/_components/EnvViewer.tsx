@@ -88,7 +88,7 @@ export const EnvViewer = ({ service, projectId, environment }: Props) => {
 
   if (error) {
     return (
-      <div className="border-destructive/30 bg-destructive/5 text-destructive rounded-lg border p-4 text-sm">
+      <div className="border-error/30 bg-error/5 text-error rounded-lg border p-4 text-sm">
         {t`Decryption failed: ${error}`}
       </div>
     );
