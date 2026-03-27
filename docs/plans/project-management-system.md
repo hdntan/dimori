@@ -11,59 +11,63 @@ The team manages multiple outsourcing web app projects. Each project has multipl
 ### Migration: `supabase/migrations/012_create_project_management.sql`
 
 #### Enums
+
 - `project_status`: `ACTIVE`, `ARCHIVED`, `ON_HOLD`
 - `service_type`: `BACKEND`, `FRONTEND`, `WORKER`, `DATABASE`, `CACHE`, `QUEUE`, `GATEWAY`, `OTHER`
 
 #### Table: `projects`
-| Column | Type | Notes |
-|--------|------|-------|
-| id | UUID PK | `gen_random_uuid()` |
-| workspace_id | UUID FK→workspaces | CASCADE delete |
-| name | TEXT NOT NULL | |
-| description | TEXT | |
-| status | project_status | default `ACTIVE` |
-| created_by | TEXT | `auth.jwt()->>'sub'` |
-| created_at | TIMESTAMPTZ | |
-| updated_at | TIMESTAMPTZ | |
-| deleted_at | TIMESTAMPTZ | soft delete |
+
+| Column       | Type               | Notes                |
+| ------------ | ------------------ | -------------------- |
+| id           | UUID PK            | `gen_random_uuid()`  |
+| workspace_id | UUID FK→workspaces | CASCADE delete       |
+| name         | TEXT NOT NULL      |                      |
+| description  | TEXT               |                      |
+| status       | project_status     | default `ACTIVE`     |
+| created_by   | TEXT               | `auth.jwt()->>'sub'` |
+| created_at   | TIMESTAMPTZ        |                      |
+| updated_at   | TIMESTAMPTZ        |                      |
+| deleted_at   | TIMESTAMPTZ        | soft delete          |
 
 **RLS**: Members can SELECT (non-deleted), Admins can INSERT/UPDATE/DELETE.
 **Indexes**: workspace_id, status, deleted_at (partial WHERE NULL).
 
 #### Table: `project_services`
-| Column | Type | Notes |
-|--------|------|-------|
-| id | UUID PK | |
-| project_id | UUID FK→projects | CASCADE delete |
-| name | TEXT NOT NULL | e.g., "API Server" |
-| type | service_type | default `OTHER` |
-| description | TEXT | |
-| server_info | TEXT | e.g., "AWS EC2 t3.medium / us-east-1" |
-| ssh_command | TEXT | e.g., `ssh user@1.2.3.4 -i key.pem` |
-| tech_stack | TEXT[] | e.g., `{"NestJS","PostgreSQL","Redis"}` |
-| urls | JSONB | `{ local: "...", dev: "...", production: "..." }` |
-| env_encrypted | JSONB | Per-env `{ ciphertext, iv, salt }` blobs |
-| credentials_encrypted | JSONB | Per-env encrypted login credentials |
-| sort_order | INTEGER | for drag reordering |
-| key_version | INTEGER | default 1, for safe key rotation |
-| env_encrypted_v2 | JSONB | temp column during key rotation |
-| credentials_encrypted_v2 | JSONB | temp column during key rotation |
-| created_by | TEXT | |
-| created_at | TIMESTAMPTZ | |
-| updated_at | TIMESTAMPTZ | |
+
+| Column                   | Type             | Notes                                             |
+| ------------------------ | ---------------- | ------------------------------------------------- |
+| id                       | UUID PK          |                                                   |
+| project_id               | UUID FK→projects | CASCADE delete                                    |
+| name                     | TEXT NOT NULL    | e.g., "API Server"                                |
+| type                     | service_type     | default `OTHER`                                   |
+| description              | TEXT             |                                                   |
+| server_info              | TEXT             | e.g., "AWS EC2 t3.medium / us-east-1"             |
+| ssh_command              | TEXT             | e.g., `ssh user@1.2.3.4 -i key.pem`               |
+| tech_stack               | TEXT[]           | e.g., `{"NestJS","PostgreSQL","Redis"}`           |
+| urls                     | JSONB            | `{ local: "...", dev: "...", production: "..." }` |
+| env_encrypted            | JSONB            | Per-env `{ ciphertext, iv, salt }` blobs          |
+| credentials_encrypted    | JSONB            | Per-env encrypted login credentials               |
+| sort_order               | INTEGER          | for drag reordering                               |
+| key_version              | INTEGER          | default 1, for safe key rotation                  |
+| env_encrypted_v2         | JSONB            | temp column during key rotation                   |
+| credentials_encrypted_v2 | JSONB            | temp column during key rotation                   |
+| created_by               | TEXT             |                                                   |
+| created_at               | TIMESTAMPTZ      |                                                   |
+| updated_at               | TIMESTAMPTZ      |                                                   |
 
 **RLS**: Uses `private.can_access_project()` / `private.can_admin_project()` SECURITY DEFINER helpers that resolve workspace_id through the projects table.
 **Indexes**: project_id, type.
 
 #### Table: `workspace_vault`
-| Column | Type | Notes |
-|--------|------|-------|
-| workspace_id | UUID PK FK→workspaces | One vault per workspace |
-| password_hash | TEXT | bcrypt hash (verification only) |
-| password_salt | TEXT | PBKDF2 salt for key derivation |
-| created_by | TEXT | |
-| created_at | TIMESTAMPTZ | |
-| updated_at | TIMESTAMPTZ | |
+
+| Column        | Type                  | Notes                           |
+| ------------- | --------------------- | ------------------------------- |
+| workspace_id  | UUID PK FK→workspaces | One vault per workspace         |
+| password_hash | TEXT                  | bcrypt hash (verification only) |
+| password_salt | TEXT                  | PBKDF2 salt for key derivation  |
+| created_by    | TEXT                  |                                 |
+| created_at    | TIMESTAMPTZ           |                                 |
+| updated_at    | TIMESTAMPTZ           |                                 |
 
 **RLS**: Only Owners can SELECT/INSERT/UPDATE. Members check vault status via `GET /vault/status` API endpoint (returns only `{ isConfigured: true/false }`).
 
@@ -72,6 +76,7 @@ The team manages multiple outsourcing web app projects. Each project has multipl
 ## 2. Security Architecture — Encryption Flow
 
 ### Key Design Decisions
+
 - **AES-256-GCM** for symmetric encryption of .env content and credentials
 - **PBKDF2** (600,000 iterations, SHA-512) to derive AES key from super password + salt
 - **bcrypt** to hash super password for verification (separate from encryption key)
@@ -79,17 +84,20 @@ The team manages multiple outsourcing web app projects. Each project has multipl
 - Password change triggers bulk re-encryption of all encrypted data in the workspace
 
 ### Flow: Setup Vault
+
 1. Owner opens Projects → system detects no vault → SuperPasswordDialog
 2. Owner enters super password → `POST /vault/setup { workspaceId, superPassword }`
 3. Backend: generates PBKDF2 salt, bcrypt-hashes password, stores both in `workspace_vault`
 4. Frontend: stores password in `useVaultStore` (memory-only Zustand, no `persist` middleware)
 
 ### Flow: Encrypt .env
+
 1. User opens EnvEditorDialog, types .env content
 2. Frontend calls `POST /projects/:pid/services/:sid/encrypt-env { environment, envContent, superPassword }`
 3. Backend: fetches vault salt → PBKDF2 derives AES key → encrypts with random IV → stores `{ ciphertext, iv, salt }` in `env_encrypted` JSONB field
 
 ### Flow: Decrypt .env (View)
+
 1. User clicks "View .env" for an environment
 2. If vault locked → SuperPasswordDialog → `POST /vault/verify` → on success, stores password in memory
 3. Frontend calls `POST /projects/:pid/services/:sid/decrypt-env { environment, superPassword }`
@@ -97,6 +105,7 @@ The team manages multiple outsourcing web app projects. Each project has multipl
 5. Frontend displays in read-only code viewer
 
 ### Flow: Change Password (Safe Key Rotation via Postgres RPC)
+
 1. Owner enters current + new password
 2. Backend verifies current password (bcrypt)
 3. For ALL `project_services` in workspace: decrypt with old → re-encrypt with new → write to `env_encrypted_v2` / `credentials_encrypted_v2` columns
@@ -108,6 +117,7 @@ The team manages multiple outsourcing web app projects. Each project has multipl
 6. If step 4 fails: primary columns still have old-key data, vault still points to old key — safe
 
 ### Additional Fixes from Eng Review
+
 - **`updated_at` triggers**: Create `BEFORE UPDATE` triggers on all 3 new tables using existing `update_updated_at_column()` function
 - **Soft delete consistency**: Add `deleted_at` to `project_services` table (matching projects pattern). Update CASCADE to SET NULL on project deletion, add app-level cascade soft delete
 - **Router nesting**: Ensure project routes are nested under `<Route path="dashboard">` parent (matching existing repository pattern)
@@ -122,6 +132,7 @@ The team manages multiple outsourcing web app projects. Each project has multipl
 All modules follow existing NestJS patterns: `@ClerkToken()` decorator, `SupabaseService.getClientWithClerkToken()`, response format `{ message, data }`.
 
 ### VaultModule — `apps/backend/src/vault/`
+
 - `crypto.service.ts` — pure crypto: `deriveKey()`, `encrypt()`, `decrypt()`, `hashPassword()`, `verifyPassword()`
 - `vault.service.ts` — DB operations for `workspace_vault`
 - `vault.controller.ts` — endpoints:
@@ -131,6 +142,7 @@ All modules follow existing NestJS patterns: `@ClerkToken()` decorator, `Supabas
   - `POST /vault/change-password` → re-encrypt all data
 
 ### ProjectsModule — `apps/backend/src/projects/`
+
 - `projects.service.ts` — CRUD for `projects` table
 - `projects.controller.ts` — endpoints:
   - `GET /projects?workspaceId` → list projects
@@ -140,6 +152,7 @@ All modules follow existing NestJS patterns: `@ClerkToken()` decorator, `Supabas
   - `DELETE /projects/:id` → soft delete
 
 ### ProjectServicesModule — `apps/backend/src/project-services/`
+
 - `project-services.service.ts` — CRUD for `project_services` + encrypt/decrypt
 - `project-services.controller.ts` — nested under projects:
   - `GET /projects/:pid/services` → list services
@@ -158,22 +171,26 @@ Register all three in `apps/backend/src/app.module.ts` imports.
 ## 4. Frontend
 
 ### Types — `apps/frontend/src/types/project.ts`
+
 - `Project`, `ProjectService`, `VaultStatus` interfaces
 - Import shared enums from `@dimori/shared-types`
 
 ### Services — `apps/frontend/src/services/project/`
+
 - `project.ts` — project CRUD functions
 - `service.ts` — project service CRUD + encrypt/decrypt functions
 - `vault.ts` — vault status/setup/verify/change-password
 - `index.ts` — factory `createProjectService(apiClient)` binding all
 
 ### Hooks — `apps/frontend/src/hooks/`
+
 - `useProjectService.ts` — creates service from `useApiClient()`
 - `useProjects.ts` — React Query for project list + mutations (query key: `['projects', workspaceId]`)
 - `useProjectServices.ts` — React Query for services list + mutations (query key: `['project-services', projectId]`)
 - `useVault.ts` — React Query for vault status + mutations
 
 ### Vault Store — `apps/frontend/src/stores/vault.ts`
+
 - Zustand store, **NO persistence**
 - State: `{ isUnlocked, superPassword: string | null }`
 - Actions: `unlock(password)`, `lock()`
@@ -181,7 +198,9 @@ Register all three in `apps/backend/src/app.module.ts` imports.
 - **Lock behavior**: Vault locks ONLY on page refresh/close (no auto-lock timer). Simple and predictable.
 
 ### Design Tokens — `apps/frontend/src/styles/_theme.css`
+
 New CSS variables for vault UI:
+
 ```css
 --vault-locked-blur: 8px;
 --vault-locked-bg: hsl(var(--muted) / 0.5);
@@ -190,6 +209,7 @@ New CSS variables for vault UI:
 ```
 
 ### Icon Mapping (Phosphor Icons)
+
 - **Service types**: `HardDrive` (Backend), `Browser` (Frontend), `Gear` (Worker), `Database` (Database), `Lightning` (Cache), `Queue` (Queue), `Globe` (Gateway), `Puzzle` (Other)
 - **Vault**: `LockSimple` / `LockSimpleOpen` (weight="duotone")
 - **Status badges**: Use existing `Badge` component — `ACTIVE`=green/default, `ARCHIVED`=muted, `ON_HOLD`=yellow/warning
@@ -273,11 +293,13 @@ New CSS variables for vault UI:
 **SSH command**: Copy-to-clipboard button only (no terminal launch — platform-dependent).
 
 #### VaultGate Component
+
 - If vault not configured → friendly lock icon + "Secure your secrets — set up a vault password" + setup button → SuperPasswordDialog (setup mode)
 - If vault configured but locked → content blurred (`backdrop-filter: blur(8px)`) + centered "Unlock" button → SuperPasswordDialog (verify mode)
 - If unlocked → renders children with intentional unlock animation
 
 **Vault unlock animation** (0.8s total):
+
 1. Lock icon morphs to unlocked state (0.3s)
 2. Subtle green pulse radiates outward from lock icon (0.3s, using `--vault-unlock-color`)
 3. Blurred content smoothly unblurs (0.5s, overlapping with step 2)
@@ -285,6 +307,7 @@ New CSS variables for vault UI:
 **Wrong password feedback**: Shake animation on password field + red border + "Incorrect password" text. No rate limiting (simple, no cooldown).
 
 #### EnvViewer Component
+
 - **View mode**: Syntax-highlighted with `shiki` (already in deps) — colored keys/values
 - **Edit mode**: Plain monospace textarea in EnvEditorDialog
 - "Copy" button copies full .env content
@@ -292,12 +315,14 @@ New CSS variables for vault UI:
 - Loading: Shimmer placeholder lines
 
 #### CredentialsViewer Component
+
 - Table: Service Name | Username | Password (masked `••••••`, toggle reveal) | URL
 - Per-row: copy username, copy password, open URL buttons
 - "Add credential" button
 - Empty: "No credentials" + "Add first credential" button
 
 ### Dialogs
+
 - `SuperPasswordDialog.tsx` — two modes: setup (enter + confirm + strength indicator) and verify (enter only, auto-focus input, Enter submits)
 - `CreateProjectDialog.tsx` — name + description form
 - `EditProjectDialog.tsx` — edit name, description, status
@@ -309,19 +334,20 @@ New CSS variables for vault UI:
 
 ### Interaction States
 
-| Feature | Loading | Empty | Error | Success |
-|---------|---------|-------|-------|---------|
-| Projects list | 8 skeleton rows, staggered | Briefcase icon + "No projects yet" + Create button | Error banner + retry | Staggered row entrance |
-| Project detail | Header skeleton + service list skeleton | — | Full-page error + back button | Smooth fade-in |
-| Service list | 4 skeleton items | "No services yet" + "Add first service" | Inline error + retry | Item highlight |
-| Service detail | Content skeleton | "Select a service" + left arrow | Inline error banner | Content fade-in |
-| Vault unlock | Spinner "Verifying..." | — | Shake + red + "Incorrect password" | Lock→unlock animation + green pulse |
-| Vault setup | Spinner "Setting up..." | — | Inline error | "Vault configured" toast |
-| Env viewer | Shimmer lines | "No .env configured" + Add button | "Decryption failed" | Syntax-highlighted code fade-in |
-| Encrypt/save | Button "Encrypting..." | — | Error toast | "Saved & encrypted" toast |
-| Credentials | 3 skeleton rows | "No credentials" + Add button | Inline error | Row fade-in |
+| Feature        | Loading                                 | Empty                                              | Error                              | Success                             |
+| -------------- | --------------------------------------- | -------------------------------------------------- | ---------------------------------- | ----------------------------------- |
+| Projects list  | 8 skeleton rows, staggered              | Briefcase icon + "No projects yet" + Create button | Error banner + retry               | Staggered row entrance              |
+| Project detail | Header skeleton + service list skeleton | —                                                  | Full-page error + back button      | Smooth fade-in                      |
+| Service list   | 4 skeleton items                        | "No services yet" + "Add first service"            | Inline error + retry               | Item highlight                      |
+| Service detail | Content skeleton                        | "Select a service" + left arrow                    | Inline error banner                | Content fade-in                     |
+| Vault unlock   | Spinner "Verifying..."                  | —                                                  | Shake + red + "Incorrect password" | Lock→unlock animation + green pulse |
+| Vault setup    | Spinner "Setting up..."                 | —                                                  | Inline error                       | "Vault configured" toast            |
+| Env viewer     | Shimmer lines                           | "No .env configured" + Add button                  | "Decryption failed"                | Syntax-highlighted code fade-in     |
+| Encrypt/save   | Button "Encrypting..."                  | —                                                  | Error toast                        | "Saved & encrypted" toast           |
+| Credentials    | 3 skeleton rows                         | "No credentials" + Add button                      | Inline error                       | Row fade-in                         |
 
 ### Accessibility
+
 - **Keyboard nav**: Tab through service list, Enter/Space to select, Tab into detail panel
 - **ARIA**: `role="navigation"` on service list, `aria-selected` on active service, `aria-live="polite"` on vault status
 - **Touch targets**: All clickable elements minimum 44px height
@@ -330,6 +356,7 @@ New CSS variables for vault UI:
 - **Password**: `autocomplete="off"`, `aria-describedby` linking to instructions
 
 ### Router — `apps/frontend/src/router/index.tsx`
+
 ```tsx
 <Route element={<DashboardLayout />}>
   <Route path="projects" element={<ProjectsPage />} />
@@ -338,6 +365,7 @@ New CSS variables for vault UI:
 ```
 
 ### Sidebar — `apps/frontend/src/pages/dashboard/_components/Sidebar.tsx`
+
 - Add "Projects" nav item with BriefcaseIcon, shortcut Shift+P
 
 ---
@@ -345,22 +373,26 @@ New CSS variables for vault UI:
 ## 5. Implementation Order
 
 ### Phase 1: Database + Shared Types
+
 1. `supabase/migrations/012_create_project_management.sql` — all tables, enums, RLS, helpers
 2. `libs/shared-types/src/index.ts` — add ProjectStatus, ServiceType, Environment, EncryptedPayload types
 
 ### Phase 2: Backend Modules
+
 3. `VaultModule` — crypto.service.ts (core encryption), vault.service.ts, vault.controller.ts
 4. `ProjectsModule` — projects.service.ts, projects.controller.ts
 5. `ProjectServicesModule` — project-services.service.ts, project-services.controller.ts (with encrypt/decrypt endpoints)
 6. Register all modules in `app.module.ts`
 
 ### Phase 3: Frontend Services + Hooks
+
 7. Types (`types/project.ts`)
 8. Services (`services/project/`)
 9. Hooks (`useProjects.ts`, `useProjectServices.ts`, `useVault.ts`)
 10. Vault store (`stores/vault.ts`)
 
 ### Phase 4: Frontend Pages
+
 11. Projects list page with grid/list layouts
 12. Project detail page with service cards
 13. ServiceDetailPanel + EnvironmentTabs + VaultGate
@@ -368,6 +400,7 @@ New CSS variables for vault UI:
 15. All dialogs (SuperPassword, Create/Edit Project, Create/Edit Service, EnvEditor)
 
 ### Phase 5: Integration
+
 16. Router updates
 17. Sidebar updates
 18. i18n extraction (`pnpm run lingui:extract`)
@@ -377,6 +410,7 @@ New CSS variables for vault UI:
 ## 6. Verification
 
 ### Backend Testing
+
 - `POST /vault/setup` → verify vault created in DB
 - `POST /vault/verify` → verify correct/incorrect password responses
 - `POST /projects` → create project, verify RLS (member can read, non-member cannot)
@@ -386,6 +420,7 @@ New CSS variables for vault UI:
 - `POST /vault/change-password` → verify all data re-encrypted, old password no longer works
 
 ### Frontend Testing
+
 - Navigate to /dashboard/projects → see project list
 - Create new project → appears in list
 - Click project → see detail with empty services
@@ -397,6 +432,7 @@ New CSS variables for vault UI:
 - Change password → verify old password rejected, new works
 
 ### Security Verification
+
 - Verify `workspace_vault.password_hash` is bcrypt (not plaintext)
 - Verify `project_services.env_encrypted` contains ciphertext (not plaintext)
 - Verify decryption fails with wrong password
@@ -408,6 +444,7 @@ New CSS variables for vault UI:
 ## 7. Test Plan
 
 ### Unit Tests — `apps/backend/src/vault/crypto.service.spec.ts`
+
 1. `deriveKey()` — returns 32-byte Buffer from password + salt
 2. `encrypt()` → `decrypt()` round-trip — plaintext matches
 3. `decrypt()` with wrong password — throws error
@@ -420,6 +457,7 @@ New CSS variables for vault UI:
 10. `generateSalt()` — returns non-empty base64 string
 
 ### Integration Tests — `apps/backend/src/vault/vault.controller.spec.ts`
+
 11. `GET /vault/status` — no vault → `{ isConfigured: false }`
 12. `GET /vault/status` — vault exists → `{ isConfigured: true }`
 13. `POST /vault/setup` — owner creates vault → 201
@@ -431,6 +469,7 @@ New CSS variables for vault UI:
 19. `POST /vault/change-password` — wrong current password → 401
 
 ### Integration Tests — `apps/backend/src/projects/projects.controller.spec.ts`
+
 20. `GET /projects` — returns workspace projects
 21. `GET /projects` — non-member → empty array (RLS)
 22. `POST /projects` — admin creates → 201
@@ -439,6 +478,7 @@ New CSS variables for vault UI:
 25. `GET /projects/:id` — deleted project → 404
 
 ### Integration Tests — `apps/backend/src/project-services/project-services.controller.spec.ts`
+
 26. `POST .../services` — creates service → 201
 27. `POST .../encrypt-secret` — encrypts .env → stores encrypted payload
 28. `POST .../decrypt-secret` — decrypts .env → returns plaintext
@@ -446,18 +486,20 @@ New CSS variables for vault UI:
 30. `POST .../batch-decrypt` — decrypts all services in one call
 
 ### E2E Test Flows
+
 31. Vault setup → encrypt .env → refresh → unlock → view .env (full cycle)
 32. Password change → old password rejected → new password works → data intact
 33. RLS enforcement: user not in workspace → cannot access projects or services
 
 ### Failure Modes
-| Failure | Test Covers? | Error Handling? | User Sees? |
-|---------|-------------|-----------------|------------|
-| Wrong decrypt password | Yes (#29) | Yes, throws | "Incorrect password" shake |
-| Tampered ciphertext | Yes (#4) | Yes, throws | "Decryption failed" error |
-| Password change partial failure | Yes (#18) | Yes, key_version rollback | "Re-encryption failed" toast |
-| Network timeout during decrypt | No | No | **CRITICAL GAP** — needs timeout handling |
-| Supabase down during encrypt | No | NestJS exception filter | Generic error toast |
+
+| Failure                         | Test Covers? | Error Handling?           | User Sees?                                |
+| ------------------------------- | ------------ | ------------------------- | ----------------------------------------- |
+| Wrong decrypt password          | Yes (#29)    | Yes, throws               | "Incorrect password" shake                |
+| Tampered ciphertext             | Yes (#4)     | Yes, throws               | "Decryption failed" error                 |
+| Password change partial failure | Yes (#18)    | Yes, key_version rollback | "Re-encryption failed" toast              |
+| Network timeout during decrypt  | No           | No                        | **CRITICAL GAP** — needs timeout handling |
+| Supabase down during encrypt    | No           | NestJS exception filter   | Generic error toast                       |
 
 **Critical gap**: Add request timeout handling for encrypt/decrypt endpoints (30s timeout, abort and show "Operation timed out" error).
 
@@ -466,12 +508,14 @@ New CSS variables for vault UI:
 ## 8. CEO Review — Accepted Scope Expansions
 
 ### Expansion 1: .env Diff Viewer (S)
+
 - Before saving .env changes, show side-by-side diff of old vs new
 - Highlights added/removed/changed keys
 - Prevents accidental deletion of critical env vars
 - Implementation: Add diff component to `EnvEditorDialog.tsx`, simple line-by-line diff algorithm
 
 ### Expansion 2: .env Version History (M)
+
 - New table: `env_versions` (service_id, environment, version_number, encrypted_content, created_at, created_by)
 - Every .env update stores the previous version as an encrypted snapshot
 - Version history UI in EnvViewer — list of versions with timestamps, click to view, button to restore
@@ -479,6 +523,7 @@ New CSS variables for vault UI:
 - RLS: same as `project_services` (workspace member access)
 
 ### Expansion 3: Quick SSH Connect Panel (S)
+
 - Floating panel accessible from sidebar (keyboard shortcut: Shift+S+H or a dedicated icon)
 - Shows ALL SSH commands across ALL projects, grouped by project
 - Search/filter by project name or service name
@@ -486,6 +531,7 @@ New CSS variables for vault UI:
 - Queries existing service list endpoint — no new backend work
 
 ### Expansion 4: Environment Comparison View (M)
+
 - New component: `EnvComparisonView.tsx` — triggered from a "Compare Environments" button in service detail
 - Decrypts all 3 environments simultaneously (requires vault unlocked)
 - Renders comparison table:
@@ -495,6 +541,7 @@ New CSS variables for vault UI:
 - Reuses existing batch-decrypt endpoint
 
 ### Expansion 5: Project Activity Log (M)
+
 - New table: `project_activity` (id, project_id, user_id, action, target_type, target_id, metadata JSONB, created_at)
 - Actions tracked: project_created, service_created, service_updated, service_deleted, env_encrypted, env_decrypted, env_updated, credentials_updated, vault_setup, vault_password_changed
 - Backend: NestJS interceptor or service-level logging after each action
@@ -505,6 +552,7 @@ New CSS variables for vault UI:
 ### Updated Implementation Order
 
 Add to **Phase 4** (Frontend Pages):
+
 - 15b. EnvDiffViewer component in EnvEditorDialog
 - 15c. EnvVersionHistory component + backend endpoint + migration for `env_versions` table
 - 15d. QuickSSHPanel component in sidebar area
@@ -512,12 +560,14 @@ Add to **Phase 4** (Frontend Pages):
 - 15f. ProjectActivityTimeline component + backend interceptor + migration for `project_activity` table
 
 Add to **Phase 1** (Database):
+
 - 1b. `supabase/migrations/013_create_env_versions.sql`
 - 1c. `supabase/migrations/014_create_project_activity.sql`
 
 ---
 
 ## NOT in scope
+
 - **Auto-lock timer** — vault locks on refresh only, no inactivity timeout. Can add later.
 - **Client-side encryption** — encrypt/decrypt happens server-side over HTTPS for simplicity. Server never stores password.
 - **SSH terminal launch** — copy-only, no `ssh://` URI or embedded terminal.
@@ -527,6 +577,7 @@ Add to **Phase 1** (Database):
 - **Import/export** — no bulk import of .env files or export to files.
 
 ## What already exists (reuse these)
+
 - **Repository list page** — grid/list toggle, skeleton loading, animations (`pages/dashboard/repositories/`)
 - **Repository detail page** — three-panel layout pattern (`pages/dashboard/repositories/detail/`)
 - **Dialog patterns** — CreateRuleDialog, EditRuleDialog form patterns (`detail/_dialog/`)
@@ -543,12 +594,12 @@ Add to **Phase 1** (Database):
 
 ## GSTACK REVIEW REPORT
 
-| Review | Trigger | Why | Runs | Status | Findings |
-|--------|---------|-----|------|--------|----------|
-| CEO Review | `/plan-ceo-review` | Scope & strategy | 1 | CLEAR | 5 proposals, 5 accepted, 0 deferred. SELECTIVE EXPANSION. |
-| Codex Review | `/codex review` | Independent 2nd opinion | 0 | — | — |
-| Eng Review | `/plan-eng-review` | Architecture & tests (required) | 1 | CLEAR (PLAN) | 5 issues, 0 critical gaps (all resolved) |
-| Design Review | `/plan-design-review` | UI/UX gaps | 1 | CLEAR (FULL) | score: 4/10 → 8/10, 7 decisions made |
+| Review        | Trigger               | Why                             | Runs | Status       | Findings                                                  |
+| ------------- | --------------------- | ------------------------------- | ---- | ------------ | --------------------------------------------------------- |
+| CEO Review    | `/plan-ceo-review`    | Scope & strategy                | 1    | CLEAR        | 5 proposals, 5 accepted, 0 deferred. SELECTIVE EXPANSION. |
+| Codex Review  | `/codex review`       | Independent 2nd opinion         | 0    | —            | —                                                         |
+| Eng Review    | `/plan-eng-review`    | Architecture & tests (required) | 1    | CLEAR (PLAN) | 5 issues, 0 critical gaps (all resolved)                  |
+| Design Review | `/plan-design-review` | UI/UX gaps                      | 1    | CLEAR (FULL) | score: 4/10 → 8/10, 7 decisions made                      |
 
 - **OUTSIDE VOICE:** Claude subagent (eng review) found 10 issues (1 critical: key rotation atomicity). All addressed.
 - **UNRESOLVED:** 0 decisions pending

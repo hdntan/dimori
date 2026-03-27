@@ -3,7 +3,13 @@ import { useState } from 'react';
 import { t } from '@lingui/macro';
 
 import { Button } from '@frontend/components/Button';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@frontend/components/Dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@frontend/components/Dialog';
 import { useProjectService } from '@frontend/hooks/useProjectService';
 import { useVaultStore } from '@frontend/stores/vault';
 
@@ -16,7 +22,14 @@ type Props = {
   existingCredentials: Array<{ service: string; username: string; password: string; url?: string }>;
 };
 
-export const AddCredentialDialog = ({ open, onOpenChange, projectId, serviceId, environment, existingCredentials }: Props) => {
+export const AddCredentialDialog = ({
+  open,
+  onOpenChange,
+  projectId,
+  serviceId,
+  environment,
+  existingCredentials,
+}: Props) => {
   const [serviceName, setServiceName] = useState('');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -53,7 +66,10 @@ export const AddCredentialDialog = ({ open, onOpenChange, projectId, serviceId, 
       if (result.error) {
         setError(result.error.message);
       } else {
-        setServiceName(''); setUsername(''); setPassword(''); setUrl('');
+        setServiceName('');
+        setUsername('');
+        setPassword('');
+        setUrl('');
         onOpenChange(false);
       }
     } catch (err: any) {
@@ -63,7 +79,8 @@ export const AddCredentialDialog = ({ open, onOpenChange, projectId, serviceId, 
     }
   };
 
-  const inputClass = 'flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
+  const inputClass =
+    'flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -74,31 +91,63 @@ export const AddCredentialDialog = ({ open, onOpenChange, projectId, serviceId, 
         </DialogHeader>
 
         {error && (
-          <div className="rounded-md bg-destructive/10 px-4 py-3 text-sm text-destructive">{error}</div>
+          <div className="bg-destructive/10 text-destructive rounded-md px-4 py-3 text-sm">
+            {error}
+          </div>
         )}
 
         <div className="space-y-4">
           <div className="space-y-2">
             <label className="text-sm font-medium">{t`Service Name`}</label>
-            <input type="text" value={serviceName} onChange={(e) => setServiceName(e.target.value)} className={inputClass} placeholder={t`e.g., AWS Console`} autoFocus />
+            <input
+              type="text"
+              value={serviceName}
+              onChange={(e) => setServiceName(e.target.value)}
+              className={inputClass}
+              placeholder={t`e.g., AWS Console`}
+              autoFocus
+            />
           </div>
           <div className="space-y-2">
             <label className="text-sm font-medium">{t`Username`}</label>
-            <input type="text" value={username} onChange={(e) => setUsername(e.target.value)} className={inputClass} placeholder={t`e.g., admin@company.com`} />
+            <input
+              type="text"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              className={inputClass}
+              placeholder={t`e.g., admin@company.com`}
+            />
           </div>
           <div className="space-y-2">
             <label className="text-sm font-medium">{t`Password`}</label>
-            <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} className={inputClass} placeholder={t`Enter password`} />
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className={inputClass}
+              placeholder={t`Enter password`}
+            />
           </div>
           <div className="space-y-2">
-            <label className="text-sm font-medium">{t`URL`} <span className="text-muted-foreground">({t`optional`})</span></label>
-            <input type="url" value={url} onChange={(e) => setUrl(e.target.value)} className={inputClass} placeholder={t`e.g., https://console.aws.amazon.com`} />
+            <label className="text-sm font-medium">
+              {t`URL`} <span className="text-muted-foreground">({t`optional`})</span>
+            </label>
+            <input
+              type="url"
+              value={url}
+              onChange={(e) => setUrl(e.target.value)}
+              className={inputClass}
+              placeholder={t`e.g., https://console.aws.amazon.com`}
+            />
           </div>
         </div>
 
         <div className="flex justify-end gap-3 pt-2">
           <Button variant="outline" onClick={() => onOpenChange(false)}>{t`Cancel`}</Button>
-          <Button onClick={handleSave} disabled={!serviceName.trim() || !username.trim() || !password.trim() || saving}>
+          <Button
+            onClick={handleSave}
+            disabled={!serviceName.trim() || !username.trim() || !password.trim() || saving}
+          >
             {saving ? t`Saving...` : t`Add Credential`}
           </Button>
         </div>

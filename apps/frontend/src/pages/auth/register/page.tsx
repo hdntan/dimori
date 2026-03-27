@@ -52,12 +52,12 @@ export const RegisterPage = () => {
   };
 
   return (
-    <div className="rounded-lg border border-border bg-card p-8 shadow-sm">
+    <div className="border-border bg-card rounded-lg border p-8 shadow-sm">
       <h1 className="mb-6 text-center text-2xl font-bold">{t`Create account`}</h1>
 
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
-          <div className="rounded-md bg-destructive/10 px-4 py-3 text-sm text-destructive">
+          <div className="bg-destructive/10 text-destructive rounded-md px-4 py-3 text-sm">
             {error}
           </div>
         )}
@@ -74,7 +74,7 @@ export const RegisterPage = () => {
             autoFocus
             autoComplete="username"
             required
-            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="border-input bg-background ring-offset-background placeholder:text-muted-foreground focus-visible:ring-ring flex h-10 w-full rounded-md border px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2"
             placeholder={t`Choose a username`}
           />
         </div>
@@ -88,7 +88,7 @@ export const RegisterPage = () => {
             type="text"
             value={displayName}
             onChange={(e) => setDisplayName(e.target.value)}
-            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="border-input bg-background ring-offset-background placeholder:text-muted-foreground focus-visible:ring-ring flex h-10 w-full rounded-md border px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2"
             placeholder={t`How should we call you?`}
           />
         </div>
@@ -104,7 +104,7 @@ export const RegisterPage = () => {
             onChange={(e) => setPassword(e.target.value)}
             autoComplete="new-password"
             required
-            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="border-input bg-background ring-offset-background placeholder:text-muted-foreground focus-visible:ring-ring flex h-10 w-full rounded-md border px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2"
             placeholder={t`At least 8 characters`}
           />
         </div>
@@ -120,7 +120,7 @@ export const RegisterPage = () => {
             onChange={(e) => setConfirmPassword(e.target.value)}
             autoComplete="new-password"
             required
-            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="border-input bg-background ring-offset-background placeholder:text-muted-foreground focus-visible:ring-ring flex h-10 w-full rounded-md border px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2"
             placeholder={t`Repeat your password`}
           />
         </div>
@@ -130,7 +130,7 @@ export const RegisterPage = () => {
         </Button>
       </form>
 
-      <p className="mt-6 text-center text-sm text-muted-foreground">
+      <p className="text-muted-foreground mt-6 text-center text-sm">
         {t`Already have an account?`}{' '}
         <Link to="/auth/login" className="text-primary hover:underline">
           {t`Log in`}

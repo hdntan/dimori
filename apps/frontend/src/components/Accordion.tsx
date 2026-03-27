@@ -5,7 +5,6 @@ import * as AccordionPrimitive from '@radix-ui/react-accordion';
 
 import { cn } from '@frontend/lib/utils';
 
-
 export const Accordion = AccordionPrimitive.Root;
 
 export const AccordionItem = forwardRef<

@@ -6,7 +6,8 @@ import type { ProjectService } from '@frontend/types/project';
 export const serviceQueryKeys = {
   all: ['project-services'] as const,
   list: (projectId: string) => [...serviceQueryKeys.all, 'list', projectId] as const,
-  detail: (projectId: string, serviceId: string) => [...serviceQueryKeys.all, 'detail', projectId, serviceId] as const,
+  detail: (projectId: string, serviceId: string) =>
+    [...serviceQueryKeys.all, 'detail', projectId, serviceId] as const,
 };
 
 export function useProjectServices(projectId: string | undefined) {
@@ -45,7 +46,11 @@ export function useUpdateService() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({ projectId, serviceId, ...data }: { projectId: string; serviceId: string } & Record<string, unknown>) => {
+    mutationFn: async ({
+      projectId,
+      serviceId,
+      ...data
+    }: { projectId: string; serviceId: string } & Record<string, unknown>) => {
       const result = await service.updateService(projectId, serviceId, data);
       if (result.error) throw result.error;
       return (result.data as any)?.data as ProjectService;

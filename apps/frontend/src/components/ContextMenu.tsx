@@ -5,7 +5,6 @@ import * as ContextMenuPrimitive from '@radix-ui/react-context-menu';
 
 import { cn } from '@frontend/lib/utils';
 
-
 export const ContextMenu = ContextMenuPrimitive.Root;
 
 export const ContextMenuTrigger = ContextMenuPrimitive.Trigger;

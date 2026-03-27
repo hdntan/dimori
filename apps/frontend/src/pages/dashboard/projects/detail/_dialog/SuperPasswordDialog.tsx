@@ -5,7 +5,13 @@ import { LockSimpleIcon } from '@phosphor-icons/react';
 import { motion } from 'framer-motion';
 
 import { Button } from '@frontend/components/Button';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@frontend/components/Dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@frontend/components/Dialog';
 import { useVerifyVault, useSetupVault } from '@frontend/hooks/useVault';
 import { useAuthStore } from '@frontend/stores/auth';
 
@@ -71,7 +77,7 @@ export const SuperPasswordDialog = ({ open, onOpenChange, mode }: Props) => {
         <form onSubmit={handleSubmit} className="space-y-4">
           {error && (
             <motion.div
-              className="rounded-md bg-destructive/10 px-4 py-3 text-sm text-destructive"
+              className="bg-destructive/10 text-destructive rounded-md px-4 py-3 text-sm"
               initial={{ x: 0 }}
               animate={{ x: [0, -10, 10, -10, 10, 0] }}
               transition={{ duration: 0.4 }}
@@ -81,7 +87,10 @@ export const SuperPasswordDialog = ({ open, onOpenChange, mode }: Props) => {
           )}
 
           <div className="space-y-2">
-            <label htmlFor="super-password" className="text-sm font-medium">{t`Super Password`}</label>
+            <label
+              htmlFor="super-password"
+              className="text-sm font-medium"
+            >{t`Super Password`}</label>
             <input
               id="super-password"
               type="password"
@@ -90,14 +99,17 @@ export const SuperPasswordDialog = ({ open, onOpenChange, mode }: Props) => {
               autoFocus
               autoComplete="off"
               required
-              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="border-input bg-background ring-offset-background placeholder:text-muted-foreground focus-visible:ring-ring flex h-10 w-full rounded-md border px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2"
               placeholder={mode === 'setup' ? t`At least 8 characters` : t`Enter super password`}
             />
           </div>
 
           {mode === 'setup' && (
             <div className="space-y-2">
-              <label htmlFor="confirm-password" className="text-sm font-medium">{t`Confirm Password`}</label>
+              <label
+                htmlFor="confirm-password"
+                className="text-sm font-medium"
+              >{t`Confirm Password`}</label>
               <input
                 id="confirm-password"
                 type="password"
@@ -105,7 +117,7 @@ export const SuperPasswordDialog = ({ open, onOpenChange, mode }: Props) => {
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 autoComplete="off"
                 required
-                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="border-input bg-background ring-offset-background placeholder:text-muted-foreground focus-visible:ring-ring flex h-10 w-full rounded-md border px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2"
                 placeholder={t`Repeat password`}
               />
             </div>
@@ -117,8 +129,12 @@ export const SuperPasswordDialog = ({ open, onOpenChange, mode }: Props) => {
             </Button>
             <Button type="submit" disabled={isPending}>
               {isPending
-                ? (mode === 'setup' ? t`Setting up...` : t`Verifying...`)
-                : (mode === 'setup' ? t`Set Up Vault` : t`Unlock`)}
+                ? mode === 'setup'
+                  ? t`Setting up...`
+                  : t`Verifying...`
+                : mode === 'setup'
+                  ? t`Set Up Vault`
+                  : t`Unlock`}
             </Button>
           </div>
         </form>

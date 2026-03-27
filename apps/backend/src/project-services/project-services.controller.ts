@@ -7,7 +7,18 @@ import {
   UpdateServiceDto,
 } from '@backend/project-services/dto/service.dto';
 import { ProjectServicesService } from '@backend/project-services/project-services.service';
-import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Post, Put, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Post,
+  Put,
+  Query,
+} from '@nestjs/common';
 
 @Controller('projects/:projectId/services')
 export class ProjectServicesController {
@@ -46,7 +57,12 @@ export class ProjectServicesController {
     @Param('id') serviceId: string,
     @Body() dto: UpdateServiceDto
   ) {
-    const service = await this.projectServicesService.updateService(token, projectId, serviceId, dto as any);
+    const service = await this.projectServicesService.updateService(
+      token,
+      projectId,
+      serviceId,
+      dto as any
+    );
     return { message: 'Service updated', data: service };
   }
 
@@ -69,7 +85,13 @@ export class ProjectServicesController {
     @Body() dto: EncryptSecretDto
   ) {
     const result = await this.projectServicesService.encryptSecret(
-      token, projectId, serviceId, dto.field, dto.environment, dto.content, dto.superPassword
+      token,
+      projectId,
+      serviceId,
+      dto.field,
+      dto.environment,
+      dto.content,
+      dto.superPassword
     );
     return { message: 'Secret encrypted and saved', data: result };
   }
@@ -83,7 +105,12 @@ export class ProjectServicesController {
     @Body() dto: DecryptSecretDto
   ) {
     const result = await this.projectServicesService.decryptSecret(
-      token, projectId, serviceId, dto.field, dto.environment, dto.superPassword
+      token,
+      projectId,
+      serviceId,
+      dto.field,
+      dto.environment,
+      dto.superPassword
     );
     return { message: 'Secret decrypted', data: result };
   }
@@ -95,7 +122,11 @@ export class ProjectServicesController {
     @Param('projectId') projectId: string,
     @Body() dto: BatchDecryptDto
   ) {
-    const result = await this.projectServicesService.batchDecrypt(token, projectId, dto.superPassword);
+    const result = await this.projectServicesService.batchDecrypt(
+      token,
+      projectId,
+      dto.superPassword
+    );
     return { message: 'Batch decrypt complete', data: result };
   }
 
@@ -106,7 +137,11 @@ export class ProjectServicesController {
     @Param('id') serviceId: string,
     @Query('environment') environment: string
   ) {
-    const versions = await this.projectServicesService.getEnvVersions(token, serviceId, environment);
+    const versions = await this.projectServicesService.getEnvVersions(
+      token,
+      serviceId,
+      environment
+    );
     return { message: 'Env versions retrieved', data: versions };
   }
 
@@ -117,7 +152,11 @@ export class ProjectServicesController {
     @Param('versionId') versionId: string,
     @Body() dto: DecryptSecretDto
   ) {
-    const result = await this.projectServicesService.decryptEnvVersion(token, versionId, dto.superPassword);
+    const result = await this.projectServicesService.decryptEnvVersion(
+      token,
+      versionId,
+      dto.superPassword
+    );
     return { message: 'Version decrypted', data: result };
   }
 }

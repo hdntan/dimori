@@ -59,7 +59,12 @@ export class ProjectServicesService {
     return data;
   }
 
-  async updateService(token: string, projectId: string, serviceId: string, dto: Record<string, unknown>) {
+  async updateService(
+    token: string,
+    projectId: string,
+    serviceId: string,
+    dto: Record<string, unknown>
+  ) {
     const client = this.supabaseService.getClientWithToken(token);
     const updates: Record<string, unknown> = {};
 
@@ -106,10 +111,18 @@ export class ProjectServicesService {
     const service = await this.getServiceById(token, projectId, serviceId);
     // Get workspace_id through project
     const client = this.supabaseService.getClientWithToken(token);
-    const { data: project } = await client.from('projects').select('workspace_id').eq('id', projectId).single();
+    const { data: project } = await client
+      .from('projects')
+      .select('workspace_id')
+      .eq('id', projectId)
+      .single();
     if (!project) throw new NotFoundException('Project not found');
 
-    const { valid } = await this.vaultService.verifyPassword(token, project.workspace_id, superPassword);
+    const { valid } = await this.vaultService.verifyPassword(
+      token,
+      project.workspace_id,
+      superPassword
+    );
     if (!valid) throw new UnauthorizedException('Invalid vault password');
 
     // Save current version before overwriting (env only)
@@ -171,10 +184,18 @@ export class ProjectServicesService {
 
     // Verify password
     const client = this.supabaseService.getClientWithToken(token);
-    const { data: project } = await client.from('projects').select('workspace_id').eq('id', projectId).single();
+    const { data: project } = await client
+      .from('projects')
+      .select('workspace_id')
+      .eq('id', projectId)
+      .single();
     if (!project) throw new NotFoundException('Project not found');
 
-    const { valid } = await this.vaultService.verifyPassword(token, project.workspace_id, superPassword);
+    const { valid } = await this.vaultService.verifyPassword(
+      token,
+      project.workspace_id,
+      superPassword
+    );
     if (!valid) throw new UnauthorizedException('Invalid vault password');
 
     const plaintext = await this.cryptoService.decrypt(encryptedData[environment], superPassword);
@@ -186,14 +207,25 @@ export class ProjectServicesService {
 
     // Verify password once
     const client = this.supabaseService.getClientWithToken(token);
-    const { data: project } = await client.from('projects').select('workspace_id').eq('id', projectId).single();
+    const { data: project } = await client
+      .from('projects')
+      .select('workspace_id')
+      .eq('id', projectId)
+      .single();
     if (!project) throw new NotFoundException('Project not found');
 
-    const { valid } = await this.vaultService.verifyPassword(token, project.workspace_id, superPassword);
+    const { valid } = await this.vaultService.verifyPassword(
+      token,
+      project.workspace_id,
+      superPassword
+    );
     if (!valid) throw new UnauthorizedException('Invalid vault password');
 
     // Decrypt all services
-    const results: Record<string, { env: Record<string, string | null>; credentials: Record<string, string | null> }> = {};
+    const results: Record<
+      string,
+      { env: Record<string, string | null>; credentials: Record<string, string | null> }
+    > = {};
 
     for (const svc of services || []) {
       const envDecrypted: Record<string, string | null> = {};
@@ -210,7 +242,10 @@ export class ProjectServicesService {
       }
 
       // Decrypt credentials
-      const credData = (svc as any).credentials_encrypted as Record<string, EncryptedPayload> | null;
+      const credData = (svc as any).credentials_encrypted as Record<
+        string,
+        EncryptedPayload
+      > | null;
       if (credData) {
         for (const [env, payload] of Object.entries(credData)) {
           if (payload?.ciphertext) {
@@ -247,7 +282,10 @@ export class ProjectServicesService {
 
     if (!version) throw new NotFoundException('Version not found');
 
-    const plaintext = await this.cryptoService.decrypt(version.encrypted_content as any, superPassword);
+    const plaintext = await this.cryptoService.decrypt(
+      version.encrypted_content as any,
+      superPassword
+    );
     return { content: plaintext };
   }
 }

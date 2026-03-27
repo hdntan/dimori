@@ -68,9 +68,9 @@ describe('VaultService', () => {
         error: null,
       });
 
-      await expect(
-        vaultService.setupVault('token', 'ws-1', 'password')
-      ).rejects.toThrow(ConflictException);
+      await expect(vaultService.setupVault('token', 'ws-1', 'password')).rejects.toThrow(
+        ConflictException
+      );
     });
   });
 
@@ -102,9 +102,9 @@ describe('VaultService', () => {
     it('throws when vault not configured', async () => {
       mockSupabaseClient.single.mockResolvedValueOnce({ data: null, error: null });
 
-      await expect(
-        vaultService.verifyPassword('token', 'ws-1', 'password')
-      ).rejects.toThrow(UnauthorizedException);
+      await expect(vaultService.verifyPassword('token', 'ws-1', 'password')).rejects.toThrow(
+        UnauthorizedException
+      );
     });
   });
 });

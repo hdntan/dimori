@@ -24,7 +24,8 @@ export const EnvViewer = ({ service, projectId, environment }: Props) => {
   const [error, setError] = useState('');
   const [showEditor, setShowEditor] = useState(false);
 
-  const hasEncryptedEnv = !!(service.env_encrypted as Record<string, any>)?.[environment]?.ciphertext;
+  const hasEncryptedEnv = !!(service.env_encrypted as Record<string, any>)?.[environment]
+    ?.ciphertext;
 
   const loadContent = () => {
     if (!hasEncryptedEnv || !superPassword) {
@@ -54,8 +55,8 @@ export const EnvViewer = ({ service, projectId, environment }: Props) => {
   if (!hasEncryptedEnv && !showEditor) {
     return (
       <>
-        <div className="rounded-lg border border-dashed border-border p-6 text-center">
-          <p className="text-sm text-muted-foreground">{t`No .env configured`}</p>
+        <div className="border-border rounded-lg border border-dashed p-6 text-center">
+          <p className="text-muted-foreground text-sm">{t`No .env configured`}</p>
           <Button variant="outline" size="sm" className="mt-3" onClick={() => setShowEditor(true)}>
             {t`Add .env`}
           </Button>
@@ -77,17 +78,17 @@ export const EnvViewer = ({ service, projectId, environment }: Props) => {
 
   if (loading) {
     return (
-      <div className="space-y-2 rounded-lg border border-border p-4">
-        <div className="h-3 w-full animate-pulse rounded bg-muted" />
-        <div className="h-3 w-3/4 animate-pulse rounded bg-muted" />
-        <div className="h-3 w-1/2 animate-pulse rounded bg-muted" />
+      <div className="border-border space-y-2 rounded-lg border p-4">
+        <div className="bg-muted h-3 w-full animate-pulse rounded" />
+        <div className="bg-muted h-3 w-3/4 animate-pulse rounded" />
+        <div className="bg-muted h-3 w-1/2 animate-pulse rounded" />
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
+      <div className="border-destructive/30 bg-destructive/5 text-destructive rounded-lg border p-4 text-sm">
         {t`Decryption failed: ${error}`}
       </div>
     );
@@ -105,11 +106,16 @@ export const EnvViewer = ({ service, projectId, environment }: Props) => {
           >
             <CopyIcon size={14} />
           </Button>
-          <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setShowEditor(true)}>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-7 w-7"
+            onClick={() => setShowEditor(true)}
+          >
             <PencilSimpleIcon size={14} />
           </Button>
         </div>
-        <pre className="max-h-[300px] overflow-auto rounded-lg border border-border bg-muted/30 p-4 font-mono text-xs leading-relaxed">
+        <pre className="border-border bg-muted/30 max-h-[300px] overflow-auto rounded-lg border p-4 font-mono text-xs leading-relaxed">
           {content || t`Empty`}
         </pre>
       </div>

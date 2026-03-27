@@ -1,7 +1,12 @@
 import { AuthService } from '@backend/auth/auth.service';
 import { CurrentUser } from '@backend/auth/decorators/current-user.decorator';
 import { Public } from '@backend/auth/decorators/public.decorator';
-import { ChangePasswordDto, LoginDto, RegisterDto, UpdateProfileDto } from '@backend/auth/dto/auth.dto';
+import {
+  ChangePasswordDto,
+  LoginDto,
+  RegisterDto,
+  UpdateProfileDto,
+} from '@backend/auth/dto/auth.dto';
 import { Body, Controller, Get, HttpCode, HttpStatus, Post, Put } from '@nestjs/common';
 
 @Controller('auth')

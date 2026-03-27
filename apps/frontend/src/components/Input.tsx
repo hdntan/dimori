@@ -2,7 +2,6 @@ import { forwardRef, type InputHTMLAttributes } from 'react';
 
 import { cn } from '@frontend/lib/utils';
 
- 
 export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {}
 
 const Input = forwardRef<HTMLInputElement, InputProps>(({ className, type, ...props }, ref) => {

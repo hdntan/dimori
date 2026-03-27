@@ -31,11 +31,11 @@ export const ProjectDetailPage = () => {
   if (projectLoading) {
     return (
       <div className="space-y-4 p-6">
-        <div className="h-8 w-48 animate-pulse rounded bg-muted" />
-        <div className="h-4 w-96 animate-pulse rounded bg-muted" />
+        <div className="bg-muted h-8 w-48 animate-pulse rounded" />
+        <div className="bg-muted h-4 w-96 animate-pulse rounded" />
         <div className="mt-8 flex gap-4">
-          <div className="h-[60vh] w-[280px] animate-pulse rounded-lg bg-muted" />
-          <div className="h-[60vh] flex-1 animate-pulse rounded-lg bg-muted" />
+          <div className="bg-muted h-[60vh] w-[280px] animate-pulse rounded-lg" />
+          <div className="bg-muted h-[60vh] flex-1 animate-pulse rounded-lg" />
         </div>
       </div>
     );
@@ -55,7 +55,7 @@ export const ProjectDetailPage = () => {
   return (
     <div className="flex h-screen flex-col">
       {/* Header */}
-      <div className="flex items-center gap-4 border-b border-border px-6 py-4">
+      <div className="border-border flex items-center gap-4 border-b px-6 py-4">
         <Button asChild variant="ghost" size="icon">
           <Link to="/dashboard/projects">
             <ArrowLeftIcon size={20} />
@@ -64,13 +64,15 @@ export const ProjectDetailPage = () => {
         <div className="flex-1">
           <div className="flex items-center gap-3">
             <h1 className="text-xl font-bold">{project.name}</h1>
-            <Badge variant={project.status === 'ACTIVE' ? 'success' : 'secondary'}>{project.status}</Badge>
+            <Badge variant={project.status === 'ACTIVE' ? 'success' : 'secondary'}>
+              {project.status}
+            </Badge>
           </div>
           {project.description && (
-            <p className="mt-1 text-sm text-muted-foreground">{project.description}</p>
+            <p className="text-muted-foreground mt-1 text-sm">{project.description}</p>
           )}
         </div>
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+        <div className="text-muted-foreground flex items-center gap-2 text-sm">
           {vaultUnlocked ? (
             <Badge variant="success" outline>{t`Vault Unlocked`}</Badge>
           ) : (
@@ -82,10 +84,15 @@ export const ProjectDetailPage = () => {
       {/* Master-detail split */}
       <div className="flex flex-1 overflow-hidden">
         {/* Service list panel (left) */}
-        <div className="w-[280px] shrink-0 border-r border-border">
-          <div className="flex items-center justify-between border-b border-border px-4 py-3">
-            <span className="text-sm font-medium text-muted-foreground">{t`Services`}</span>
-            <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setShowCreateService(true)}>
+        <div className="border-border w-[280px] shrink-0 border-r">
+          <div className="border-border flex items-center justify-between border-b px-4 py-3">
+            <span className="text-muted-foreground text-sm font-medium">{t`Services`}</span>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-7 w-7"
+              onClick={() => setShowCreateService(true)}
+            >
               <PlusIcon size={16} />
             </Button>
           </div>
@@ -94,15 +101,20 @@ export const ProjectDetailPage = () => {
             {servicesLoading && (
               <div className="space-y-2 p-3">
                 {Array.from({ length: 4 }).map((_, i) => (
-                  <div key={i} className="h-12 animate-pulse rounded-md bg-muted" />
+                  <div key={i} className="bg-muted h-12 animate-pulse rounded-md" />
                 ))}
               </div>
             )}
 
             {!servicesLoading && (!services || services.length === 0) && (
               <div className="flex flex-col items-center justify-center px-4 py-12 text-center">
-                <p className="text-sm text-muted-foreground">{t`No services yet`}</p>
-                <Button variant="outline" size="sm" className="mt-3" onClick={() => setShowCreateService(true)}>
+                <p className="text-muted-foreground text-sm">{t`No services yet`}</p>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="mt-3"
+                  onClick={() => setShowCreateService(true)}
+                >
                   <PlusIcon size={14} className="mr-1" />
                   {t`Add Service`}
                 </Button>
@@ -132,7 +144,7 @@ export const ProjectDetailPage = () => {
               <ServiceDetailPanel service={selectedService} projectId={id!} />
             </motion.div>
           ) : (
-            <div className="flex h-full flex-col items-center justify-center text-muted-foreground">
+            <div className="text-muted-foreground flex h-full flex-col items-center justify-center">
               <p>{t`Select a service from the left panel`}</p>
             </div>
           )}

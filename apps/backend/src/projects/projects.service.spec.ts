@@ -91,8 +91,8 @@ describe('ProjectsService', () => {
       error: { message: 'Not found' },
     });
 
-    await expect(
-      projectsService.getProjectById('token', 'nonexistent')
-    ).rejects.toThrow(NotFoundException);
+    await expect(projectsService.getProjectById('token', 'nonexistent')).rejects.toThrow(
+      NotFoundException
+    );
   });
 });

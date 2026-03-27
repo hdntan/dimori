@@ -63,7 +63,11 @@ export function useChangeVaultPassword() {
   const lock = useVaultStore((s) => s.lock);
 
   return useMutation({
-    mutationFn: async (data: { workspaceId: string; currentPassword: string; newPassword: string }) => {
+    mutationFn: async (data: {
+      workspaceId: string;
+      currentPassword: string;
+      newPassword: string;
+    }) => {
       const result = await service.changeVaultPassword(data);
       if (result.error) throw result.error;
       return result.data;

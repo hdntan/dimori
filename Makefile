@@ -1,10 +1,10 @@
-# CursorRuleCraft Docker Makefile
+# Dimori Docker Makefile
 # Quick commands for Docker operations
 
 .PHONY: help docker-build docker-up docker-down docker-restart docker-logs docker-clean docker-ps
 
 help: ## Show this help message
-	@echo "CursorRuleCraft Docker Commands"
+	@echo "Dimori Docker Commands"
 	@echo "================================"
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-20s\033[0m %s\n", $$1, $$2}'
 
@@ -79,7 +79,7 @@ setup-env: ## Copy example env file
 # Quick start
 quickstart: setup-env docker-up-build ## Setup and start everything (first-time setup)
 	@echo "================================"
-	@echo "✅ CursorRuleCraft is starting!"
+	@echo "✅ Dimori is starting!"
 	@echo "Frontend: http://localhost"
 	@echo "Backend API: http://localhost/api"
 	@echo "================================"

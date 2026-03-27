@@ -24,7 +24,8 @@ export const CredentialsViewer = ({ service, projectId, environment }: Props) =>
   const [revealedRows, setRevealedRows] = useState<Set<number>>(new Set());
   const [showAdd, setShowAdd] = useState(false);
 
-  const hasEncryptedCreds = !!(service.credentials_encrypted as Record<string, any>)?.[environment]?.ciphertext;
+  const hasEncryptedCreds = !!(service.credentials_encrypted as Record<string, any>)?.[environment]
+    ?.ciphertext;
 
   useEffect(() => {
     if (!hasEncryptedCreds || !superPassword) {
@@ -61,8 +62,8 @@ export const CredentialsViewer = ({ service, projectId, environment }: Props) =>
   if (!hasEncryptedCreds) {
     return (
       <>
-        <div className="rounded-lg border border-dashed border-border p-6 text-center">
-          <p className="text-sm text-muted-foreground">{t`No credentials`}</p>
+        <div className="border-border rounded-lg border border-dashed p-6 text-center">
+          <p className="text-muted-foreground text-sm">{t`No credentials`}</p>
           <Button variant="outline" size="sm" className="mt-3" onClick={() => setShowAdd(true)}>
             {t`Add Credential`}
           </Button>
@@ -83,7 +84,7 @@ export const CredentialsViewer = ({ service, projectId, environment }: Props) =>
     return (
       <div className="space-y-2">
         {[1, 2, 3].map((i) => (
-          <div key={i} className="h-10 animate-pulse rounded bg-muted" />
+          <div key={i} className="bg-muted h-10 animate-pulse rounded" />
         ))}
       </div>
     );
@@ -91,81 +92,86 @@ export const CredentialsViewer = ({ service, projectId, environment }: Props) =>
 
   if (credentials.length === 0) {
     return (
-      <div className="rounded-lg border border-dashed border-border p-6 text-center">
-        <p className="text-sm text-muted-foreground">{t`No credentials`}</p>
+      <div className="border-border rounded-lg border border-dashed p-6 text-center">
+        <p className="text-muted-foreground text-sm">{t`No credentials`}</p>
       </div>
     );
   }
 
   return (
     <>
-    <div className="overflow-hidden rounded-lg border border-border">
-      <table className="w-full text-sm">
-        <thead>
-          <tr className="border-b border-border bg-muted/30">
-            <th className="px-3 py-2 text-left font-medium">{t`Service`}</th>
-            <th className="px-3 py-2 text-left font-medium">{t`Username`}</th>
-            <th className="px-3 py-2 text-left font-medium">{t`Password`}</th>
-            <th className="px-3 py-2 w-10" />
-          </tr>
-        </thead>
-        <tbody>
-          {credentials.map((cred, i) => (
-            <tr key={i} className="border-b border-border last:border-0">
-              <td className="px-3 py-2">{cred.service}</td>
-              <td className="px-3 py-2 font-mono text-xs">
-                {cred.username}
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="ml-1 h-6 w-6"
-                  onClick={() => navigator.clipboard.writeText(cred.username)}
-                >
-                  <CopyIcon size={12} />
-                </Button>
-              </td>
-              <td className="px-3 py-2 font-mono text-xs">
-                {revealedRows.has(i) ? cred.password : '••••••••'}
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="ml-1 h-6 w-6"
-                  onClick={() => toggleReveal(i)}
-                >
-                  {revealedRows.has(i) ? <EyeSlashIcon size={12} /> : <EyeIcon size={12} />}
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-6 w-6"
-                  onClick={() => navigator.clipboard.writeText(cred.password)}
-                >
-                  <CopyIcon size={12} />
-                </Button>
-              </td>
-              <td className="px-3 py-2">
-                {cred.url && (
-                  <a href={cred.url} target="_blank" rel="noopener noreferrer" className="text-primary text-xs hover:underline">
-                    {t`Open`}
-                  </a>
-                )}
-              </td>
+      <div className="border-border overflow-hidden rounded-lg border">
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="border-border bg-muted/30 border-b">
+              <th className="px-3 py-2 text-left font-medium">{t`Service`}</th>
+              <th className="px-3 py-2 text-left font-medium">{t`Username`}</th>
+              <th className="px-3 py-2 text-left font-medium">{t`Password`}</th>
+              <th className="w-10 px-3 py-2" />
             </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-    <Button variant="outline" size="sm" className="mt-2" onClick={() => setShowAdd(true)}>
-      {t`Add Credential`}
-    </Button>
-    <AddCredentialDialog
-      open={showAdd}
-      onOpenChange={setShowAdd}
-      projectId={projectId}
-      serviceId={service.id}
-      environment={environment}
-      existingCredentials={credentials}
-    />
+          </thead>
+          <tbody>
+            {credentials.map((cred, i) => (
+              <tr key={i} className="border-border border-b last:border-0">
+                <td className="px-3 py-2">{cred.service}</td>
+                <td className="px-3 py-2 font-mono text-xs">
+                  {cred.username}
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="ml-1 h-6 w-6"
+                    onClick={() => navigator.clipboard.writeText(cred.username)}
+                  >
+                    <CopyIcon size={12} />
+                  </Button>
+                </td>
+                <td className="px-3 py-2 font-mono text-xs">
+                  {revealedRows.has(i) ? cred.password : '••••••••'}
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="ml-1 h-6 w-6"
+                    onClick={() => toggleReveal(i)}
+                  >
+                    {revealedRows.has(i) ? <EyeSlashIcon size={12} /> : <EyeIcon size={12} />}
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-6 w-6"
+                    onClick={() => navigator.clipboard.writeText(cred.password)}
+                  >
+                    <CopyIcon size={12} />
+                  </Button>
+                </td>
+                <td className="px-3 py-2">
+                  {cred.url && (
+                    <a
+                      href={cred.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-primary text-xs hover:underline"
+                    >
+                      {t`Open`}
+                    </a>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <Button variant="outline" size="sm" className="mt-2" onClick={() => setShowAdd(true)}>
+        {t`Add Credential`}
+      </Button>
+      <AddCredentialDialog
+        open={showAdd}
+        onOpenChange={setShowAdd}
+        projectId={projectId}
+        serviceId={service.id}
+        environment={environment}
+        existingCredentials={credentials}
+      />
     </>
   );
 };

@@ -39,7 +39,10 @@ export class ProjectsService {
     };
   }
 
-  async createProject(token: string, data: { workspaceId: string; name: string; description?: string }) {
+  async createProject(
+    token: string,
+    data: { workspaceId: string; name: string; description?: string }
+  ) {
     const client = this.supabaseService.getClientWithToken(token);
 
     const { data: project, error } = await client
@@ -74,7 +77,10 @@ export class ProjectsService {
     const client = this.supabaseService.getClientWithToken(token);
 
     // Soft delete project
-    await client.from('projects').update({ deleted_at: new Date().toISOString() }).eq('id', projectId);
+    await client
+      .from('projects')
+      .update({ deleted_at: new Date().toISOString() })
+      .eq('id', projectId);
 
     // Soft delete all its services
     const { data: services } = await client

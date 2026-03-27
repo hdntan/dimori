@@ -19,10 +19,14 @@ const statusTabs = ['ALL', 'ACTIVE', 'ARCHIVED', 'ON_HOLD'] as const;
 
 const statusVariant = (status: string) => {
   switch (status) {
-    case 'ACTIVE': return 'success';
-    case 'ARCHIVED': return 'secondary';
-    case 'ON_HOLD': return 'warning';
-    default: return 'primary';
+    case 'ACTIVE':
+      return 'success';
+    case 'ARCHIVED':
+      return 'secondary';
+    case 'ON_HOLD':
+      return 'warning';
+    default:
+      return 'primary';
   }
 };
 
@@ -36,14 +40,15 @@ export const ProjectsPage = () => {
   const { data: projects, isLoading, error } = useProjects(workspaceId);
   const apiClient = useApiClient();
 
-  const filtered = statusFilter === 'ALL'
-    ? projects
-    : projects?.filter((p: Project) => p.status === statusFilter);
+  const filtered =
+    statusFilter === 'ALL' ? projects : projects?.filter((p: Project) => p.status === statusFilter);
 
   const handleCreateWorkspace = async () => {
     setCreatingWorkspace(true);
     try {
-      const result = await apiClient.post<any>('/workspaces', { name: `${user?.username}'s Workspace` });
+      const result = await apiClient.post<any>('/workspaces', {
+        name: `${user?.username}'s Workspace`,
+      });
       if (!result.error && result.data?.data) {
         // Update user with new workspaceId
         setUser({ ...user!, workspaceId: result.data.data.id });
@@ -59,9 +64,9 @@ export const ProjectsPage = () => {
   if (!workspaceId) {
     return (
       <div className="flex flex-col items-center justify-center py-20 text-center">
-        <BriefcaseIcon size={48} weight="duotone" className="mb-4 text-muted-foreground" />
+        <BriefcaseIcon size={48} weight="duotone" className="text-muted-foreground mb-4" />
         <h3 className="text-lg font-medium">{t`Welcome to Dimori`}</h3>
-        <p className="mt-1 text-sm text-muted-foreground">
+        <p className="text-muted-foreground mt-1 text-sm">
           {t`Create your workspace to start managing projects.`}
         </p>
         <Button className="mt-4" onClick={handleCreateWorkspace} disabled={creatingWorkspace}>
@@ -91,7 +96,11 @@ export const ProjectsPage = () => {
             size="sm"
             onClick={() => setStatusFilter(tab)}
           >
-            {tab === 'ALL' ? t`All` : tab === 'ON_HOLD' ? t`On Hold` : tab.charAt(0) + tab.slice(1).toLowerCase()}
+            {tab === 'ALL'
+              ? t`All`
+              : tab === 'ON_HOLD'
+                ? t`On Hold`
+                : tab.charAt(0) + tab.slice(1).toLowerCase()}
           </Button>
         ))}
       </div>
@@ -103,7 +112,7 @@ export const ProjectsPage = () => {
             {Array.from({ length: 8 }).map((_, i) => (
               <motion.div
                 key={i}
-                className="h-14 rounded-md bg-muted animate-pulse"
+                className="bg-muted h-14 animate-pulse rounded-md"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: i * 0.1 }}
@@ -113,16 +122,16 @@ export const ProjectsPage = () => {
         )}
 
         {error && (
-          <div className="rounded-md bg-destructive/10 p-4 text-sm text-destructive">
+          <div className="bg-destructive/10 text-destructive rounded-md p-4 text-sm">
             {t`Failed to load projects. Please try again.`}
           </div>
         )}
 
         {!isLoading && !error && (!filtered || filtered.length === 0) && (
           <div className="flex flex-col items-center justify-center py-20 text-center">
-            <BriefcaseIcon size={48} weight="duotone" className="mb-4 text-muted-foreground" />
+            <BriefcaseIcon size={48} weight="duotone" className="text-muted-foreground mb-4" />
             <h3 className="text-lg font-medium">{t`No projects yet`}</h3>
-            <p className="mt-1 text-sm text-muted-foreground">
+            <p className="text-muted-foreground mt-1 text-sm">
               {t`Add your first project to manage services and credentials.`}
             </p>
             <Button className="mt-4" onClick={() => setShowCreate(true)}>
@@ -133,10 +142,10 @@ export const ProjectsPage = () => {
         )}
 
         {!isLoading && filtered && filtered.length > 0 && (
-          <div className="rounded-lg border border-border">
+          <div className="border-border rounded-lg border">
             <table className="w-full">
               <thead>
-                <tr className="border-b border-border text-left text-sm text-muted-foreground">
+                <tr className="border-border text-muted-foreground border-b text-left text-sm">
                   <th className="px-4 py-3 font-medium">{t`Name`}</th>
                   <th className="px-4 py-3 font-medium">{t`Status`}</th>
                   <th className="hidden px-4 py-3 font-medium sm:table-cell">{t`Services`}</th>
@@ -147,7 +156,7 @@ export const ProjectsPage = () => {
                 {filtered.map((project: Project, index: number) => (
                   <motion.tr
                     key={project.id}
-                    className="cursor-pointer border-b border-border last:border-0 hover:bg-muted/50 transition-colors"
+                    className="border-border hover:bg-muted/50 cursor-pointer border-b transition-colors last:border-0"
                     onClick={() => navigate(`/dashboard/projects/${project.id}`)}
                     initial={{ opacity: 0, y: -10 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -157,17 +166,19 @@ export const ProjectsPage = () => {
                       <div>
                         <p className="font-medium">{project.name}</p>
                         {project.description && (
-                          <p className="mt-0.5 text-sm text-muted-foreground line-clamp-1">{project.description}</p>
+                          <p className="text-muted-foreground mt-0.5 line-clamp-1 text-sm">
+                            {project.description}
+                          </p>
                         )}
                       </div>
                     </td>
                     <td className="px-4 py-3">
                       <Badge variant={statusVariant(project.status) as any}>{project.status}</Badge>
                     </td>
-                    <td className="hidden px-4 py-3 text-sm text-muted-foreground sm:table-cell">
+                    <td className="text-muted-foreground hidden px-4 py-3 text-sm sm:table-cell">
                       {project.servicesCount ?? 0} {t`svc`}
                     </td>
-                    <td className="hidden px-4 py-3 text-sm text-muted-foreground md:table-cell">
+                    <td className="text-muted-foreground hidden px-4 py-3 text-sm md:table-cell">
                       {new Date(project.updated_at).toLocaleDateString()}
                     </td>
                   </motion.tr>

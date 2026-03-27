@@ -23,14 +23,19 @@ export const EnvironmentTab = ({ service, projectId, environment }: Props) => {
       {url && (
         <div className="flex items-center gap-2 text-sm">
           <span className="text-muted-foreground">{t`URL:`}</span>
-          <a href={url} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+          <a
+            href={url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-primary hover:underline"
+          >
             {url}
           </a>
           <ArrowSquareOutIcon size={14} className="text-muted-foreground" />
         </div>
       )}
       {!url && (
-        <p className="text-sm text-muted-foreground">{t`No URL configured for this environment.`}</p>
+        <p className="text-muted-foreground text-sm">{t`No URL configured for this environment.`}</p>
       )}
 
       {/* .env section */}

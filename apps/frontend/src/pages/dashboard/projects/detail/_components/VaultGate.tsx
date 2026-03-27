@@ -33,20 +33,20 @@ export const VaultGate = ({ children }: Props) => {
 
   return (
     <>
-      <div className="relative rounded-lg border border-border p-6">
+      <div className="border-border relative rounded-lg border p-6">
         {/* Blurred placeholder */}
-        <div className="pointer-events-none select-none blur-sm opacity-30">
+        <div className="pointer-events-none select-none opacity-30 blur-sm">
           <div className="space-y-2">
-            <div className="h-3 w-full rounded bg-muted" />
-            <div className="h-3 w-3/4 rounded bg-muted" />
-            <div className="h-3 w-1/2 rounded bg-muted" />
+            <div className="bg-muted h-3 w-full rounded" />
+            <div className="bg-muted h-3 w-3/4 rounded" />
+            <div className="bg-muted h-3 w-1/2 rounded" />
           </div>
         </div>
 
         {/* Unlock overlay */}
-        <div className="absolute inset-0 flex flex-col items-center justify-center rounded-lg bg-background/80 backdrop-blur-sm">
-          <LockSimpleIcon size={32} weight="duotone" className="mb-3 text-muted-foreground" />
-          <p className="mb-3 text-sm text-muted-foreground">{t`Unlock vault to view`}</p>
+        <div className="bg-background/80 absolute inset-0 flex flex-col items-center justify-center rounded-lg backdrop-blur-sm">
+          <LockSimpleIcon size={32} weight="duotone" className="text-muted-foreground mb-3" />
+          <p className="text-muted-foreground mb-3 text-sm">{t`Unlock vault to view`}</p>
           <Button variant="outline" size="sm" onClick={() => setShowDialog(true)}>
             {t`Enter Super Password`}
           </Button>

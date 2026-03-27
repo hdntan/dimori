@@ -30,10 +30,7 @@ describe('AuthService', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    authService = new AuthService(
-      mockSupabaseService as any,
-      mockConfigService as any
-    );
+    authService = new AuthService(mockSupabaseService as any, mockConfigService as any);
   });
 
   describe('register', () => {
@@ -60,9 +57,9 @@ describe('AuthService', () => {
         error: null,
       });
 
-      await expect(
-        authService.register('existinguser', 'password123')
-      ).rejects.toThrow(ConflictException);
+      await expect(authService.register('existinguser', 'password123')).rejects.toThrow(
+        ConflictException
+      );
     });
   });
 
@@ -106,9 +103,9 @@ describe('AuthService', () => {
         error: null,
       });
 
-      await expect(
-        authService.login('testuser', 'wrong-password')
-      ).rejects.toThrow(UnauthorizedException);
+      await expect(authService.login('testuser', 'wrong-password')).rejects.toThrow(
+        UnauthorizedException
+      );
     });
 
     it('throws UnauthorizedException for nonexistent username', async () => {
@@ -117,9 +114,9 @@ describe('AuthService', () => {
         error: { message: 'Not found' },
       });
 
-      await expect(
-        authService.login('nonexistent', 'password')
-      ).rejects.toThrow(UnauthorizedException);
+      await expect(authService.login('nonexistent', 'password')).rejects.toThrow(
+        UnauthorizedException
+      );
     });
 
     it('throws UnauthorizedException for deactivated account', async () => {
@@ -137,9 +134,9 @@ describe('AuthService', () => {
         error: null,
       });
 
-      await expect(
-        authService.login('testuser', 'password123')
-      ).rejects.toThrow(UnauthorizedException);
+      await expect(authService.login('testuser', 'password123')).rejects.toThrow(
+        UnauthorizedException
+      );
     });
   });
 
@@ -163,9 +160,7 @@ describe('AuthService', () => {
         error: { message: 'Not found' },
       });
 
-      await expect(
-        authService.getProfile('unknown-id')
-      ).rejects.toThrow(UnauthorizedException);
+      await expect(authService.getProfile('unknown-id')).rejects.toThrow(UnauthorizedException);
     });
   });
 

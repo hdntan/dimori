@@ -1,4 +1,9 @@
-import type { EncryptedPayload, ProjectStatusType, ServiceTypeValue, ServiceUrls } from '@dimori/shared-types';
+import type {
+  EncryptedPayload,
+  ProjectStatusType,
+  ServiceTypeValue,
+  ServiceUrls,
+} from '@dimori/shared-types';
 
 export interface Project {
   id: string;

@@ -7,7 +7,6 @@ import { motion } from 'framer-motion';
 import { Button } from '@frontend/components/Button';
 import { useTheme } from '@frontend/hooks/useTheme';
 
-
 type Props = {
   size?: number;
   className?: string;

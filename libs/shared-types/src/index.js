@@ -6,23 +6,23 @@
 // Project Management Types
 // ============================================================================
 export const ProjectStatus = {
-    ACTIVE: 'ACTIVE',
-    ARCHIVED: 'ARCHIVED',
-    ON_HOLD: 'ON_HOLD',
+  ACTIVE: 'ACTIVE',
+  ARCHIVED: 'ARCHIVED',
+  ON_HOLD: 'ON_HOLD',
 };
 export const ServiceType = {
-    BACKEND: 'BACKEND',
-    FRONTEND: 'FRONTEND',
-    WORKER: 'WORKER',
-    DATABASE: 'DATABASE',
-    CACHE: 'CACHE',
-    QUEUE: 'QUEUE',
-    GATEWAY: 'GATEWAY',
-    OTHER: 'OTHER',
+  BACKEND: 'BACKEND',
+  FRONTEND: 'FRONTEND',
+  WORKER: 'WORKER',
+  DATABASE: 'DATABASE',
+  CACHE: 'CACHE',
+  QUEUE: 'QUEUE',
+  GATEWAY: 'GATEWAY',
+  OTHER: 'OTHER',
 };
 export const Environment = {
-    LOCAL: 'local',
-    DEV: 'dev',
-    PRODUCTION: 'production',
+  LOCAL: 'local',
+  DEV: 'dev',
+  PRODUCTION: 'production',
 };
 //# sourceMappingURL=index.js.map

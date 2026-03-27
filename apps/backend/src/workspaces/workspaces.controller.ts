@@ -14,10 +14,7 @@ export class WorkspacesController {
   }
 
   @Post()
-  async createWorkspace(
-    @CurrentUser() userId: string,
-    @Body() body: { name: string }
-  ) {
+  async createWorkspace(@CurrentUser() userId: string, @Body() body: { name: string }) {
     const workspace = await this.workspacesService.createWorkspace(userId, body.name);
     return { message: 'Workspace created', data: workspace };
   }

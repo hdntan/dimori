@@ -103,9 +103,9 @@ export class VaultService {
       .select('id, env_encrypted, credentials_encrypted, project_id')
       .in(
         'project_id',
-        (
-          await client.from('projects').select('id').eq('workspace_id', workspaceId)
-        ).data?.map((p: any) => p.id) || []
+        (await client.from('projects').select('id').eq('workspace_id', workspaceId)).data?.map(
+          (p: any) => p.id
+        ) || []
       );
 
     // Re-encrypt each service's data with new password
@@ -127,7 +127,9 @@ export class VaultService {
       // Re-encrypt credentials_encrypted
       if (svc.credentials_encrypted && Object.keys(svc.credentials_encrypted).length > 0) {
         const reEncrypted: Record<string, unknown> = {};
-        for (const [env, payload] of Object.entries(svc.credentials_encrypted as Record<string, any>)) {
+        for (const [env, payload] of Object.entries(
+          svc.credentials_encrypted as Record<string, any>
+        )) {
           if (payload?.ciphertext) {
             const plaintext = await this.cryptoService.decrypt(payload, currentPassword);
             reEncrypted[env] = await this.cryptoService.encrypt(plaintext, newPassword);

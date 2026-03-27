@@ -113,7 +113,12 @@ export default [
     },
   },
   {
-    files: ['**/*.config.{js,ts}', '**/vite.config.ts', '**/tailwind.config.ts', '**/lingui.config.ts'],
+    files: [
+      '**/*.config.{js,ts}',
+      '**/vite.config.ts',
+      '**/tailwind.config.ts',
+      '**/lingui.config.ts',
+    ],
     languageOptions: {
       globals: {
         ...globals.node,

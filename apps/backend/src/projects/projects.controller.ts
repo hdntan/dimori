@@ -8,7 +8,10 @@ export class ProjectsController {
   constructor(private readonly projectsService: ProjectsService) {}
 
   @Get()
-  async getWorkspaceProjects(@AuthToken() token: string, @Query('workspaceId') workspaceId: string) {
+  async getWorkspaceProjects(
+    @AuthToken() token: string,
+    @Query('workspaceId') workspaceId: string
+  ) {
     const projects = await this.projectsService.getWorkspaceProjects(token, workspaceId);
     return { message: 'Projects retrieved', data: projects };
   }
@@ -30,7 +33,11 @@ export class ProjectsController {
   }
 
   @Put(':id')
-  async updateProject(@AuthToken() token: string, @Param('id') id: string, @Body() dto: UpdateProjectDto) {
+  async updateProject(
+    @AuthToken() token: string,
+    @Param('id') id: string,
+    @Body() dto: UpdateProjectDto
+  ) {
     const updates: Record<string, unknown> = {};
     if (dto.name !== undefined) updates.name = dto.name;
     if (dto.description !== undefined) updates.description = dto.description;

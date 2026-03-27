@@ -1,7 +1,13 @@
 import { t } from '@lingui/macro';
 
 import { Button } from '@frontend/components/Button';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@frontend/components/Dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@frontend/components/Dialog';
 
 type Props = {
   open: boolean;
@@ -12,7 +18,14 @@ type Props = {
   isPending?: boolean;
 };
 
-export const DeleteConfirmDialog = ({ open, onOpenChange, title, description, onConfirm, isPending }: Props) => (
+export const DeleteConfirmDialog = ({
+  open,
+  onOpenChange,
+  title,
+  description,
+  onConfirm,
+  isPending,
+}: Props) => (
   <Dialog open={open} onOpenChange={onOpenChange}>
     <DialogContent className="max-w-sm">
       <DialogHeader>

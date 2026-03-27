@@ -1,20 +1,18 @@
-import { createGlobPatternsForDependencies } from "@nx/react/tailwind";
-import { join } from "node:path";
-import type { Config } from "tailwindcss";
+import { createGlobPatternsForDependencies } from '@nx/react/tailwind';
+import { join } from 'node:path';
+import type { Config } from 'tailwindcss';
 
 // Import Tailwind plugins
-import tailwindContainerQueries from "@tailwindcss/container-queries";
-import tailwindForms from "@tailwindcss/forms";
-import tailwindTypography from "@tailwindcss/typography";
-import tailwindAnimate from "tailwindcss-animate";
-
+import tailwindContainerQueries from '@tailwindcss/container-queries';
+import tailwindForms from '@tailwindcss/forms';
+import tailwindTypography from '@tailwindcss/typography';
+import tailwindAnimate from 'tailwindcss-animate';
 
 const config: Config = {
   content: [
-    join(__dirname, "index.html"),
-    join(__dirname, "{src,pages,components,app}/**/*!(*.stories|*.spec).{ts,tsx,html}"),
+    join(__dirname, 'index.html'),
+    join(__dirname, '{src,pages,components,app}/**/*!(*.stories|*.spec).{ts,tsx,html}'),
     ...createGlobPatternsForDependencies(__dirname),
-
   ],
   theme: {
     container: {
@@ -122,12 +120,7 @@ const config: Config = {
       },
     },
   },
-  plugins: [
-    tailwindForms,
-    tailwindAnimate,
-    tailwindTypography,
-    tailwindContainerQueries,
-  ],
+  plugins: [tailwindForms, tailwindAnimate, tailwindTypography, tailwindContainerQueries],
 };
 
 export default config;

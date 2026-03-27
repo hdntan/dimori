@@ -35,9 +35,7 @@ describe('CryptoService', () => {
     const plaintext = 'SECRET=value';
     const encrypted = await cryptoService.encrypt(plaintext, 'correct-password');
 
-    await expect(
-      cryptoService.decrypt(encrypted, 'wrong-password')
-    ).rejects.toThrow();
+    await expect(cryptoService.decrypt(encrypted, 'wrong-password')).rejects.toThrow();
   });
 
   // Test 4
@@ -50,18 +48,14 @@ describe('CryptoService', () => {
     buf[0] = buf[0] ^ 0xff; // flip bits
     tampered.ciphertext = buf.toString('base64');
 
-    await expect(
-      cryptoService.decrypt(tampered, 'password')
-    ).rejects.toThrow();
+    await expect(cryptoService.decrypt(tampered, 'password')).rejects.toThrow();
   });
 
   // Test 5
   it('decrypt() with malformed payload (missing iv) throws', async () => {
     const payload = { ciphertext: 'abc', iv: '', salt: 'def' };
 
-    await expect(
-      cryptoService.decrypt(payload, 'password')
-    ).rejects.toThrow();
+    await expect(cryptoService.decrypt(payload, 'password')).rejects.toThrow();
   });
 
   // Test 6

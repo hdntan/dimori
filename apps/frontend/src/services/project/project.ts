@@ -1,10 +1,16 @@
 import type { ApiClient, ApiResponse } from '@frontend/lib/api-client';
 
-export async function getWorkspaceProjects(apiClient: ApiClient, workspaceId: string): Promise<ApiResponse<any>> {
+export async function getWorkspaceProjects(
+  apiClient: ApiClient,
+  workspaceId: string
+): Promise<ApiResponse<any>> {
   return apiClient.get(`/projects?workspaceId=${workspaceId}`);
 }
 
-export async function getProjectById(apiClient: ApiClient, projectId: string): Promise<ApiResponse<any>> {
+export async function getProjectById(
+  apiClient: ApiClient,
+  projectId: string
+): Promise<ApiResponse<any>> {
   return apiClient.get(`/projects/${projectId}`);
 }
 
@@ -23,6 +29,9 @@ export async function updateProject(
   return apiClient.put(`/projects/${projectId}`, data);
 }
 
-export async function deleteProject(apiClient: ApiClient, projectId: string): Promise<ApiResponse<any>> {
+export async function deleteProject(
+  apiClient: ApiClient,
+  projectId: string
+): Promise<ApiResponse<any>> {
   return apiClient.delete(`/projects/${projectId}`);
 }

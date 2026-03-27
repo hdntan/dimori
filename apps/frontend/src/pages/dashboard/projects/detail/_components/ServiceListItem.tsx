@@ -1,4 +1,13 @@
-import { BrowserIcon, DatabaseIcon, GearIcon, GlobeIcon, HardDriveIcon, LightningIcon, PuzzlePieceIcon, QueueIcon } from '@phosphor-icons/react';
+import {
+  BrowserIcon,
+  DatabaseIcon,
+  GearIcon,
+  GlobeIcon,
+  HardDriveIcon,
+  LightningIcon,
+  PuzzlePieceIcon,
+  QueueIcon,
+} from '@phosphor-icons/react';
 
 import { cn } from '@frontend/lib/utils';
 import type { ProjectService } from '@frontend/types/project';
@@ -27,18 +36,20 @@ export const ServiceListItem = ({ service, isSelected, onClick }: Props) => {
     <button
       onClick={onClick}
       className={cn(
-        'flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-muted/50',
+        'hover:bg-muted/50 flex w-full items-center gap-3 px-4 py-3 text-left transition-colors',
         isSelected && 'bg-secondary/50'
       )}
     >
-      <Icon size={18} weight={isSelected ? 'duotone' : 'regular'} className="shrink-0 text-muted-foreground" />
+      <Icon
+        size={18}
+        weight={isSelected ? 'duotone' : 'regular'}
+        className="text-muted-foreground shrink-0"
+      />
       <div className="min-w-0 flex-1">
-        <p className={cn('text-sm truncate', isSelected && 'font-medium')}>{service.name}</p>
-        <p className="text-xs text-muted-foreground">{service.type}</p>
+        <p className={cn('truncate text-sm', isSelected && 'font-medium')}>{service.name}</p>
+        <p className="text-muted-foreground text-xs">{service.type}</p>
       </div>
-      {isSelected && (
-        <span className="h-2 w-2 shrink-0 rounded-full bg-primary" />
-      )}
+      {isSelected && <span className="bg-primary h-2 w-2 shrink-0 rounded-full" />}
     </button>
   );
 };

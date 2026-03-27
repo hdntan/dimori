@@ -22,7 +22,7 @@ export const Sidebar = ({ setOpen }: Props) => {
   const { user, logout } = useAuth();
 
   return (
-    <div className="flex h-full w-full flex-col border-r border-border bg-background p-4">
+    <div className="border-border bg-background flex h-full w-full flex-col border-r p-4">
       <Link to="/dashboard" onClick={() => setOpen?.(false)}>
         <Logo size={24} />
       </Link>
@@ -37,19 +37,16 @@ export const Sidebar = ({ setOpen }: Props) => {
               key={item.path}
               asChild
               variant="ghost"
-              className={cn(
-                'justify-start gap-3',
-                isActive && 'bg-secondary/50'
-              )}
+              className={cn('justify-start gap-3', isActive && 'bg-secondary/50')}
             >
               <Link to={item.path} onClick={() => setOpen?.(false)}>
                 <item.icon size={20} weight={isActive ? 'duotone' : 'regular'} />
                 <span className="flex-1">{item.label()}</span>
                 {!isActive && (
-                  <span className="text-xs text-muted-foreground">{item.shortcut}</span>
+                  <span className="text-muted-foreground text-xs">{item.shortcut}</span>
                 )}
                 {isActive && (
-                  <span className="h-2 w-2 animate-pulse rounded-full bg-primary shadow-[0_0_8px] shadow-primary" />
+                  <span className="bg-primary shadow-primary h-2 w-2 animate-pulse rounded-full shadow-[0_0_8px]" />
                 )}
               </Link>
             </Button>

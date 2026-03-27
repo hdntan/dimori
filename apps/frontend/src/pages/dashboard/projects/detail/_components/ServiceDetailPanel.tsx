@@ -27,7 +27,7 @@ export const ServiceDetailPanel = ({ service, projectId }: Props) => {
           <Badge variant="secondary">{service.type}</Badge>
         </div>
         {service.description && (
-          <p className="mt-1 text-sm text-muted-foreground">{service.description}</p>
+          <p className="text-muted-foreground mt-1 text-sm">{service.description}</p>
         )}
 
         <div className="mt-4 space-y-2 text-sm">
@@ -40,7 +40,9 @@ export const ServiceDetailPanel = ({ service, projectId }: Props) => {
           {service.ssh_command && (
             <div className="flex items-center gap-2">
               <TerminalIcon size={16} className="text-muted-foreground" />
-              <code className="flex-1 rounded bg-muted px-2 py-1 font-mono text-xs">{service.ssh_command}</code>
+              <code className="bg-muted flex-1 rounded px-2 py-1 font-mono text-xs">
+                {service.ssh_command}
+              </code>
               <Button
                 variant="ghost"
                 size="icon"
@@ -54,7 +56,9 @@ export const ServiceDetailPanel = ({ service, projectId }: Props) => {
           {service.tech_stack.length > 0 && (
             <div className="flex flex-wrap gap-1.5 pt-1">
               {service.tech_stack.map((tech) => (
-                <Badge key={tech} variant="secondary" className="text-xs">{tech}</Badge>
+                <Badge key={tech} variant="secondary" className="text-xs">
+                  {tech}
+                </Badge>
               ))}
             </div>
           )}

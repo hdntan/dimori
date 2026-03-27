@@ -12,8 +12,8 @@ const BCRYPT_SALT_ROUNDS = 12;
 
 export interface EncryptedPayload {
   ciphertext: string; // base64
-  iv: string;         // base64
-  salt: string;       // base64
+  iv: string; // base64
+  salt: string; // base64
 }
 
 @Injectable()

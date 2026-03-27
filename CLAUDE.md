@@ -5,12 +5,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Security -- MANDATORY RULES
 
 **NEVER read, write, cat, grep, or access these files:**
+
 - `.env` -- contains database credentials, JWT secrets, API keys
 - `.env.local`, `.env.*.local` -- local overrides with secrets
 - `env.docker` -- Docker secrets
 - Any file matching `*.pem`, `*.key`, `*.secret`
 
 **NEVER include secrets in:**
+
 - Code files (hardcoded values)
 - Commit messages
 - Log output or console.log statements

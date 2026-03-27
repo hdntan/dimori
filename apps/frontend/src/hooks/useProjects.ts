@@ -59,7 +59,15 @@ export function useUpdateProject() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({ projectId, ...data }: { projectId: string; name?: string; description?: string; status?: string }) => {
+    mutationFn: async ({
+      projectId,
+      ...data
+    }: {
+      projectId: string;
+      name?: string;
+      description?: string;
+      status?: string;
+    }) => {
       const result = await service.updateProject(projectId, data);
       if (result.error) throw result.error;
       return (result.data as any)?.data as Project;

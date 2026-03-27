@@ -81,9 +81,7 @@ describe('ProjectServicesService', () => {
   it('decrypt with wrong password throws', async () => {
     const encrypted = await cryptoService.encrypt('secret data', 'correct-password');
 
-    await expect(
-      cryptoService.decrypt(encrypted, 'wrong-password')
-    ).rejects.toThrow();
+    await expect(cryptoService.decrypt(encrypted, 'wrong-password')).rejects.toThrow();
   });
 
   // Test 30: batch decrypt concept
@@ -121,8 +119,8 @@ describe('ProjectServicesService', () => {
       error: { message: 'Not found' },
     });
 
-    await expect(
-      service.getServiceById('token', 'p1', 'nonexistent')
-    ).rejects.toThrow(NotFoundException);
+    await expect(service.getServiceById('token', 'p1', 'nonexistent')).rejects.toThrow(
+      NotFoundException
+    );
   });
 });

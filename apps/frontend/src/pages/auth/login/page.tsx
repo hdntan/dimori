@@ -29,12 +29,12 @@ export const LoginPage = () => {
   };
 
   return (
-    <div className="rounded-lg border border-border bg-card p-8 shadow-sm">
+    <div className="border-border bg-card rounded-lg border p-8 shadow-sm">
       <h1 className="mb-6 text-center text-2xl font-bold">{t`Log in`}</h1>
 
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
-          <div className="rounded-md bg-destructive/10 px-4 py-3 text-sm text-destructive">
+          <div className="bg-destructive/10 text-destructive rounded-md px-4 py-3 text-sm">
             {error}
           </div>
         )}
@@ -51,7 +51,7 @@ export const LoginPage = () => {
             autoFocus
             autoComplete="username"
             required
-            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="border-input bg-background ring-offset-background placeholder:text-muted-foreground focus-visible:ring-ring flex h-10 w-full rounded-md border px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2"
             placeholder={t`Enter your username`}
           />
         </div>
@@ -67,7 +67,7 @@ export const LoginPage = () => {
             onChange={(e) => setPassword(e.target.value)}
             autoComplete="current-password"
             required
-            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="border-input bg-background ring-offset-background placeholder:text-muted-foreground focus-visible:ring-ring flex h-10 w-full rounded-md border px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2"
             placeholder={t`Enter your password`}
           />
         </div>
@@ -77,7 +77,7 @@ export const LoginPage = () => {
         </Button>
       </form>
 
-      <p className="mt-6 text-center text-sm text-muted-foreground">
+      <p className="text-muted-foreground mt-6 text-center text-sm">
         {t`Don't have an account?`}{' '}
         <Link to="/auth/register" className="text-primary hover:underline">
           {t`Register`}

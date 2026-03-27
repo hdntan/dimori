@@ -119,7 +119,10 @@ export class AuthService {
     }
 
     // Update last login
-    await client.from('users').update({ last_login_at: new Date().toISOString() }).eq('id', user.id);
+    await client
+      .from('users')
+      .update({ last_login_at: new Date().toISOString() })
+      .eq('id', user.id);
 
     // Get user's workspace
     const { data: membership } = await client
@@ -193,7 +196,11 @@ export class AuthService {
     };
   }
 
-  async changePassword(userId: string, currentPassword: string, newPassword: string): Promise<void> {
+  async changePassword(
+    userId: string,
+    currentPassword: string,
+    newPassword: string
+  ): Promise<void> {
     const client = this.supabaseService.getServiceRoleClient();
 
     // Fetch current hash
