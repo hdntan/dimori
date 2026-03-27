@@ -15,8 +15,8 @@ export class VaultController {
   }
 
   @Post('setup')
-  async setupVault(@AuthToken() token: string, @Body() dto: SetupVaultDto) {
-    await this.vaultService.setupVault(token, dto.workspaceId, dto.superPassword);
+  async setupVault(@AuthToken() token: string, @CurrentUser() userId: string, @Body() dto: SetupVaultDto) {
+    await this.vaultService.setupVault(token, dto.workspaceId, dto.superPassword, userId);
     return {
       message: 'Vault configured successfully',
       data: { isConfigured: true, workspaceId: dto.workspaceId },

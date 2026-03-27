@@ -24,7 +24,7 @@ export class VaultService {
     };
   }
 
-  async setupVault(token: string, workspaceId: string, superPassword: string) {
+  async setupVault(token: string, workspaceId: string, superPassword: string, userId?: string) {
     const client = this.supabaseService.getServiceRoleClient();
 
     // Check if vault already exists
@@ -45,9 +45,11 @@ export class VaultService {
       workspace_id: workspaceId,
       password_hash: passwordHash,
       password_salt: passwordSalt,
+      created_by: userId || 'system',
     });
 
     if (error) {
+      console.error('[VaultService] Setup vault error:', error);
       throw new Error(`Failed to setup vault: ${error.message}`);
     }
   }

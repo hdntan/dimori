@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { t } from '@lingui/macro';
 
@@ -18,6 +18,13 @@ type Props = {
 
 export const EnvEditorDialog = ({ open, onOpenChange, projectId, serviceId, environment, currentContent }: Props) => {
   const [content, setContent] = useState(currentContent || '');
+
+  // Sync content when dialog opens or currentContent changes
+  useEffect(() => {
+    if (open) {
+      setContent(currentContent || '');
+    }
+  }, [open, currentContent]);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const pmService = useProjectService();

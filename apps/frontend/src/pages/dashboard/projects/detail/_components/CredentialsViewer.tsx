@@ -8,6 +8,8 @@ import { useProjectService } from '@frontend/hooks/useProjectService';
 import { useVaultStore } from '@frontend/stores/vault';
 import type { CredentialEntry, ProjectService } from '@frontend/types/project';
 
+import { AddCredentialDialog } from '../_dialog/AddCredentialDialog';
+
 type Props = {
   service: ProjectService;
   projectId: string;
@@ -20,6 +22,7 @@ export const CredentialsViewer = ({ service, projectId, environment }: Props) =>
   const [credentials, setCredentials] = useState<CredentialEntry[]>([]);
   const [loading, setLoading] = useState(false);
   const [revealedRows, setRevealedRows] = useState<Set<number>>(new Set());
+  const [showAdd, setShowAdd] = useState(false);
 
   const hasEncryptedCreds = !!(service.credentials_encrypted as Record<string, any>)?.[environment]?.ciphertext;
 
@@ -57,12 +60,22 @@ export const CredentialsViewer = ({ service, projectId, environment }: Props) =>
 
   if (!hasEncryptedCreds) {
     return (
-      <div className="rounded-lg border border-dashed border-border p-6 text-center">
-        <p className="text-sm text-muted-foreground">{t`No credentials`}</p>
-        <Button variant="outline" size="sm" className="mt-3">
-          {t`Add Credential`}
-        </Button>
-      </div>
+      <>
+        <div className="rounded-lg border border-dashed border-border p-6 text-center">
+          <p className="text-sm text-muted-foreground">{t`No credentials`}</p>
+          <Button variant="outline" size="sm" className="mt-3" onClick={() => setShowAdd(true)}>
+            {t`Add Credential`}
+          </Button>
+        </div>
+        <AddCredentialDialog
+          open={showAdd}
+          onOpenChange={setShowAdd}
+          projectId={projectId}
+          serviceId={service.id}
+          environment={environment}
+          existingCredentials={credentials}
+        />
+      </>
     );
   }
 
@@ -85,6 +98,7 @@ export const CredentialsViewer = ({ service, projectId, environment }: Props) =>
   }
 
   return (
+    <>
     <div className="overflow-hidden rounded-lg border border-border">
       <table className="w-full text-sm">
         <thead>
@@ -141,5 +155,17 @@ export const CredentialsViewer = ({ service, projectId, environment }: Props) =>
         </tbody>
       </table>
     </div>
+    <Button variant="outline" size="sm" className="mt-2" onClick={() => setShowAdd(true)}>
+      {t`Add Credential`}
+    </Button>
+    <AddCredentialDialog
+      open={showAdd}
+      onOpenChange={setShowAdd}
+      projectId={projectId}
+      serviceId={service.id}
+      environment={environment}
+      existingCredentials={credentials}
+    />
+    </>
   );
 };
