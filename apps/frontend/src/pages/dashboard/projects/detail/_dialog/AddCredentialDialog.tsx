@@ -2,6 +2,8 @@ import { useState } from 'react';
 
 import { t } from '@lingui/macro';
 
+import { useQueryClient } from '@tanstack/react-query';
+
 import { Button } from '@frontend/components/Button';
 import {
   Dialog,
@@ -11,6 +13,7 @@ import {
   DialogTitle,
 } from '@frontend/components/Dialog';
 import { useProjectService } from '@frontend/hooks/useProjectService';
+import { serviceQueryKeys } from '@frontend/hooks/useProjectServices';
 import { useVaultStore } from '@frontend/stores/vault';
 
 type Props = {
@@ -37,6 +40,7 @@ export const AddCredentialDialog = ({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const pmService = useProjectService();
+  const queryClient = useQueryClient();
   const superPassword = useVaultStore((s) => s.superPassword);
 
   const handleSave = async () => {
@@ -66,6 +70,7 @@ export const AddCredentialDialog = ({
       if (result.error) {
         setError(result.error.message);
       } else {
+        await queryClient.invalidateQueries({ queryKey: serviceQueryKeys.list(projectId) });
         setServiceName('');
         setUsername('');
         setPassword('');
@@ -80,7 +85,7 @@ export const AddCredentialDialog = ({
   };
 
   const inputClass =
-    'flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
+    'flex h-10 w-full rounded-md border border-border bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary';
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -91,7 +96,7 @@ export const AddCredentialDialog = ({
         </DialogHeader>
 
         {error && (
-          <div className="bg-destructive/10 text-destructive rounded-md px-4 py-3 text-sm">
+          <div className="bg-error/10 text-error rounded-md px-4 py-3 text-sm">
             {error}
           </div>
         )}

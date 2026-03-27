@@ -1,33 +1,32 @@
 import { useCallback, useState } from 'react';
 
 import { t } from '@lingui/macro';
-import { CheckIcon, CopyIcon, TerminalIcon } from '@phosphor-icons/react';
-import { motion } from 'framer-motion';
+import { ArrowSquareOutIcon, CheckIcon, CopyIcon, PencilSimpleIcon, TerminalIcon } from '@phosphor-icons/react';
 
 import { Badge } from '@frontend/components/Badge';
 import { Button } from '@frontend/components/Button';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@frontend/components/Tabs';
 import type { ProjectService } from '@frontend/types/project';
 
-import { EnvironmentTab } from './EnvironmentTab';
+import { EditUrlsDialog } from '../_dialog/EditUrlsDialog';
+import { CredentialsViewer } from './CredentialsViewer';
+import { EnvViewer } from './EnvViewer';
+import { VaultGate } from './VaultGate';
 
 type Props = {
   service: ProjectService;
   projectId: string;
 };
 
-const stagger = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.06 } },
-};
-
-const fadeUp = {
-  hidden: { opacity: 0, y: 8 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.25, ease: 'easeOut' } },
+const ENVIRONMENTS = ['local', 'dev', 'production'] as const;
+const ENV_LABELS: Record<string, string> = {
+  local: 'Local',
+  dev: 'Dev',
+  production: 'Production',
 };
 
 export const ServiceDetailPanel = ({ service, projectId }: Props) => {
   const [copied, setCopied] = useState(false);
+  const [showEditUrls, setShowEditUrls] = useState(false);
 
   const copyToClipboard = useCallback((text: string) => {
     navigator.clipboard.writeText(text);
@@ -35,28 +34,24 @@ export const ServiceDetailPanel = ({ service, projectId }: Props) => {
     setTimeout(() => setCopied(false), 2000);
   }, []);
 
+  const urls = service.urls as Record<string, string> | undefined;
+
   return (
-    <motion.div
-      className="p-6"
-      variants={stagger}
-      initial="hidden"
-      animate="show"
-    >
-      <motion.div className="mb-6" variants={fadeUp}>
+    <div className="space-y-6 p-6">
+      {/* Header */}
+      <div>
         <div className="flex items-center gap-3">
-          <h2 className="text-lg font-bold">{service.name}</h2>
+          <h2 className="font-display text-lg font-bold">{service.name}</h2>
           <Badge variant="secondary">{service.type}</Badge>
         </div>
         {service.description && (
           <p className="text-muted-foreground mt-1 text-sm">{service.description}</p>
         )}
-      </motion.div>
+      </div>
 
+      {/* Server info / SSH / Tech stack */}
       {(service.server_info || service.ssh_command || service.tech_stack.length > 0) && (
-        <motion.div
-          className="border-border bg-muted/30 mb-6 space-y-3 rounded-lg border p-4"
-          variants={fadeUp}
-        >
+        <div className="border-border bg-muted/30 space-y-3 rounded-lg border p-4">
           {service.server_info && (
             <div className="flex items-center gap-2 text-sm">
               <span className="text-muted-foreground min-w-[52px]">{t`Server:`}</span>
@@ -76,13 +71,9 @@ export const ServiceDetailPanel = ({ service, projectId }: Props) => {
                 onClick={() => copyToClipboard(service.ssh_command!)}
               >
                 {copied ? (
-                  <motion.span
-                    initial={{ scale: 0.5 }}
-                    animate={{ scale: 1 }}
-                    className="text-emerald-500"
-                  >
+                  <span className="text-emerald-500">
                     <CheckIcon size={14} />
-                  </motion.span>
+                  </span>
                 ) : (
                   <CopyIcon size={14} />
                 )}
@@ -98,28 +89,91 @@ export const ServiceDetailPanel = ({ service, projectId }: Props) => {
               ))}
             </div>
           )}
-        </motion.div>
+        </div>
       )}
 
-      <motion.div variants={fadeUp}>
-        <Tabs defaultValue="local">
-          <TabsList>
-            <TabsTrigger value="local">{t`Local`}</TabsTrigger>
-            <TabsTrigger value="dev">{t`Dev`}</TabsTrigger>
-            <TabsTrigger value="production">{t`Production`}</TabsTrigger>
-          </TabsList>
+      {/* URLs — all environments in one row */}
+      <div>
+        <div className="mb-3 flex items-center justify-between">
+          <h3 className="text-sm font-medium">{t`URLs`}</h3>
+          <Button variant="ghost" size="sm" className="h-7 gap-1 px-2 text-xs" onClick={() => setShowEditUrls(true)}>
+            <PencilSimpleIcon size={14} />
+            {t`Edit`}
+          </Button>
+        </div>
+        <div className="space-y-1.5">
+          {ENVIRONMENTS.map((env) => {
+            const url = urls?.[env];
+            return (
+              <div key={env} className="flex items-center gap-2 text-sm">
+                <span className="text-muted-foreground w-20 shrink-0 font-mono text-xs">
+                  {ENV_LABELS[env]}
+                </span>
+                {url ? (
+                  <>
+                    <a
+                      href={url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-primary truncate hover:underline"
+                    >
+                      {url}
+                    </a>
+                    <ArrowSquareOutIcon size={14} className="text-muted-foreground shrink-0" />
+                  </>
+                ) : (
+                  <span className="text-muted-foreground/50 text-xs">{t`Not configured`}</span>
+                )}
+              </div>
+            );
+          })}
+        </div>
+        <EditUrlsDialog
+          open={showEditUrls}
+          onOpenChange={setShowEditUrls}
+          projectId={projectId}
+          serviceId={service.id}
+          currentUrls={(urls || {}) as Record<string, string>}
+        />
+      </div>
 
-          <TabsContent value="local">
-            <EnvironmentTab service={service} projectId={projectId} environment="local" />
-          </TabsContent>
-          <TabsContent value="dev">
-            <EnvironmentTab service={service} projectId={projectId} environment="dev" />
-          </TabsContent>
-          <TabsContent value="production">
-            <EnvironmentTab service={service} projectId={projectId} environment="production" />
-          </TabsContent>
-        </Tabs>
-      </motion.div>
-    </motion.div>
+      {/* .env — side by side */}
+      <div>
+        <h3 className="mb-3 text-sm font-medium">{t`.env`}</h3>
+        <VaultGate>
+          <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
+            {ENVIRONMENTS.map((env) => (
+              <div key={env}>
+                <div className="mb-2 flex items-center gap-2">
+                  <span className="font-mono text-xs font-medium text-muted-foreground">
+                    {ENV_LABELS[env]}
+                  </span>
+                </div>
+                <EnvViewer service={service} projectId={projectId} environment={env} />
+              </div>
+            ))}
+          </div>
+        </VaultGate>
+      </div>
+
+      {/* Credentials — side by side */}
+      <div>
+        <h3 className="mb-3 text-sm font-medium">{t`Credentials`}</h3>
+        <VaultGate>
+          <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
+            {ENVIRONMENTS.map((env) => (
+              <div key={env}>
+                <div className="mb-2 flex items-center gap-2">
+                  <span className="font-mono text-xs font-medium text-muted-foreground">
+                    {ENV_LABELS[env]}
+                  </span>
+                </div>
+                <CredentialsViewer service={service} projectId={projectId} environment={env} />
+              </div>
+            ))}
+          </div>
+        </VaultGate>
+      </div>
+    </div>
   );
 };

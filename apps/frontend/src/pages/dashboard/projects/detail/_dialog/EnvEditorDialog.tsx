@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 
 import { t } from '@lingui/macro';
 
+import { useQueryClient } from '@tanstack/react-query';
+
 import { Button } from '@frontend/components/Button';
 import {
   Dialog,
@@ -11,6 +13,7 @@ import {
   DialogTitle,
 } from '@frontend/components/Dialog';
 import { useProjectService } from '@frontend/hooks/useProjectService';
+import { serviceQueryKeys } from '@frontend/hooks/useProjectServices';
 import { useVaultStore } from '@frontend/stores/vault';
 
 type Props = {
@@ -41,6 +44,7 @@ export const EnvEditorDialog = ({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const pmService = useProjectService();
+  const queryClient = useQueryClient();
   const superPassword = useVaultStore((s) => s.superPassword);
 
   const handleSave = async () => {
@@ -63,6 +67,7 @@ export const EnvEditorDialog = ({
       if (result.error) {
         setError(result.error.message);
       } else {
+        await queryClient.invalidateQueries({ queryKey: serviceQueryKeys.list(projectId) });
         onOpenChange(false);
       }
     } catch (err: any) {
@@ -81,7 +86,7 @@ export const EnvEditorDialog = ({
         </DialogHeader>
 
         {error && (
-          <div className="bg-destructive/10 text-destructive rounded-md px-4 py-3 text-sm">
+          <div className="bg-error/10 text-error rounded-md px-4 py-3 text-sm">
             {error}
           </div>
         )}
@@ -90,7 +95,7 @@ export const EnvEditorDialog = ({
           value={content}
           onChange={(e) => setContent(e.target.value)}
           rows={15}
-          className="border-input bg-muted/30 ring-offset-background placeholder:text-muted-foreground focus-visible:ring-ring w-full rounded-md border px-4 py-3 font-mono text-xs leading-relaxed focus-visible:outline-none focus-visible:ring-2"
+          className="border-border bg-muted/30 ring-offset-background placeholder:text-muted-foreground focus-visible:ring-primary w-full rounded-md border px-4 py-3 font-mono text-xs leading-relaxed focus-visible:outline-none focus-visible:ring-2"
           placeholder={`# ${environment} environment\nDATABASE_URL=\nAPI_KEY=\nSECRET=`}
           autoFocus
         />

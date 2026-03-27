@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import { t } from '@lingui/macro';
-import { CopyIcon, PencilSimpleIcon } from '@phosphor-icons/react';
+import { CheckIcon, CopyIcon, PencilSimpleIcon, FileTextIcon } from '@phosphor-icons/react';
 
 import { Button } from '@frontend/components/Button';
 import { useProjectService } from '@frontend/hooks/useProjectService';
@@ -9,6 +9,54 @@ import { useVaultStore } from '@frontend/stores/vault';
 import type { ProjectService } from '@frontend/types/project';
 
 import { EnvEditorDialog } from '../_dialog/EnvEditorDialog';
+
+const EnvLine = ({ line, index }: { line: string; index: number }) => {
+  const trimmed = line.trim();
+
+  // Empty line
+  if (!trimmed) {
+    return <div className="h-4" />;
+  }
+
+  // Comment
+  if (trimmed.startsWith('#')) {
+    return (
+      <div className="flex">
+        <span className="mr-3 inline-block w-5 select-none text-right text-[10px] text-white/20">
+          {index + 1}
+        </span>
+        <span className="italic text-white/30">{line}</span>
+      </div>
+    );
+  }
+
+  // KEY=VALUE
+  const eqIndex = line.indexOf('=');
+  if (eqIndex > 0) {
+    const key = line.substring(0, eqIndex);
+    const value = line.substring(eqIndex + 1);
+    return (
+      <div className="flex">
+        <span className="mr-3 inline-block w-5 select-none text-right text-[10px] text-white/20">
+          {index + 1}
+        </span>
+        <span className="font-medium text-sky-400">{key}</span>
+        <span className="text-white/30">=</span>
+        <span className="break-all text-emerald-400/80">{value}</span>
+      </div>
+    );
+  }
+
+  // Fallback
+  return (
+    <div className="flex">
+      <span className="mr-3 inline-block w-5 select-none text-right text-[10px] text-white/20">
+        {index + 1}
+      </span>
+      <span className="text-white/70">{line}</span>
+    </div>
+  );
+};
 
 type Props = {
   service: ProjectService;
@@ -23,6 +71,9 @@ export const EnvViewer = ({ service, projectId, environment }: Props) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [showEditor, setShowEditor] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [copied, setCopied] = useState(false);
+  const lines = useMemo(() => (content || '').split('\n'), [content]);
 
   const hasEncryptedEnv = !!(service.env_encrypted as Record<string, any>)?.[environment]
     ?.ciphertext;
@@ -50,14 +101,15 @@ export const EnvViewer = ({ service, projectId, environment }: Props) => {
 
   useEffect(() => {
     loadContent();
-  }, [service.id, environment, superPassword, hasEncryptedEnv]); // eslint-disable-line
+  }, [service.id, environment, superPassword, hasEncryptedEnv, refreshKey]); // eslint-disable-line
 
   if (!hasEncryptedEnv && !showEditor) {
     return (
       <>
-        <div className="border-border rounded-lg border border-dashed p-6 text-center">
-          <p className="text-muted-foreground text-sm">{t`No .env configured`}</p>
-          <Button variant="outline" size="sm" className="mt-3" onClick={() => setShowEditor(true)}>
+        <div className="rounded-lg border border-dashed border-border/60 bg-muted/20 p-5 text-center">
+          <FileTextIcon size={24} className="mx-auto mb-2 text-muted-foreground/40" />
+          <p className="text-muted-foreground text-xs">{t`No .env configured`}</p>
+          <Button variant="outline" size="sm" className="mt-3 text-xs" onClick={() => setShowEditor(true)}>
             {t`Add .env`}
           </Button>
         </div>
@@ -65,7 +117,7 @@ export const EnvViewer = ({ service, projectId, environment }: Props) => {
           open={showEditor}
           onOpenChange={(open) => {
             setShowEditor(open);
-            if (!open) loadContent();
+            if (!open) setRefreshKey((k) => k + 1);
           }}
           projectId={projectId}
           serviceId={service.id}
@@ -78,10 +130,13 @@ export const EnvViewer = ({ service, projectId, environment }: Props) => {
 
   if (loading) {
     return (
-      <div className="border-border space-y-2 rounded-lg border p-4">
-        <div className="bg-muted h-3 w-full animate-pulse rounded" />
-        <div className="bg-muted h-3 w-3/4 animate-pulse rounded" />
-        <div className="bg-muted h-3 w-1/2 animate-pulse rounded" />
+      <div className="overflow-hidden rounded-lg border border-border bg-slate-950 p-4">
+        <div className="space-y-2.5">
+          <div className="h-3 w-3/4 animate-pulse rounded bg-white/10" />
+          <div className="h-3 w-full animate-pulse rounded bg-white/10" />
+          <div className="h-3 w-1/2 animate-pulse rounded bg-white/10" />
+          <div className="h-3 w-2/3 animate-pulse rounded bg-white/10" />
+        </div>
       </div>
     );
   }
@@ -94,30 +149,51 @@ export const EnvViewer = ({ service, projectId, environment }: Props) => {
     );
   }
 
+  const handleCopy = () => {
+    if (content) {
+      navigator.clipboard.writeText(content);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }
+  };
+
   return (
     <>
-      <div className="group relative">
-        <div className="absolute right-2 top-2 flex gap-1 opacity-0 transition-opacity group-hover:opacity-100">
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-7 w-7"
-            onClick={() => content && navigator.clipboard.writeText(content)}
-          >
-            <CopyIcon size={14} />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-7 w-7"
-            onClick={() => setShowEditor(true)}
-          >
-            <PencilSimpleIcon size={14} />
-          </Button>
+      <div className="group relative overflow-hidden rounded-lg border border-border bg-slate-950 dark:bg-slate-900/50">
+        {/* Toolbar */}
+        <div className="flex items-center justify-between border-b border-white/10 bg-white/5 px-3 py-1.5">
+          <div className="flex items-center gap-1.5">
+            <FileTextIcon size={12} className="text-white/30" />
+            <span className="text-[10px] font-medium text-white/40">.env</span>
+          </div>
+          <div className="flex gap-0.5">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-6 w-6 text-white/40 hover:bg-white/10 hover:text-white/80"
+              onClick={handleCopy}
+            >
+              {copied ? <CheckIcon size={12} /> : <CopyIcon size={12} />}
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-6 w-6 text-white/40 hover:bg-white/10 hover:text-white/80"
+              onClick={() => setShowEditor(true)}
+            >
+              <PencilSimpleIcon size={12} />
+            </Button>
+          </div>
         </div>
-        <pre className="border-border bg-muted/30 max-h-[300px] overflow-auto rounded-lg border p-4 font-mono text-xs leading-relaxed">
-          {content || t`Empty`}
-        </pre>
+
+        {/* Code area */}
+        <div className="scrollbar-subtle max-h-[280px] overflow-auto p-3 font-mono text-xs leading-5 text-white/90">
+          {lines.length === 0 || (lines.length === 1 && !lines[0]) ? (
+            <span className="text-white/30 italic">{t`Empty`}</span>
+          ) : (
+            lines.map((line, i) => <EnvLine key={i} line={line} index={i} />)
+          )}
+        </div>
       </div>
       <EnvEditorDialog
         open={showEditor}

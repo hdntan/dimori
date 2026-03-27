@@ -23,11 +23,12 @@ export const CredentialsViewer = ({ service, projectId, environment }: Props) =>
   const [loading, setLoading] = useState(false);
   const [revealedRows, setRevealedRows] = useState<Set<number>>(new Set());
   const [showAdd, setShowAdd] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
 
   const hasEncryptedCreds = !!(service.credentials_encrypted as Record<string, any>)?.[environment]
     ?.ciphertext;
 
-  useEffect(() => {
+  const loadCredentials = () => {
     if (!hasEncryptedCreds || !superPassword) {
       setCredentials([]);
       return;
@@ -48,7 +49,11 @@ export const CredentialsViewer = ({ service, projectId, environment }: Props) =>
         }
       })
       .finally(() => setLoading(false));
-  }, [service.id, environment, superPassword, hasEncryptedCreds]); // eslint-disable-line
+  };
+
+  useEffect(() => {
+    loadCredentials();
+  }, [service.id, environment, superPassword, hasEncryptedCreds, refreshKey]); // eslint-disable-line
 
   const toggleReveal = (index: number) => {
     setRevealedRows((prev) => {
@@ -70,7 +75,10 @@ export const CredentialsViewer = ({ service, projectId, environment }: Props) =>
         </div>
         <AddCredentialDialog
           open={showAdd}
-          onOpenChange={setShowAdd}
+          onOpenChange={(open) => {
+            setShowAdd(open);
+            if (!open) setRefreshKey((k) => k + 1);
+          }}
           projectId={projectId}
           serviceId={service.id}
           environment={environment}
@@ -166,7 +174,10 @@ export const CredentialsViewer = ({ service, projectId, environment }: Props) =>
       </Button>
       <AddCredentialDialog
         open={showAdd}
-        onOpenChange={setShowAdd}
+        onOpenChange={(open) => {
+          setShowAdd(open);
+          if (!open) setRefreshKey((k) => k + 1);
+        }}
         projectId={projectId}
         serviceId={service.id}
         environment={environment}
