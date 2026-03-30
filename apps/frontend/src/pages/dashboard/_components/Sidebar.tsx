@@ -1,5 +1,5 @@
 import { t } from '@lingui/macro';
-import { BriefcaseIcon, GearIcon } from '@phosphor-icons/react';
+import { BriefcaseIcon, GearIcon, UsersThree } from '@phosphor-icons/react';
 import { Link, useLocation } from 'react-router';
 
 import { Button } from '@frontend/components/Button';
@@ -13,7 +13,9 @@ type Props = {
 };
 
 const navItems = [
-  { path: '/dashboard/projects', label: () => t`Projects`, icon: BriefcaseIcon, shortcut: '⇧P' },
+  { path: '/dashboard/projects', label: () => t`Projects`, icon: BriefcaseIcon, shortcut: '⇧P', roles: null as string[] | null },
+  { path: '/dashboard/team', label: () => t`Team`, icon: UsersThree, shortcut: '⇧T', roles: ['OWNER', 'ADMIN'] },
+  { path: '/dashboard/settings', label: () => t`Settings`, icon: GearIcon, shortcut: '⇧S', roles: ['OWNER'] },
 ];
 
 export const Sidebar = ({ setOpen }: Props) => {
@@ -29,7 +31,9 @@ export const Sidebar = ({ setOpen }: Props) => {
       <Separator className="my-4" />
 
       <nav className="flex flex-1 flex-col gap-y-2">
-        {navItems.map((item) => {
+        {navItems
+          .filter((item) => !item.roles || (user?.workspaceRole && item.roles.includes(user.workspaceRole)))
+          .map((item) => {
           const isActive = location.pathname.startsWith(item.path);
           return (
             <Button

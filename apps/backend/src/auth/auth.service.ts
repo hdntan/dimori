@@ -11,6 +11,7 @@ export interface UserProfile {
   username: string;
   displayName?: string;
   workspaceId?: string;
+  workspaceRole?: string;
 }
 
 export interface AuthResponse {
@@ -127,7 +128,7 @@ export class AuthService {
     // Get user's workspace
     const { data: membership } = await client
       .from('workspace_members')
-      .select('workspace_id')
+      .select('workspace_id, role')
       .eq('user_id', user.id)
       .limit(1)
       .single();
@@ -137,6 +138,7 @@ export class AuthService {
       username: user.username,
       displayName: user.display_name,
       workspaceId: membership?.workspace_id,
+      workspaceRole: membership?.role || null,
     };
 
     const accessToken = this.generateJwt(profile);
@@ -159,7 +161,7 @@ export class AuthService {
 
     const { data: membership } = await client
       .from('workspace_members')
-      .select('workspace_id')
+      .select('workspace_id, role')
       .eq('user_id', userId)
       .limit(1)
       .single();
@@ -169,6 +171,7 @@ export class AuthService {
       username: user.username,
       displayName: user.display_name,
       workspaceId: membership?.workspace_id,
+      workspaceRole: membership?.role || null,
     };
   }
 
