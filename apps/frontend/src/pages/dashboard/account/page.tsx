@@ -5,6 +5,7 @@ import { CheckCircle, WarningCircle } from '@phosphor-icons/react';
 import { AnimatePresence, motion } from 'framer-motion';
 
 import { Button } from '@frontend/components/Button';
+import { PageTransition } from '@frontend/components/PageTransition';
 import { useApiClient } from '@frontend/lib/api-client';
 
 const inputClass =
@@ -53,6 +54,7 @@ export const AccountPage = () => {
   };
 
   return (
+    <PageTransition>
     <div className="mx-auto max-w-2xl">
       <h1 className="text-2xl font-bold">{t`Account`}</h1>
 
@@ -141,5 +143,6 @@ export const AccountPage = () => {
         </form>
       </div>
     </div>
+    </PageTransition>
   );
 };

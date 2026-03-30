@@ -7,6 +7,7 @@ import { useNavigate } from 'react-router';
 
 import { Badge } from '@frontend/components/Badge';
 import { Button } from '@frontend/components/Button';
+import { PageTransition } from '@frontend/components/PageTransition';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -89,6 +90,7 @@ export const ProjectsPage = () => {
   }
 
   return (
+    <PageTransition>
     <div>
       {/* Header */}
       <div className="flex items-center justify-between">
@@ -268,5 +270,6 @@ export const ProjectsPage = () => {
         workspaceId={workspaceId || ''}
       />
     </div>
+    </PageTransition>
   );
 };

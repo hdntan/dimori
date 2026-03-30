@@ -1,15 +1,54 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { SidebarSimple } from '@phosphor-icons/react';
 import { motion } from 'framer-motion';
-import { Outlet } from 'react-router';
+import { Outlet, useNavigate } from 'react-router';
 
 import { Button } from '@frontend/components/Button';
 import { Sheet, SheetContent, SheetTrigger } from '@frontend/components/Sheet';
 import { Sidebar } from '@frontend/pages/dashboard/_components/Sidebar';
+import { useAuthStore } from '@frontend/stores/auth';
 
 export const DashboardLayout = () => {
   const [open, setOpen] = useState(false);
+  const navigate = useNavigate();
+  const { user } = useAuthStore();
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (
+        e.target instanceof HTMLInputElement ||
+        e.target instanceof HTMLTextAreaElement ||
+        e.target instanceof HTMLSelectElement
+      )
+        return;
+      if (!e.shiftKey) return;
+
+      const role = user?.workspaceRole;
+      const isAdmin = role === 'OWNER' || role === 'ADMIN';
+
+      switch (e.key) {
+        case 'P':
+          navigate('/dashboard/projects');
+          break;
+        case 'T':
+          if (isAdmin) navigate('/dashboard/team');
+          break;
+        case 'L':
+          if (isAdmin) navigate('/dashboard/activity');
+          break;
+        case 'S':
+          if (role === 'OWNER') navigate('/dashboard/settings');
+          break;
+        case 'A':
+          navigate('/dashboard/account');
+          break;
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [navigate, user?.workspaceRole]);
 
   return (
     <div>

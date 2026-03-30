@@ -7,6 +7,7 @@ import relativeTime from 'dayjs/plugin/relativeTime';
 import { motion } from 'framer-motion';
 
 import { Button } from '@frontend/components/Button';
+import { PageTransition } from '@frontend/components/PageTransition';
 import { useWorkspaceActivity } from '@frontend/hooks/useActivity';
 import type { ActivityEntry } from '@frontend/hooks/useActivity';
 import { useProjects } from '@frontend/hooks/useProjects';
@@ -104,6 +105,7 @@ export function ActivityPage() {
   const resolveProject = (projectId: string) => projectMap.get(projectId) || projectId.slice(0, 8);
 
   return (
+    <PageTransition>
     <div className="mx-auto max-w-4xl space-y-6 p-6">
       <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>
         <h1 className="font-display text-2xl font-bold text-slate-900 dark:text-white">
@@ -253,5 +255,6 @@ export function ActivityPage() {
         </>
       )}
     </div>
+    </PageTransition>
   );
 }
