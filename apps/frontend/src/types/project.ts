@@ -11,6 +11,8 @@ export interface Project {
   name: string;
   description?: string;
   status: ProjectStatusType;
+  start_date?: string | null;
+  end_date?: string | null;
   created_by: string;
   created_at: string;
   updated_at: string;

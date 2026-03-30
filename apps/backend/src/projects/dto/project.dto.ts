@@ -1,4 +1,5 @@
-import { IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
+import { IsDateString, IsIn, IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
+import { ProjectStatus } from '@dimori/shared-types';
 
 export class CreateProjectDto {
   @IsString()
@@ -13,6 +14,14 @@ export class CreateProjectDto {
   @IsString()
   @IsOptional()
   description?: string;
+
+  @IsDateString()
+  @IsOptional()
+  startDate?: string;
+
+  @IsDateString()
+  @IsOptional()
+  endDate?: string;
 }
 
 export class UpdateProjectDto {
@@ -27,5 +36,14 @@ export class UpdateProjectDto {
 
   @IsString()
   @IsOptional()
+  @IsIn(Object.values(ProjectStatus))
   status?: string;
+
+  @IsDateString()
+  @IsOptional()
+  startDate?: string;
+
+  @IsDateString()
+  @IsOptional()
+  endDate?: string;
 }

@@ -16,7 +16,7 @@ export async function getProjectById(
 
 export async function createProject(
   apiClient: ApiClient,
-  data: { workspaceId: string; name: string; description?: string }
+  data: { workspaceId: string; name: string; description?: string; startDate?: string; endDate?: string }
 ): Promise<ApiResponse<any>> {
   return apiClient.post('/projects', data);
 }
@@ -24,7 +24,7 @@ export async function createProject(
 export async function updateProject(
   apiClient: ApiClient,
   projectId: string,
-  data: { name?: string; description?: string; status?: string }
+  data: { name?: string; description?: string; status?: string; startDate?: string; endDate?: string }
 ): Promise<ApiResponse<any>> {
   return apiClient.put(`/projects/${projectId}`, data);
 }

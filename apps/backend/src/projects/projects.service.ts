@@ -41,7 +41,7 @@ export class ProjectsService {
 
   async createProject(
     token: string,
-    data: { workspaceId: string; name: string; description?: string }
+    data: { workspaceId: string; name: string; description?: string; startDate?: string; endDate?: string }
   ) {
     const client = this.supabaseService.getClientWithToken(token);
 
@@ -51,6 +51,8 @@ export class ProjectsService {
         workspace_id: data.workspaceId,
         name: data.name,
         description: data.description || null,
+        start_date: data.startDate || null,
+        end_date: data.endDate || null,
       })
       .select()
       .single();

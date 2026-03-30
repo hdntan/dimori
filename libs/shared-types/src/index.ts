@@ -62,6 +62,7 @@ export const ProjectStatus = {
   ACTIVE: 'ACTIVE',
   ARCHIVED: 'ARCHIVED',
   ON_HOLD: 'ON_HOLD',
+  COMPLETED: 'COMPLETED',
 } as const;
 export type ProjectStatusType = (typeof ProjectStatus)[keyof typeof ProjectStatus];
 

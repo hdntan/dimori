@@ -1,47 +1,59 @@
 import { useState } from 'react';
 
 import { t } from '@lingui/macro';
-import { BriefcaseIcon, PlusIcon } from '@phosphor-icons/react';
+import { BriefcaseIcon, Kanban, ListBullets, PlusIcon } from '@phosphor-icons/react';
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router';
 
 import { Badge } from '@frontend/components/Badge';
 import { Button } from '@frontend/components/Button';
-import { useProjects } from '@frontend/hooks/useProjects';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@frontend/components/ui/dropdown-menu';
+import { useProjects, useUpdateProject } from '@frontend/hooks/useProjects';
 import { useApiClient } from '@frontend/lib/api-client';
 import { cn } from '@frontend/lib/utils';
 import { useAuthStore } from '@frontend/stores/auth';
 import type { Project } from '@frontend/types/project';
 
+import { KanbanBoard } from './_components/KanbanBoard';
 import { CreateProjectDialog } from './_dialog/CreateProjectDialog';
 
-const statusTabs = ['ALL', 'ACTIVE', 'ARCHIVED', 'ON_HOLD'] as const;
+const statusTabs = ['ALL', 'ACTIVE', 'COMPLETED', 'ON_HOLD', 'ARCHIVED'] as const;
 
-const statusVariant = (status: string) => {
-  switch (status) {
-    case 'ACTIVE':
-      return 'success';
-    case 'ARCHIVED':
-      return 'secondary';
-    case 'ON_HOLD':
-      return 'warning';
-    default:
-      return 'primary';
-  }
+const statusConfig: Record<string, { variant: string; label: string }> = {
+  ACTIVE: { variant: 'success', label: 'Active' },
+  COMPLETED: { variant: 'primary', label: 'Completed' },
+  ON_HOLD: { variant: 'warning', label: 'On Hold' },
+  ARCHIVED: { variant: 'secondary', label: 'Archived' },
 };
+
+const statusVariant = (status: string) => statusConfig[status]?.variant ?? 'primary';
+const statusLabel = (status: string) => statusConfig[status]?.label ?? status;
+
+type ViewMode = 'table' | 'kanban';
 
 export const ProjectsPage = () => {
   const navigate = useNavigate();
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
+  const [viewMode, setViewMode] = useState<ViewMode>('kanban');
   const [showCreate, setShowCreate] = useState(false);
   const [creatingWorkspace, setCreatingWorkspace] = useState(false);
   const { user, setUser } = useAuthStore();
   const workspaceId = user?.workspaceId;
   const { data: projects, isLoading, error } = useProjects(workspaceId);
+  const updateProject = useUpdateProject();
   const apiClient = useApiClient();
 
   const filtered =
     statusFilter === 'ALL' ? projects : projects?.filter((p: Project) => p.status === statusFilter);
+
+  const handleStatusChange = (projectId: string, newStatus: string) => {
+    updateProject.mutate({ projectId, status: newStatus });
+  };
 
   const handleCreateWorkspace = async () => {
     setCreatingWorkspace(true);
@@ -50,7 +62,6 @@ export const ProjectsPage = () => {
         name: `${user?.username}'s Workspace`,
       });
       if (!result.error && result.data?.data) {
-        // Update user with new workspaceId
         setUser({ ...user!, workspaceId: result.data.data.id });
       }
     } catch {
@@ -60,7 +71,7 @@ export const ProjectsPage = () => {
     }
   };
 
-  // No workspace yet — prompt to create one
+  // No workspace yet
   if (!workspaceId) {
     return (
       <div className="flex flex-col items-center justify-center py-20 text-center">
@@ -79,33 +90,64 @@ export const ProjectsPage = () => {
 
   return (
     <div>
+      {/* Header */}
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">{t`Projects`}</h1>
-        <Button onClick={() => setShowCreate(true)}>
-          <PlusIcon size={16} className="mr-2" />
-          {t`Create Project`}
-        </Button>
-      </div>
+        <div className="flex items-center gap-2">
+          {/* View toggle */}
+          <div className="flex rounded-lg border border-border bg-muted/40 p-0.5">
+            <button
+              type="button"
+              onClick={() => setViewMode('table')}
+              className={cn(
+                'flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-all',
+                viewMode === 'table'
+                  ? 'bg-background text-foreground shadow-sm'
+                  : 'text-muted-foreground hover:text-foreground'
+              )}
+            >
+              <ListBullets size={14} weight="bold" />
+              {t`List`}
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('kanban')}
+              className={cn(
+                'flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-all',
+                viewMode === 'kanban'
+                  ? 'bg-background text-foreground shadow-sm'
+                  : 'text-muted-foreground hover:text-foreground'
+              )}
+            >
+              <Kanban size={14} weight="bold" />
+              {t`Board`}
+            </button>
+          </div>
 
-      {/* Status filter tabs */}
-      <div className="mt-4 flex gap-2">
-        {statusTabs.map((tab) => (
-          <Button
-            key={tab}
-            variant={statusFilter === tab ? 'default' : 'outline'}
-            size="sm"
-            onClick={() => setStatusFilter(tab)}
-          >
-            {tab === 'ALL'
-              ? t`All`
-              : tab === 'ON_HOLD'
-                ? t`On Hold`
-                : tab.charAt(0) + tab.slice(1).toLowerCase()}
+          <Button onClick={() => setShowCreate(true)}>
+            <PlusIcon size={16} className="mr-2" />
+            {t`Create Project`}
           </Button>
-        ))}
+        </div>
       </div>
 
-      {/* Table */}
+      {/* Status filter tabs — only shown in table view */}
+      {viewMode === 'table' && (
+        <div className="mt-4 flex gap-2">
+          {statusTabs.map((tab) => (
+            <Button
+              key={tab}
+              variant={statusFilter === tab ? 'default' : 'outline'}
+              size="sm"
+              onClick={() => setStatusFilter(tab)}
+            >
+              {tab === 'ALL' ? t`All` : statusLabel(tab)}
+            </Button>
+          ))}
+        </div>
+      )}
+
+      {/* Content */}
       <div className="mt-6">
         {isLoading && (
           <div className="space-y-3">
@@ -127,7 +169,7 @@ export const ProjectsPage = () => {
           </div>
         )}
 
-        {!isLoading && !error && (!filtered || filtered.length === 0) && (
+        {!isLoading && !error && (!projects || projects.length === 0) && (
           <div className="flex flex-col items-center justify-center py-20 text-center">
             <BriefcaseIcon size={48} weight="duotone" className="text-muted-foreground mb-4" />
             <h3 className="text-lg font-medium">{t`No projects yet`}</h3>
@@ -141,7 +183,13 @@ export const ProjectsPage = () => {
           </div>
         )}
 
-        {!isLoading && filtered && filtered.length > 0 && (
+        {/* Kanban View */}
+        {!isLoading && !error && projects && projects.length > 0 && viewMode === 'kanban' && (
+          <KanbanBoard projects={projects} onStatusChange={handleStatusChange} />
+        )}
+
+        {/* Table View */}
+        {!isLoading && !error && filtered && filtered.length > 0 && viewMode === 'table' && (
           <div className="border-border rounded-lg border">
             <table className="w-full">
               <thead>
@@ -173,7 +221,32 @@ export const ProjectsPage = () => {
                       </div>
                     </td>
                     <td className="px-4 py-3">
-                      <Badge variant={statusVariant(project.status) as any}>{project.status}</Badge>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
+                          <button type="button" className="cursor-pointer">
+                            <Badge variant={statusVariant(project.status) as any}>
+                              {statusLabel(project.status)}
+                            </Badge>
+                          </button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="start" className="bg-background border-border min-w-[140px]">
+                          {Object.entries(statusConfig).map(([key, config]) => (
+                            <DropdownMenuItem
+                              key={key}
+                              disabled={project.status === key}
+                              className="cursor-pointer gap-2 hover:bg-muted focus:bg-muted"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleStatusChange(project.id, key);
+                              }}
+                            >
+                              <Badge variant={config.variant as any} className="text-xs">
+                                {config.label}
+                              </Badge>
+                            </DropdownMenuItem>
+                          ))}
+                        </DropdownMenuContent>
+                      </DropdownMenu>
                     </td>
                     <td className="text-muted-foreground hidden px-4 py-3 text-sm sm:table-cell">
                       {project.servicesCount ?? 0} {t`svc`}

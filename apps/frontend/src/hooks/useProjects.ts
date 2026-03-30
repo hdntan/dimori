@@ -43,7 +43,7 @@ export function useCreateProject() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (data: { workspaceId: string; name: string; description?: string }) => {
+    mutationFn: async (data: { workspaceId: string; name: string; description?: string; startDate?: string; endDate?: string }) => {
       const result = await service.createProject(data);
       if (result.error) throw result.error;
       return (result.data as any)?.data as Project;
@@ -67,6 +67,8 @@ export function useUpdateProject() {
       name?: string;
       description?: string;
       status?: string;
+      startDate?: string;
+      endDate?: string;
     }) => {
       const result = await service.updateProject(projectId, data);
       if (result.error) throw result.error;

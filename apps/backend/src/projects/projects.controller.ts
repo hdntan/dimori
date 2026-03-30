@@ -28,6 +28,8 @@ export class ProjectsController {
       workspaceId: dto.workspaceId,
       name: dto.name,
       description: dto.description,
+      startDate: dto.startDate,
+      endDate: dto.endDate,
     });
     return { message: 'Project created', data: project };
   }
@@ -42,6 +44,8 @@ export class ProjectsController {
     if (dto.name !== undefined) updates.name = dto.name;
     if (dto.description !== undefined) updates.description = dto.description;
     if (dto.status !== undefined) updates.status = dto.status;
+    if (dto.startDate !== undefined) updates.start_date = dto.startDate;
+    if (dto.endDate !== undefined) updates.end_date = dto.endDate;
 
     const project = await this.projectsService.updateProject(token, id, updates);
     return { message: 'Project updated', data: project };
