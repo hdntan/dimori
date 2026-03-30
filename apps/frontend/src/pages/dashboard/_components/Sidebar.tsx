@@ -1,5 +1,5 @@
 import { t } from '@lingui/macro';
-import { BriefcaseIcon, GearIcon, UsersThree } from '@phosphor-icons/react';
+import { BriefcaseIcon, ClockCounterClockwise, GearIcon, UserCircle, UsersThree } from '@phosphor-icons/react';
 import { Link, useLocation } from 'react-router';
 
 import { Button } from '@frontend/components/Button';
@@ -15,7 +15,9 @@ type Props = {
 const navItems = [
   { path: '/dashboard/projects', label: () => t`Projects`, icon: BriefcaseIcon, shortcut: '⇧P', roles: null as string[] | null },
   { path: '/dashboard/team', label: () => t`Team`, icon: UsersThree, shortcut: '⇧T', roles: ['OWNER', 'ADMIN'] },
+  { path: '/dashboard/activity', label: () => t`Activity`, icon: ClockCounterClockwise, shortcut: '⇧L', roles: ['OWNER', 'ADMIN'] },
   { path: '/dashboard/settings', label: () => t`Settings`, icon: GearIcon, shortcut: '⇧S', roles: ['OWNER'] },
+  { path: '/dashboard/account', label: () => t`Account`, icon: UserCircle, shortcut: '⇧A', roles: null as string[] | null },
 ];
 
 export const Sidebar = ({ setOpen }: Props) => {

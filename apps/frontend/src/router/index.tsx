@@ -7,7 +7,10 @@ import { DashboardLayout } from '@frontend/pages/dashboard/layout';
 import { ProjectsPage } from '@frontend/pages/dashboard/projects/page';
 import { ProjectDetailPage } from '@frontend/pages/dashboard/projects/detail/page';
 import { TeamPage } from '@frontend/pages/dashboard/team/page';
+import { AccountPage } from '@frontend/pages/dashboard/account/page';
+import { ActivityPage } from '@frontend/pages/dashboard/activity/page';
 import { SettingsPage } from '@frontend/pages/dashboard/settings/page';
+import { DashboardHomePage } from '@frontend/pages/dashboard/home/page';
 import { ErrorPage } from '@frontend/pages/error/page';
 import { HomeLayout } from '@frontend/pages/home/layout';
 import { HomePage } from '@frontend/pages/home/page';
@@ -35,10 +38,12 @@ export const routes = createRoutesFromElements(
       <Route path="dashboard">
         <Route element={<AuthGuard />}>
           <Route element={<DashboardLayout />}>
-            <Route index element={<Navigate replace to="/dashboard/projects" />} />
+            <Route index element={<DashboardHomePage />} />
             <Route path="projects" element={<ProjectsPage />} />
             <Route path="team" element={<TeamPage />} />
+            <Route path="activity" element={<ActivityPage />} />
             <Route path="settings" element={<SettingsPage />} />
+            <Route path="account" element={<AccountPage />} />
           </Route>
           {/* Project detail — no DashboardLayout for full-width */}
           <Route path="projects/:id" element={<ProjectDetailPage />} />
