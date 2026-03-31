@@ -103,8 +103,25 @@ export const CreateServiceDialog = ({ open, onOpenChange, projectId }: Props) =>
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[85vh] max-w-lg overflow-y-auto scrollbar-subtle">
         <DialogHeader>
-          <DialogTitle>{t`Add Service`}</DialogTitle>
-          <DialogDescription>{t`Add a new service to this project.`}</DialogDescription>
+          <div className="flex items-center gap-3">
+            {(() => {
+              const st = SERVICE_TYPES.find((s) => s.value === type) || SERVICE_TYPES[0];
+              return (
+                <motion.div
+                  key={type}
+                  initial={{ scale: 0.8, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-xl', st.bg)}
+                >
+                  <st.icon size={20} weight="duotone" className={st.color} />
+                </motion.div>
+              );
+            })()}
+            <div>
+              <DialogTitle>{t`Add Service`}</DialogTitle>
+              <DialogDescription>{t`Add a new service to this project.`}</DialogDescription>
+            </div>
+          </div>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-5">
