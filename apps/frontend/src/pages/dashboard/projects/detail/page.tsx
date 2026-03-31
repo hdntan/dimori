@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import { t } from '@lingui/macro';
-import { ArrowLeftIcon, CalendarBlank, FolderSimple, PlusIcon } from '@phosphor-icons/react';
+import { ArrowLeftIcon, CalendarBlank, FolderSimple, LockSimple, LockSimpleOpen, PlusIcon } from '@phosphor-icons/react';
 import dayjs from 'dayjs';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Link, useParams } from 'react-router';
@@ -94,11 +94,17 @@ export const ProjectDetailPage = () => {
             </div>
           </div>
         </div>
-        <div className="text-muted-foreground flex items-center gap-2 text-sm">
+        <div className="flex items-center gap-2">
           {vaultUnlocked ? (
-            <Badge variant="success" outline>{t`Vault Unlocked`}</Badge>
+            <div className="flex items-center gap-1.5 rounded-full border border-success/30 bg-success/10 px-3 py-1 text-xs font-medium text-success">
+              <LockSimpleOpen size={12} weight="duotone" />
+              {t`Unlocked`}
+            </div>
           ) : (
-            <Badge variant="secondary" outline>{t`Vault Locked`}</Badge>
+            <div className="flex items-center gap-1.5 rounded-full border border-border bg-muted/50 px-3 py-1 text-xs font-medium text-muted-foreground">
+              <LockSimple size={12} weight="duotone" />
+              {t`Locked`}
+            </div>
           )}
         </div>
       </div>
