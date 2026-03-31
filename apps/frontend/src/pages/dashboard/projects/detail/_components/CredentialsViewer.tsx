@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 
 import { t } from '@lingui/macro';
-import { CopyIcon, EyeIcon, EyeSlashIcon } from '@phosphor-icons/react';
+import { CopyIcon, Eye, EyeSlash, Key, PlusIcon } from '@phosphor-icons/react';
 
 import { Button } from '@frontend/components/Button';
 import { useProjectService } from '@frontend/hooks/useProjectService';
+import { useToastStore } from '@frontend/stores/toast';
 import { useVaultStore } from '@frontend/stores/vault';
 import type { CredentialEntry, ProjectService } from '@frontend/types/project';
 
@@ -19,6 +20,7 @@ type Props = {
 export const CredentialsViewer = ({ service, projectId, environment }: Props) => {
   const pmService = useProjectService();
   const superPassword = useVaultStore((s) => s.superPassword);
+  const addToast = useToastStore((s) => s.addToast);
   const [credentials, setCredentials] = useState<CredentialEntry[]>([]);
   const [loading, setLoading] = useState(false);
   const [revealedRows, setRevealedRows] = useState<Set<number>>(new Set());
@@ -67,10 +69,12 @@ export const CredentialsViewer = ({ service, projectId, environment }: Props) =>
   if (!hasEncryptedCreds) {
     return (
       <>
-        <div className="border-border rounded-lg border border-dashed p-6 text-center">
-          <p className="text-muted-foreground text-sm">{t`No credentials`}</p>
-          <Button variant="outline" size="sm" className="mt-3" onClick={() => setShowAdd(true)}>
-            {t`Add Credential`}
+        <div className="border-border/50 rounded-lg border border-dashed p-5 text-center">
+          <Key size={20} weight="duotone" className="text-muted-foreground/40 mx-auto mb-2" />
+          <p className="text-muted-foreground/60 text-xs">{t`No credentials`}</p>
+          <Button variant="outline" size="sm" className="mt-3 gap-1" onClick={() => setShowAdd(true)}>
+            <PlusIcon size={12} />
+            {t`Add`}
           </Button>
         </div>
         <AddCredentialDialog
@@ -100,8 +104,9 @@ export const CredentialsViewer = ({ service, projectId, environment }: Props) =>
 
   if (credentials.length === 0) {
     return (
-      <div className="border-border rounded-lg border border-dashed p-6 text-center">
-        <p className="text-muted-foreground text-sm">{t`No credentials`}</p>
+      <div className="border-border/50 rounded-lg border border-dashed p-5 text-center">
+        <Key size={20} weight="duotone" className="text-muted-foreground/40 mx-auto mb-2" />
+        <p className="text-muted-foreground/60 text-xs">{t`No credentials`}</p>
       </div>
     );
   }
@@ -128,7 +133,7 @@ export const CredentialsViewer = ({ service, projectId, environment }: Props) =>
                     variant="ghost"
                     size="icon"
                     className="ml-1 h-6 w-6"
-                    onClick={() => navigator.clipboard.writeText(cred.username)}
+                    onClick={() => { navigator.clipboard.writeText(cred.username); addToast(t`Username copied`); }}
                   >
                     <CopyIcon size={12} />
                   </Button>
@@ -141,13 +146,13 @@ export const CredentialsViewer = ({ service, projectId, environment }: Props) =>
                     className="ml-1 h-6 w-6"
                     onClick={() => toggleReveal(i)}
                   >
-                    {revealedRows.has(i) ? <EyeSlashIcon size={12} /> : <EyeIcon size={12} />}
+                    {revealedRows.has(i) ? <EyeSlash size={12} /> : <Eye size={12} />}
                   </Button>
                   <Button
                     variant="ghost"
                     size="icon"
                     className="h-6 w-6"
-                    onClick={() => navigator.clipboard.writeText(cred.password)}
+                    onClick={() => { navigator.clipboard.writeText(cred.password); addToast(t`Password copied`); }}
                   >
                     <CopyIcon size={12} />
                   </Button>
