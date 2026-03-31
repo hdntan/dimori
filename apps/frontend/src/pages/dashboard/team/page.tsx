@@ -105,7 +105,7 @@ export const TeamPage = () => {
             <DropdownMenuTrigger asChild>
               <Button size="sm" className="gap-1.5">
                 <PlusIcon size={14} />
-                {t`Add Member`}
+                {t`Add Members`}
                 <CaretDown size={12} className="ml-0.5 opacity-60" />
               </Button>
             </DropdownMenuTrigger>
@@ -195,7 +195,7 @@ export const TeamPage = () => {
               icon={UsersThree}
               title={t`No team members`}
               description={t`Add members to your workspace to collaborate.`}
-              actionLabel={t`Add Member`}
+              actionLabel={t`Add Members`}
               onAction={() => setShowAdd(true)}
             />
           )}
