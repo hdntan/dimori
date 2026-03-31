@@ -300,17 +300,26 @@ export const TeamPage = () => {
 
         {/* Confirm Remove Dialog */}
         <Dialog open={!!removingMember} onOpenChange={(open) => !open && setRemovingMember(null)}>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>{t`Remove Member`}</DialogTitle>
-              <DialogDescription>
-                {t`Remove ${removingMember?.username ?? ''} from the workspace? They will lose access to all projects and credentials.`}
-              </DialogDescription>
-            </DialogHeader>
-            <div className="flex justify-end gap-2">
-              <Button variant="outline" onClick={() => setRemovingMember(null)}>{t`Cancel`}</Button>
-              <Button variant="destructive" onClick={handleRemove} disabled={removeMember.isPending}>
-                {removeMember.isPending ? t`Removing...` : t`Remove`}
+          <DialogContent className="max-w-sm gap-0 overflow-hidden p-0">
+            <div className="px-5 pt-5 pb-4">
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-error/10">
+                  <Trash size={18} weight="duotone" className="text-error" />
+                </div>
+                <div>
+                  <DialogTitle>{t`Remove Member`}</DialogTitle>
+                  <p className="text-muted-foreground/60 mt-0.5 text-xs">@{removingMember?.username}</p>
+                </div>
+              </div>
+              <p className="text-muted-foreground mt-4 text-sm">
+                {t`This will revoke their access to all projects, services, and credentials in this workspace.`}
+              </p>
+            </div>
+            <div className="flex justify-end gap-2 border-t border-border/30 bg-muted/5 px-5 py-3">
+              <Button variant="ghost" size="sm" onClick={() => setRemovingMember(null)}>{t`Cancel`}</Button>
+              <Button variant="destructive" size="sm" onClick={handleRemove} disabled={removeMember.isPending} className="gap-1.5">
+                <Trash size={12} />
+                {removeMember.isPending ? t`Removing...` : t`Remove Member`}
               </Button>
             </div>
           </DialogContent>
