@@ -69,11 +69,13 @@ export const CredentialsViewer = ({ service, projectId, environment }: Props) =>
   if (!hasEncryptedCreds) {
     return (
       <>
-        <div className="border-border/50 rounded-lg border border-dashed p-5 text-center">
-          <Key size={20} weight="duotone" className="text-muted-foreground/40 mx-auto mb-2" />
-          <p className="text-muted-foreground/60 text-xs">{t`No credentials`}</p>
-          <Button variant="outline" size="sm" className="mt-3 gap-1" onClick={() => setShowAdd(true)}>
-            <PlusIcon size={12} />
+        <div className="rounded-xl border border-dashed border-border/40 bg-muted/10 p-4 text-center">
+          <div className="mx-auto mb-2 flex h-8 w-8 items-center justify-center rounded-lg bg-muted/50">
+            <Key size={16} weight="duotone" className="text-muted-foreground/40" />
+          </div>
+          <p className="text-muted-foreground/50 text-[11px]">{t`No credentials`}</p>
+          <Button variant="ghost" size="sm" className="mt-2 h-7 gap-1 text-xs text-muted-foreground hover:text-foreground" onClick={() => setShowAdd(true)}>
+            <PlusIcon size={10} />
             {t`Add`}
           </Button>
         </div>
@@ -104,9 +106,11 @@ export const CredentialsViewer = ({ service, projectId, environment }: Props) =>
 
   if (credentials.length === 0) {
     return (
-      <div className="border-border/50 rounded-lg border border-dashed p-5 text-center">
-        <Key size={20} weight="duotone" className="text-muted-foreground/40 mx-auto mb-2" />
-        <p className="text-muted-foreground/60 text-xs">{t`No credentials`}</p>
+      <div className="rounded-xl border border-dashed border-border/40 bg-muted/10 p-4 text-center">
+        <div className="mx-auto mb-2 flex h-8 w-8 items-center justify-center rounded-lg bg-muted/50">
+          <Key size={16} weight="duotone" className="text-muted-foreground/40" />
+        </div>
+        <p className="text-muted-foreground/50 text-[11px]">{t`No credentials`}</p>
       </div>
     );
   }
