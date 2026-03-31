@@ -5,6 +5,8 @@ export interface SearchResults {
   services: { id: string; name: string; type: string; projectId: string; projectName: string }[];
   members: { userId: string; username: string; displayName?: string; role: string }[];
   envKeys: { key: string; serviceId: string; serviceName: string; projectId: string; projectName: string; environment: string }[];
+  servers: { id: string; name: string; ip_address: string; provider: string; status: string; region?: string }[];
+  domains: { id: string; domain_name: string; registrar?: string; ssl_status: string; dns_provider?: string }[];
 }
 
 export async function searchWorkspace(
