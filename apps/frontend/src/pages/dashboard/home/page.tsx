@@ -48,7 +48,8 @@ function StatCard({
   return (
     <motion.div
       variants={fadeUp}
-      className="border-border rounded-xl border p-5"
+      className="border-border rounded-xl border p-5 transition-all duration-200 hover:border-primary/20 hover:shadow-md hover:shadow-primary/5"
+      whileHover={{ y: -2 }}
     >
       <div className="flex items-start gap-4">
         <div className="bg-primary/10 flex h-10 w-10 items-center justify-center rounded-lg">
