@@ -77,6 +77,7 @@ export const ServiceDetailPanel = ({ service, projectId }: Props) => {
   }, [addToast]);
 
   const urls = service.urls as Record<string, string> | undefined;
+  const hasAnyUrl = urls && ENVIRONMENTS.some((env) => urls[env]);
 
   return (
     <div className="space-y-5 p-6">
@@ -150,26 +151,27 @@ export const ServiceDetailPanel = ({ service, projectId }: Props) => {
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.1, duration: 0.25 }}
       >
-        <div className="mb-3 flex items-center justify-between">
+        <div className="flex items-center justify-between">
           <h3 className="text-sm font-semibold">{t`URLs`}</h3>
           <Button variant="ghost" size="sm" className="h-7 gap-1 px-2 text-xs text-muted-foreground hover:text-foreground" onClick={() => setShowEditUrls(true)}>
             <PencilSimpleIcon size={12} />
-            {t`Edit`}
+            {hasAnyUrl ? t`Edit` : t`Add URLs`}
           </Button>
         </div>
-        <div className="space-y-1.5">
-          {ENVIRONMENTS.map((env) => {
-            const url = urls?.[env];
-            const colors = envColors[env] || envColors.local;
-            return (
-              <div key={env} className="flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm transition-colors hover:bg-muted/30 -mx-2">
-                <div className="flex w-24 shrink-0 items-center gap-1.5">
-                  <span className={cn('h-2 w-2 rounded-full', colors.dot)} />
-                  <span className="text-muted-foreground font-mono text-xs">
-                    {ENV_LABELS[env]}
-                  </span>
-                </div>
-                {url ? (
+        {hasAnyUrl ? (
+          <div className="mt-3 space-y-1">
+            {ENVIRONMENTS.map((env) => {
+              const url = urls?.[env];
+              if (!url) return null;
+              const colors = envColors[env] || envColors.local;
+              return (
+                <div key={env} className="-mx-2 flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm transition-colors hover:bg-muted/30">
+                  <div className="flex w-24 shrink-0 items-center gap-1.5">
+                    <span className={cn('h-2 w-2 rounded-full', colors.dot)} />
+                    <span className="text-muted-foreground font-mono text-xs">
+                      {ENV_LABELS[env]}
+                    </span>
+                  </div>
                   <a
                     href={url}
                     target="_blank"
@@ -179,13 +181,13 @@ export const ServiceDetailPanel = ({ service, projectId }: Props) => {
                     <span className="truncate">{url}</span>
                     <ArrowSquareOutIcon size={12} className="shrink-0 opacity-0 transition-opacity group-hover:opacity-100" />
                   </a>
-                ) : (
-                  <span className="text-muted-foreground/30 text-xs italic">{t`Not set`}</span>
-                )}
-              </div>
-            );
-          })}
-        </div>
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <p className="text-muted-foreground/40 mt-2 text-xs">{t`No URLs configured yet`}</p>
+        )}
         <EditUrlsDialog
           open={showEditUrls}
           onOpenChange={setShowEditUrls}
