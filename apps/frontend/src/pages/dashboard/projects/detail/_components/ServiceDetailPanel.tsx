@@ -67,6 +67,7 @@ const envColors: Record<string, { dot: string; bg: string }> = {
 export const ServiceDetailPanel = ({ service, projectId }: Props) => {
   const [copied, setCopied] = useState(false);
   const [showEditUrls, setShowEditUrls] = useState(false);
+  const [activeEnv, setActiveEnv] = useState<string>('local');
   const addToast = useToastStore((s) => s.addToast);
 
   const copyToClipboard = useCallback((text: string) => {
@@ -211,55 +212,47 @@ export const ServiceDetailPanel = ({ service, projectId }: Props) => {
         />
       </motion.div>
 
-      {/* Secrets — single VaultGate for both .env and Credentials */}
+      {/* Secrets — environment tabs + .env & credentials */}
       <motion.div
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.15, duration: 0.25 }}
       >
         <VaultGate>
-          <div className="space-y-5">
-            {/* .env */}
-            <div className="border-border/50 rounded-xl border px-4 py-3 transition-colors hover:border-border">
-              <h3 className="mb-3 text-sm font-semibold">{t`.env`}</h3>
-              <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
-                {ENVIRONMENTS.map((env) => {
-                  const colors = envColors[env] || envColors.local;
-                  return (
-                    <div key={env}>
-                      <div className="mb-2 flex items-center gap-2">
-                        <span className={cn('h-2 w-2 rounded-full', colors.dot)} />
-                        <span className="font-mono text-xs font-medium text-muted-foreground">
-                          {ENV_LABELS[env]}
-                        </span>
-                      </div>
-                      <EnvViewer service={service} projectId={projectId} environment={env} />
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
+          {/* Environment tab switcher */}
+          <div className="mb-4 flex items-center gap-1 rounded-lg bg-muted/30 p-1">
+            {ENVIRONMENTS.map((env) => {
+              const colors = envColors[env] || envColors.local;
+              const isActive = activeEnv === env;
+              return (
+                <button
+                  key={env}
+                  type="button"
+                  onClick={() => setActiveEnv(env)}
+                  className={cn(
+                    'relative flex flex-1 items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-all',
+                    isActive
+                      ? 'bg-background text-foreground shadow-sm'
+                      : 'text-muted-foreground hover:text-foreground'
+                  )}
+                >
+                  <span className={cn('h-1.5 w-1.5 rounded-full', colors.dot)} />
+                  {ENV_LABELS[env]}
+                </button>
+              );
+            })}
+          </div>
 
-            {/* Credentials */}
-            <div className="border-border/50 rounded-xl border px-4 py-3 transition-colors hover:border-border">
-              <h3 className="mb-3 text-sm font-semibold">{t`Credentials`}</h3>
-              <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
-                {ENVIRONMENTS.map((env) => {
-                  const colors = envColors[env] || envColors.local;
-                  return (
-                    <div key={env}>
-                      <div className="mb-2 flex items-center gap-2">
-                        <span className={cn('h-2 w-2 rounded-full', colors.dot)} />
-                        <span className="font-mono text-xs font-medium text-muted-foreground">
-                          {ENV_LABELS[env]}
-                        </span>
-                      </div>
-                      <CredentialsViewer service={service} projectId={projectId} environment={env} />
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
+          {/* .env for active environment */}
+          <div className="border-border/50 rounded-xl border px-4 py-3 transition-colors hover:border-border">
+            <h3 className="mb-3 text-sm font-semibold">{t`.env`}</h3>
+            <EnvViewer service={service} projectId={projectId} environment={activeEnv} />
+          </div>
+
+          {/* Credentials for active environment */}
+          <div className="border-border/50 mt-4 rounded-xl border px-4 py-3 transition-colors hover:border-border">
+            <h3 className="mb-3 text-sm font-semibold">{t`Credentials`}</h3>
+            <CredentialsViewer service={service} projectId={projectId} environment={activeEnv} />
           </div>
         </VaultGate>
       </motion.div>
