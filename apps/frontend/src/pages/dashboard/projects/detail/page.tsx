@@ -56,7 +56,7 @@ export const ProjectDetailPage = () => {
   return (
     <div className="flex h-screen flex-col">
       {/* Header */}
-      <div className="border-border flex items-center gap-4 border-b px-6 py-4">
+      <div className="border-border flex items-center gap-4 border-b bg-gradient-to-b from-transparent to-muted/10 px-6 py-3">
         <Button asChild variant="ghost" size="icon">
           <Link to="/dashboard/projects">
             <ArrowLeftIcon size={20} />
@@ -73,25 +73,23 @@ export const ProjectDetailPage = () => {
               {project.status === 'ON_HOLD' ? 'On Hold' : project.status.charAt(0) + project.status.slice(1).toLowerCase()}
             </Badge>
           </div>
-          <div className="mt-1 flex items-center gap-4">
-            {project.description && (
-              <p className="text-muted-foreground text-sm">{project.description}</p>
+          {project.description && (
+            <p className="text-muted-foreground mt-0.5 text-xs line-clamp-1">{project.description}</p>
+          )}
+          <div className="text-muted-foreground/50 mt-1 flex items-center gap-3 text-[11px]">
+            {services && (
+              <span className="flex items-center gap-1">
+                <FolderSimple size={11} weight="duotone" />
+                {services.length} {t`services`}
+              </span>
             )}
-            <div className="text-muted-foreground/60 flex items-center gap-3 text-xs">
-              {services && (
-                <span className="flex items-center gap-1">
-                  <FolderSimple size={12} weight="duotone" />
-                  {services.length} {t`services`}
-                </span>
-              )}
-              {project.start_date && (
-                <span className="flex items-center gap-1">
-                  <CalendarBlank size={12} weight="duotone" />
-                  {dayjs(project.start_date).format('MMM D')}
-                  {project.end_date && ` — ${dayjs(project.end_date).format('MMM D')}`}
-                </span>
-              )}
-            </div>
+            {project.start_date && (
+              <span className="flex items-center gap-1">
+                <CalendarBlank size={11} weight="duotone" />
+                {dayjs(project.start_date).format('MMM D')}
+                {project.end_date && ` — ${dayjs(project.end_date).format('MMM D')}`}
+              </span>
+            )}
           </div>
         </div>
         <div className="flex items-center gap-2">
