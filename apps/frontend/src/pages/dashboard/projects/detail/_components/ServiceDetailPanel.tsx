@@ -152,7 +152,7 @@ export const ServiceDetailPanel = ({ service, projectId }: Props) => {
             const url = urls?.[env];
             const colors = envColors[env] || envColors.local;
             return (
-              <div key={env} className="flex items-center gap-2.5 text-sm">
+              <div key={env} className="flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm transition-colors hover:bg-muted/30 -mx-2">
                 <div className="flex w-24 shrink-0 items-center gap-1.5">
                   <span className={cn('h-2 w-2 rounded-full', colors.dot)} />
                   <span className="text-muted-foreground font-mono text-xs">
@@ -170,7 +170,7 @@ export const ServiceDetailPanel = ({ service, projectId }: Props) => {
                     <ArrowSquareOutIcon size={12} className="shrink-0 opacity-0 transition-opacity group-hover:opacity-100" />
                   </a>
                 ) : (
-                  <span className="text-muted-foreground/40 text-xs">{t`—`}</span>
+                  <span className="text-muted-foreground/30 text-xs italic">{t`Not set`}</span>
                 )}
               </div>
             );
