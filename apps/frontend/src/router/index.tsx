@@ -6,7 +6,6 @@ import { DashboardLayout } from '@frontend/pages/dashboard/layout';
 import { ProjectsPage } from '@frontend/pages/dashboard/projects/page';
 import { ProjectDetailPage } from '@frontend/pages/dashboard/projects/detail/page';
 import { TeamPage } from '@frontend/pages/dashboard/team/page';
-import { AccountPage } from '@frontend/pages/dashboard/account/page';
 import { ActivityPage } from '@frontend/pages/dashboard/activity/page';
 import { SearchPage } from '@frontend/pages/dashboard/search/page';
 import { SettingsPage } from '@frontend/pages/dashboard/settings/page';
@@ -43,7 +42,6 @@ export const routes = createRoutesFromElements(
             <Route path="team" element={<TeamPage />} />
             <Route path="activity" element={<ActivityPage />} />
             <Route path="settings" element={<SettingsPage />} />
-            <Route path="account" element={<AccountPage />} />
           </Route>
           {/* Project detail — no DashboardLayout for full-width */}
           <Route path="projects/:id" element={<ProjectDetailPage />} />

@@ -64,17 +64,7 @@ export const BulkAddDialog = ({ open, onOpenChange, workspaceId }: Props) => {
       <DialogContent className="max-w-lg gap-0 overflow-hidden p-0">
         {/* Header */}
         <DialogHeader className="px-5 pt-5 pb-3">
-          <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10">
-              <UsersThree size={18} weight="duotone" className="text-primary" />
-            </div>
-            <div>
-              <DialogTitle>{t`Bulk Add Members`}</DialogTitle>
-              <p className="text-muted-foreground/60 mt-0.5 text-xs">
-                {t`One per line: username,password,displayName`}
-              </p>
-            </div>
-          </div>
+          <DialogTitle>{t`Bulk Add Members`}</DialogTitle>
         </DialogHeader>
 
         {!preview ? (

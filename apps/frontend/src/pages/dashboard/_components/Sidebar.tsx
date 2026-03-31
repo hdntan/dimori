@@ -1,5 +1,5 @@
 import { t } from '@lingui/macro';
-import { BriefcaseIcon, ClockCounterClockwise, GearIcon, MagnifyingGlass, UserCircle, UsersThree } from '@phosphor-icons/react';
+import { BriefcaseIcon, ClockCounterClockwise, GearIcon, MagnifyingGlass, UsersThree } from '@phosphor-icons/react';
 import { motion } from 'framer-motion';
 import { Link, useLocation } from 'react-router';
 
@@ -17,8 +17,7 @@ const navItems = [
   { path: '/dashboard/projects', label: () => t`Projects`, icon: BriefcaseIcon, shortcut: '⇧P', roles: null as string[] | null },
   { path: '/dashboard/team', label: () => t`Team`, icon: UsersThree, shortcut: '⇧T', roles: ['OWNER', 'ADMIN'] },
   { path: '/dashboard/activity', label: () => t`Activity`, icon: ClockCounterClockwise, shortcut: '⇧L', roles: ['OWNER', 'ADMIN'] },
-  { path: '/dashboard/settings', label: () => t`Settings`, icon: GearIcon, shortcut: '⇧S', roles: ['OWNER'] },
-  { path: '/dashboard/account', label: () => t`Account`, icon: UserCircle, shortcut: '⇧A', roles: null as string[] | null },
+  { path: '/dashboard/settings', label: () => t`Settings`, icon: GearIcon, shortcut: '⇧S', roles: null as string[] | null },
 ];
 
 export const Sidebar = ({ setOpen }: Props) => {

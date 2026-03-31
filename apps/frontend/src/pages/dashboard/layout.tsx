@@ -52,9 +52,6 @@ export const DashboardLayout = () => {
         case 'F':
           navigate('/dashboard/search');
           break;
-        case 'A':
-          navigate('/dashboard/account');
-          break;
       }
     };
 

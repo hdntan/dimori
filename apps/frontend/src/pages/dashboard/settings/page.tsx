@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 
 import { t } from '@lingui/macro';
+import { Eye, EyeSlash } from '@phosphor-icons/react';
 
+import { Badge } from '@frontend/components/Badge';
 import { Button } from '@frontend/components/Button';
 import { PageTransition } from '@frontend/components/PageTransition';
 import { useUpdateWorkspace, useWorkspaceMembers } from '@frontend/hooks/useWorkspace';
@@ -10,84 +12,200 @@ import { useAuthStore } from '@frontend/stores/auth';
 import { useToastStore } from '@frontend/stores/toast';
 
 const inputClass =
-  'border-border bg-background ring-offset-background placeholder:text-muted-foreground focus-visible:ring-primary flex h-10 w-full rounded-md border px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2';
+  'border-border bg-background ring-offset-background placeholder:text-muted-foreground focus-visible:ring-primary flex h-10 w-full rounded-md border px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 transition-colors';
+
+const roleVariant = (role: string) => {
+  switch (role) {
+    case 'OWNER': return 'primary';
+    case 'ADMIN': return 'warning';
+    default: return 'secondary';
+  }
+};
 
 export const SettingsPage = () => {
   const { user } = useAuthStore();
   const workspaceId = user?.workspaceId;
-  const { data: members } = useWorkspaceMembers(workspaceId);
+  const isOwner = user?.workspaceRole === 'OWNER';
+  const { data: members } = useWorkspaceMembers(isOwner ? workspaceId : undefined);
   const updateWorkspace = useUpdateWorkspace();
   const apiClient = useApiClient();
-
   const addToast = useToastStore((s) => s.addToast);
-  const [name, setName] = useState('');
-  const [loaded, setLoaded] = useState(false);
+
+  // Workspace state
+  const [wsName, setWsName] = useState('');
+  const [wsLoaded, setWsLoaded] = useState(false);
+
+  // Password state
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showCurrent, setShowCurrent] = useState(false);
+  const [showNew, setShowNew] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const isValid = currentPassword.length > 0 && newPassword.length >= 8 && confirmPassword === newPassword;
 
   useEffect(() => {
-    if (!workspaceId || loaded) return;
+    if (!workspaceId || wsLoaded || !isOwner) return;
     apiClient.get(`/workspaces`).then((result) => {
       if (!result.error) {
         const workspaces = (result.data as any)?.data;
         const ws = workspaces?.find((w: any) => w.id === workspaceId);
-        if (ws) {
-          setName(ws.name);
-          setLoaded(true);
-        }
+        if (ws) { setWsName(ws.name); setWsLoaded(true); }
       }
     });
-  }, [workspaceId, loaded, apiClient]);
+  }, [workspaceId, wsLoaded, apiClient, isOwner]);
 
-  const handleSave = async (e: React.FormEvent) => {
+  const handleSaveWorkspace = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!workspaceId || !name.trim()) return;
+    if (!workspaceId || !wsName.trim()) return;
     try {
-      await updateWorkspace.mutateAsync({ workspaceId, name });
+      await updateWorkspace.mutateAsync({ workspaceId, name: wsName });
       addToast(t`Workspace name updated`);
     } catch {
       addToast(t`Failed to update workspace name`, 'error');
     }
   };
 
+  const handleChangePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!isValid || isSubmitting) return;
+    setIsSubmitting(true);
+    try {
+      const response = await apiClient.post('/auth/change-password', { currentPassword, newPassword });
+      if (response.error) {
+        addToast(response.error.message || t`Failed to change password`, 'error');
+      } else {
+        addToast(t`Password changed successfully`);
+        setCurrentPassword(''); setNewPassword(''); setConfirmPassword('');
+      }
+    } catch {
+      addToast(t`An unexpected error occurred`, 'error');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   return (
     <PageTransition>
       <div className="mx-auto max-w-2xl">
-        <h1 className="text-2xl font-bold">{t`Workspace Settings`}</h1>
+        <h1 className="text-2xl font-bold">{t`Settings`}</h1>
 
-        <div className="border-border mt-6 rounded-lg border p-6">
-          <h2 className="text-lg font-semibold">{t`General`}</h2>
+        {/* Profile card */}
+        <div className="border-border mt-6 flex items-center gap-4 rounded-xl border p-5">
+          <div className="bg-primary/10 text-primary flex h-12 w-12 items-center justify-center rounded-full text-lg font-bold">
+            {(user?.displayName || user?.username || '?')[0].toUpperCase()}
+          </div>
+          <div className="flex-1">
+            <p className="font-semibold">{user?.displayName || user?.username}</p>
+            <p className="text-muted-foreground text-sm">@{user?.username}</p>
+          </div>
+          {user?.workspaceRole && (
+            <Badge variant={roleVariant(user.workspaceRole) as any}>
+              {user.workspaceRole}
+            </Badge>
+          )}
+        </div>
 
-          <form onSubmit={handleSave} className="mt-4 space-y-4">
+        {/* Workspace Settings — OWNER only */}
+        {isOwner && (
+          <div className="border-border mt-4 rounded-xl border p-6">
+            <h2 className="text-lg font-semibold">{t`Workspace`}</h2>
+            <form onSubmit={handleSaveWorkspace} className="mt-4 space-y-4">
+              <div className="space-y-2">
+                <label className="text-xs font-medium text-muted-foreground">{t`Workspace Name`}</label>
+                <input
+                  type="text"
+                  value={wsName}
+                  onChange={(e) => setWsName(e.target.value)}
+                  required
+                  className={inputClass}
+                  placeholder={t`Workspace name`}
+                />
+              </div>
+              <div className="space-y-2">
+                <label className="text-xs font-medium text-muted-foreground">{t`Workspace ID`}</label>
+                <input
+                  type="text"
+                  value={workspaceId || ''}
+                  readOnly
+                  className={`${inputClass} cursor-not-allowed opacity-60`}
+                />
+              </div>
+              <div className="flex items-center justify-between">
+                <p className="text-muted-foreground text-xs">{members?.length ?? 0} {t`members`}</p>
+                <Button type="submit" size="sm" disabled={!wsName.trim() || updateWorkspace.isPending}>
+                  {updateWorkspace.isPending ? t`Saving...` : t`Save`}
+                </Button>
+              </div>
+            </form>
+          </div>
+        )}
+
+        {/* Change Password — all roles */}
+        <div className="border-border mt-4 rounded-xl border p-6">
+          <h2 className="text-lg font-semibold">{t`Change Password`}</h2>
+          <p className="text-muted-foreground mt-1 text-sm">{t`Must be at least 8 characters.`}</p>
+
+          <form onSubmit={handleChangePassword} className="mt-4 space-y-4">
             <div className="space-y-2">
-              <label htmlFor="workspace-name" className="text-sm font-medium">{t`Workspace Name`}</label>
-              <input
-                id="workspace-name"
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                required
-                className={inputClass}
-                placeholder={t`Workspace name`}
-              />
+              <label className="text-xs font-medium text-muted-foreground">{t`Current Password`}</label>
+              <div className="relative">
+                <input
+                  type={showCurrent ? 'text' : 'password'}
+                  value={currentPassword}
+                  onChange={(e) => setCurrentPassword(e.target.value)}
+                  required
+                  className={inputClass + ' pr-10'}
+                  placeholder={t`Enter current password`}
+                />
+                <button type="button" onClick={() => setShowCurrent(!showCurrent)} className="text-muted-foreground hover:text-foreground absolute right-3 top-1/2 -translate-y-1/2 transition-colors" tabIndex={-1}>
+                  {showCurrent ? <EyeSlash size={16} /> : <Eye size={16} />}
+                </button>
+              </div>
             </div>
-
-            <div className="space-y-2">
-              <label className="text-sm font-medium">{t`Workspace ID`}</label>
-              <input
-                type="text"
-                value={workspaceId || ''}
-                readOnly
-                className={`${inputClass} cursor-not-allowed opacity-60`}
-              />
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-2">
+                <label className="text-xs font-medium text-muted-foreground">{t`New Password`}</label>
+                <div className="relative">
+                  <input
+                    type={showNew ? 'text' : 'password'}
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    required
+                    minLength={8}
+                    className={inputClass + ' pr-10'}
+                    placeholder={t`Min. 8 chars`}
+                  />
+                  <button type="button" onClick={() => setShowNew(!showNew)} className="text-muted-foreground hover:text-foreground absolute right-3 top-1/2 -translate-y-1/2 transition-colors" tabIndex={-1}>
+                    {showNew ? <EyeSlash size={16} /> : <Eye size={16} />}
+                  </button>
+                </div>
+              </div>
+              <div className="space-y-2">
+                <label className="text-xs font-medium text-muted-foreground">{t`Confirm`}</label>
+                <div className="relative">
+                  <input
+                    type={showConfirm ? 'text' : 'password'}
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    required
+                    className={inputClass + ' pr-10'}
+                    placeholder={t`Confirm`}
+                  />
+                  <button type="button" onClick={() => setShowConfirm(!showConfirm)} className="text-muted-foreground hover:text-foreground absolute right-3 top-1/2 -translate-y-1/2 transition-colors" tabIndex={-1}>
+                    {showConfirm ? <EyeSlash size={16} /> : <Eye size={16} />}
+                  </button>
+                </div>
+              </div>
             </div>
-
-            <div className="space-y-2">
-              <label className="text-sm font-medium">{t`Members`}</label>
-              <p className="text-muted-foreground text-sm">{members?.length ?? 0} {t`member(s)`}</p>
-            </div>
-
+            {confirmPassword.length > 0 && confirmPassword !== newPassword && (
+              <p className="text-error text-xs">{t`Passwords do not match.`}</p>
+            )}
             <div className="flex justify-end">
-              <Button type="submit" disabled={!name.trim() || updateWorkspace.isPending}>
-                {updateWorkspace.isPending ? t`Saving...` : t`Save`}
+              <Button type="submit" size="sm" disabled={!isValid || isSubmitting}>
+                {isSubmitting ? t`Changing...` : t`Change Password`}
               </Button>
             </div>
           </form>

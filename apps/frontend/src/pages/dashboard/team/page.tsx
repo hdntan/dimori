@@ -1,19 +1,13 @@
 import { useState } from 'react';
 
 import { t } from '@lingui/macro';
-import { CaretDown, MagnifyingGlass, PencilSimple, PlusIcon, Trash, ToggleLeft, ToggleRight, UsersThree, UserPlus } from '@phosphor-icons/react';
+import { MagnifyingGlass, PencilSimple, PlusIcon, Trash, ToggleLeft, ToggleRight, UsersThree } from '@phosphor-icons/react';
 import { motion } from 'framer-motion';
 
 import { Badge } from '@frontend/components/Badge';
 import { Button } from '@frontend/components/Button';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@frontend/components/Dialog';
+import { Dialog, DialogContent, DialogTitle } from '@frontend/components/Dialog';
 import { EmptyState } from '@frontend/components/EmptyState';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@frontend/components/ui/dropdown-menu';
 import { cn } from '@frontend/lib/utils';
 import { PageTransition } from '@frontend/components/PageTransition';
 import { useToastStore } from '@frontend/stores/toast';
@@ -26,7 +20,6 @@ import {
 import { useAuthStore } from '@frontend/stores/auth';
 
 import { AddMemberDialog } from './_dialog/AddMemberDialog';
-import { BulkAddDialog } from './_dialog/BulkAddDialog';
 import { EditMemberDialog } from './_dialog/EditMemberDialog';
 
 const roleVariant = (role: string) => {
@@ -46,7 +39,6 @@ export const TeamPage = () => {
   const { data: members, isLoading, error } = useWorkspaceMembers(workspaceId);
 
   const [showAdd, setShowAdd] = useState(false);
-  const [showBulk, setShowBulk] = useState(false);
   const [editMember, setEditMember] = useState<WorkspaceMember | null>(null);
   const [removingMember, setRemovingMember] = useState<WorkspaceMember | null>(null);
   const [roleFilter, setRoleFilter] = useState<string>('ALL');
@@ -101,31 +93,10 @@ export const TeamPage = () => {
               </p>
             )}
           </div>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button size="sm" className="gap-1.5">
-                <PlusIcon size={14} />
-                {t`Add Members`}
-                <CaretDown size={12} className="ml-0.5 opacity-60" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="bg-background border-border min-w-[160px]">
-              <DropdownMenuItem
-                className="cursor-pointer gap-2 hover:bg-muted focus:bg-muted"
-                onClick={() => setShowAdd(true)}
-              >
-                <UserPlus size={14} />
-                {t`Add one member`}
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                className="cursor-pointer gap-2 hover:bg-muted focus:bg-muted"
-                onClick={() => setShowBulk(true)}
-              >
-                <UsersThree size={14} />
-                {t`Bulk add (CSV)`}
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <Button size="sm" className="gap-1.5" onClick={() => setShowAdd(true)}>
+            <PlusIcon size={14} />
+            {t`Add Member`}
+          </Button>
         </div>
 
         {/* Role filter */}
@@ -327,7 +298,6 @@ export const TeamPage = () => {
 
         {/* Dialogs */}
         <AddMemberDialog open={showAdd} onOpenChange={setShowAdd} workspaceId={workspaceId} />
-        <BulkAddDialog open={showBulk} onOpenChange={setShowBulk} workspaceId={workspaceId} />
         {editMember && (
           <EditMemberDialog
             open={!!editMember}
