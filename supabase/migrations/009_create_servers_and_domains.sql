@@ -25,7 +25,7 @@ CREATE TABLE IF NOT EXISTS public.servers (
   expiry_date DATE,
   status server_status NOT NULL DEFAULT 'ACTIVE',
   notes TEXT,
-  created_by UUID REFERENCES public.users(id),
+  created_by TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
@@ -43,7 +43,7 @@ CREATE TABLE IF NOT EXISTS public.domains (
   expiry_date DATE,
   dns_provider TEXT,
   notes TEXT,
-  created_by UUID REFERENCES public.users(id),
+  created_by TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
@@ -58,10 +58,7 @@ CREATE POLICY "Workspace members can view servers"
   ON public.servers FOR SELECT
   TO authenticated
   USING (
-    workspace_id IN (
-      SELECT workspace_id FROM public.workspace_members
-      WHERE user_id = (current_setting('request.jwt.claims', true)::json->>'sub')::uuid
-    )
+    private.is_workspace_member(auth.jwt()->>'sub', workspace_id)
   );
 
 CREATE POLICY "Service role manages servers"
@@ -77,10 +74,7 @@ CREATE POLICY "Workspace members can view domains"
   ON public.domains FOR SELECT
   TO authenticated
   USING (
-    workspace_id IN (
-      SELECT workspace_id FROM public.workspace_members
-      WHERE user_id = (current_setting('request.jwt.claims', true)::json->>'sub')::uuid
-    )
+    private.is_workspace_member(auth.jwt()->>'sub', workspace_id)
   );
 
 CREATE POLICY "Service role manages domains"
