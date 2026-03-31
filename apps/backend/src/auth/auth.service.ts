@@ -254,6 +254,9 @@ export class AuthService {
     // Revoke the used refresh token (rotation)
     await client.from('refresh_tokens').update({ revoked: true }).eq('id', storedToken.id);
 
+    // Fire-and-forget cleanup of expired/revoked tokens
+    this.cleanupExpiredTokens().catch(() => {});
+
     // Get user profile
     const profile = await this.getProfile(storedToken.user_id);
 
@@ -262,6 +265,14 @@ export class AuthService {
     const newRefreshToken = await this.createRefreshToken(profile.id);
 
     return { accessToken, refreshToken: newRefreshToken, user: profile };
+  }
+
+  async cleanupExpiredTokens(): Promise<void> {
+    const client = this.supabaseService.getServiceRoleClient();
+    await client
+      .from('refresh_tokens')
+      .delete()
+      .or(`revoked.eq.true,expires_at.lt.${new Date().toISOString()}`);
   }
 
   async revokeRefreshTokensForUser(userId: string): Promise<void> {
