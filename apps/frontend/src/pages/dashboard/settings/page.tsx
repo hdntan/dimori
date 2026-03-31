@@ -273,8 +273,12 @@ export const SettingsPage = () => {
             {confirmPassword.length > 0 && confirmPassword !== newPassword && (
               <p className="text-error text-xs">{t`Passwords do not match.`}</p>
             )}
-            <div className="flex justify-end">
-              <Button type="submit" size="sm" disabled={!isValid || isSubmitting}>
+            <div className="flex items-center justify-between border-t border-border/30 pt-4">
+              <p className="text-muted-foreground/40 text-[10px]">
+                {isValid ? t`Ready to update` : t`Fill all fields to continue`}
+              </p>
+              <Button type="submit" size="sm" disabled={!isValid || isSubmitting} className="gap-1.5">
+                <Lock size={12} />
                 {isSubmitting ? t`Changing...` : t`Change Password`}
               </Button>
             </div>
