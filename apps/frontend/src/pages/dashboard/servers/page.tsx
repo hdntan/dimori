@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import { t } from '@lingui/macro';
-import { CheckCircle, Copy, Desktop, MagnifyingGlass, PlusIcon, Terminal, Trash, Warning } from '@phosphor-icons/react';
+import { CheckCircle, Copy, Desktop, MagnifyingGlass, PencilSimple, PlusIcon, Terminal, Trash, Warning } from '@phosphor-icons/react';
 import { motion } from 'framer-motion';
 
 import { Badge } from '@frontend/components/Badge';
@@ -253,14 +253,7 @@ export const ServersPage = () => {
                       )}
                     </div>
                     <div className="text-muted-foreground/50 mt-0.5 flex items-center gap-2 text-xs">
-                      <button
-                        type="button"
-                        onClick={() => handleCopyIp(server.ip_address)}
-                        className="font-mono hover:text-foreground transition-colors"
-                      >
-                        {server.ip_address}
-                      </button>
-                      <Copy size={10} className="opacity-0 group-hover:opacity-100 transition-opacity" />
+                      <span className="font-mono">{server.ip_address}</span>
                       <span className="mx-0.5">·</span>
                       <span>{providerLabel[server.provider]}</span>
                       {server.region && (
@@ -317,6 +310,15 @@ export const ServersPage = () => {
                         <Terminal size={14} />
                       </Button>
                     )}
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8 text-muted-foreground hover:text-foreground"
+                      onClick={() => handleCopyIp(server.ip_address)}
+                      title={t`Copy IP`}
+                    >
+                      <Copy size={14} />
+                    </Button>
                     <Button
                       variant="ghost"
                       size="icon"
