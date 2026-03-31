@@ -56,6 +56,12 @@ const ENV_LABELS: Record<string, string> = {
   production: 'Production',
 };
 
+const envColors: Record<string, { dot: string; bg: string }> = {
+  local: { dot: 'bg-slate-400', bg: 'bg-slate-400/10' },
+  dev: { dot: 'bg-amber-400', bg: 'bg-amber-400/10' },
+  production: { dot: 'bg-emerald-400', bg: 'bg-emerald-400/10' },
+};
+
 export const ServiceDetailPanel = ({ service, projectId }: Props) => {
   const [copied, setCopied] = useState(false);
   const [showEditUrls, setShowEditUrls] = useState(false);
@@ -143,25 +149,27 @@ export const ServiceDetailPanel = ({ service, projectId }: Props) => {
         <div className="space-y-1.5">
           {ENVIRONMENTS.map((env) => {
             const url = urls?.[env];
+            const colors = envColors[env] || envColors.local;
             return (
-              <div key={env} className="flex items-center gap-2 text-sm">
-                <span className="text-muted-foreground w-20 shrink-0 font-mono text-xs">
-                  {ENV_LABELS[env]}
-                </span>
+              <div key={env} className="flex items-center gap-2.5 text-sm">
+                <div className="flex w-24 shrink-0 items-center gap-1.5">
+                  <span className={cn('h-2 w-2 rounded-full', colors.dot)} />
+                  <span className="text-muted-foreground font-mono text-xs">
+                    {ENV_LABELS[env]}
+                  </span>
+                </div>
                 {url ? (
-                  <>
-                    <a
-                      href={url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-primary truncate hover:underline"
-                    >
-                      {url}
-                    </a>
-                    <ArrowSquareOutIcon size={14} className="text-muted-foreground shrink-0" />
-                  </>
+                  <a
+                    href={url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-primary group flex items-center gap-1.5 truncate hover:underline"
+                  >
+                    <span className="truncate">{url}</span>
+                    <ArrowSquareOutIcon size={12} className="shrink-0 opacity-0 transition-opacity group-hover:opacity-100" />
+                  </a>
                 ) : (
-                  <span className="text-muted-foreground/50 text-xs">{t`Not configured`}</span>
+                  <span className="text-muted-foreground/40 text-xs">{t`—`}</span>
                 )}
               </div>
             );
