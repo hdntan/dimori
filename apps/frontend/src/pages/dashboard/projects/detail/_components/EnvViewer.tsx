@@ -111,11 +111,13 @@ export const EnvViewer = ({ service, projectId, environment }: Props) => {
         <button
           type="button"
           onClick={() => setShowEditor(true)}
-          className="flex w-full items-center gap-3 rounded-xl border border-dashed border-border/30 bg-muted/5 px-4 py-3 text-left transition-colors hover:border-border/50 hover:bg-muted/10"
+          className="group flex w-full items-center gap-3 rounded-lg border border-dashed border-border/20 px-3 py-2.5 text-left transition-all hover:border-primary/30 hover:bg-primary/[0.03]"
         >
-          <FileTextIcon size={16} className="text-muted-foreground/30 shrink-0" />
-          <span className="text-muted-foreground/40 text-[11px]">{t`Add .env`}</span>
-          <PlusIcon size={12} className="text-muted-foreground/30 ml-auto shrink-0" />
+          <div className="flex h-7 w-7 items-center justify-center rounded-md bg-muted/30 transition-colors group-hover:bg-primary/10">
+            <FileTextIcon size={14} className="text-muted-foreground/40 transition-colors group-hover:text-primary" />
+          </div>
+          <span className="text-muted-foreground/50 text-[11px] transition-colors group-hover:text-muted-foreground">{t`Add environment variables`}</span>
+          <PlusIcon size={10} className="text-muted-foreground/20 ml-auto shrink-0 transition-colors group-hover:text-primary" />
         </button>
         <EnvEditorDialog
           open={showEditor}
