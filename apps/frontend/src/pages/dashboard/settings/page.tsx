@@ -130,29 +130,35 @@ export const SettingsPage = () => {
               </div>
               <h2 className="text-sm font-semibold">{t`Workspace`}</h2>
             </div>
-            <form onSubmit={handleSaveWorkspace} className="mt-4 space-y-4">
-              <div className="space-y-2">
-                <label className="text-xs font-medium text-muted-foreground">{t`Workspace Name`}</label>
-                <input
-                  type="text"
-                  value={wsName}
-                  onChange={(e) => setWsName(e.target.value)}
-                  required
-                  className={inputClass}
-                  placeholder={t`Workspace name`}
-                />
+            <form onSubmit={handleSaveWorkspace} className="space-y-4">
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-medium text-muted-foreground">{t`Workspace Name`}</label>
+                  <input
+                    type="text"
+                    value={wsName}
+                    onChange={(e) => setWsName(e.target.value)}
+                    required
+                    className={inputClass}
+                    placeholder={t`Workspace name`}
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-medium text-muted-foreground">{t`Workspace ID`}</label>
+                  <div className="relative">
+                    <input
+                      type="text"
+                      value={workspaceId || ''}
+                      readOnly
+                      className={cn(inputClass, 'cursor-not-allowed font-mono text-xs text-muted-foreground')}
+                    />
+                  </div>
+                </div>
               </div>
-              <div className="space-y-2">
-                <label className="text-xs font-medium text-muted-foreground">{t`Workspace ID`}</label>
-                <input
-                  type="text"
-                  value={workspaceId || ''}
-                  readOnly
-                  className={`${inputClass} cursor-not-allowed opacity-60`}
-                />
-              </div>
-              <div className="flex items-center justify-between">
-                <p className="text-muted-foreground text-xs">{members?.length ?? 0} {t`members`}</p>
+              <div className="flex items-center justify-between border-t border-border/30 pt-4">
+                <p className="text-muted-foreground/40 text-[10px]">
+                  {members?.length ?? 0} {t`members`}
+                </p>
                 <Button type="submit" size="sm" disabled={!wsName.trim() || updateWorkspace.isPending}>
                   {updateWorkspace.isPending ? t`Saving...` : t`Save`}
                 </Button>
