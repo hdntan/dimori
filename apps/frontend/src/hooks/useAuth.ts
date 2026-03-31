@@ -26,7 +26,12 @@ export function useAuth() {
     return profile;
   };
 
-  const logout = () => {
+  const logout = async () => {
+    try {
+      await authService.logoutServer();
+    } catch {
+      // Best-effort — proceed with local cleanup even if server call fails
+    }
     storeLogout();
     window.location.href = '/auth/login';
   };
