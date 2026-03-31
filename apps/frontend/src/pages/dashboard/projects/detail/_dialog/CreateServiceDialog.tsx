@@ -258,13 +258,18 @@ export const CreateServiceDialog = ({ open, onOpenChange, projectId }: Props) =>
           )}
 
           {/* Actions */}
-          <div className="flex justify-end gap-3 pt-1">
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-              {t`Cancel`}
-            </Button>
-            <Button type="submit" disabled={!name.trim() || createService.isPending}>
-              {createService.isPending ? t`Creating...` : t`Create Service`}
-            </Button>
+          <div className="border-border flex items-center justify-between border-t pt-4">
+            <p className="text-muted-foreground/50 text-xs">
+              {name.trim() ? t`Ready to create` : t`Enter a name to continue`}
+            </p>
+            <div className="flex gap-3">
+              <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+                {t`Cancel`}
+              </Button>
+              <Button type="submit" disabled={!name.trim() || createService.isPending}>
+                {createService.isPending ? t`Creating...` : t`Create Service`}
+              </Button>
+            </div>
           </div>
         </form>
       </DialogContent>
