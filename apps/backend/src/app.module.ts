@@ -2,6 +2,7 @@ import { ActivityModule } from '@backend/activity/activity.module';
 import { AppController } from '@backend/app.controller';
 import { AppService } from '@backend/app.service';
 import { AuthModule } from '@backend/auth/auth.module';
+import { DomainsModule } from '@backend/domains/domains.module';
 import { JwtAuthGuard } from '@backend/auth/jwt-auth.guard';
 import { HealthModule } from '@backend/health/health.module';
 import { ProjectServicesModule } from '@backend/project-services/project-services.module';
@@ -32,6 +33,7 @@ import { APP_GUARD, Reflector } from '@nestjs/core';
     WorkspacesModule,
     SearchModule,
     ServersModule,
+    DomainsModule,
   ],
   controllers: [AppController],
   providers: [
