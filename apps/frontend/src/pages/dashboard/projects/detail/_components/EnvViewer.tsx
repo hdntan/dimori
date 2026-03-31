@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 
 import { t } from '@lingui/macro';
-import { CheckIcon, CopyIcon, PencilSimpleIcon, FileTextIcon } from '@phosphor-icons/react';
+import { CheckIcon, CopyIcon, PencilSimpleIcon, FileTextIcon, PlusIcon } from '@phosphor-icons/react';
 
 import { Button } from '@frontend/components/Button';
 import { useProjectService } from '@frontend/hooks/useProjectService';
+import { useToastStore } from '@frontend/stores/toast';
 import { useVaultStore } from '@frontend/stores/vault';
 import type { ProjectService } from '@frontend/types/project';
 
@@ -67,6 +68,7 @@ type Props = {
 export const EnvViewer = ({ service, projectId, environment }: Props) => {
   const pmService = useProjectService();
   const superPassword = useVaultStore((s) => s.superPassword);
+  const addToast = useToastStore((s) => s.addToast);
   const [content, setContent] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -109,7 +111,8 @@ export const EnvViewer = ({ service, projectId, environment }: Props) => {
         <div className="rounded-lg border border-dashed border-border/60 bg-muted/20 p-5 text-center">
           <FileTextIcon size={24} className="mx-auto mb-2 text-muted-foreground/40" />
           <p className="text-muted-foreground text-xs">{t`No .env configured`}</p>
-          <Button variant="outline" size="sm" className="mt-3 text-xs" onClick={() => setShowEditor(true)}>
+          <Button variant="outline" size="sm" className="mt-3 gap-1 text-xs" onClick={() => setShowEditor(true)}>
+            <PlusIcon size={12} />
             {t`Add .env`}
           </Button>
         </div>
@@ -153,6 +156,7 @@ export const EnvViewer = ({ service, projectId, environment }: Props) => {
     if (content) {
       navigator.clipboard.writeText(content);
       setCopied(true);
+      addToast(t`Copied to clipboard`);
       setTimeout(() => setCopied(false), 2000);
     }
   };
