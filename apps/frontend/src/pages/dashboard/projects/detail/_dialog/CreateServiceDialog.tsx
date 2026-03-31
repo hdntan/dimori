@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
 import { t } from '@lingui/macro';
+import { motion } from 'framer-motion';
 import {
   BrowserIcon,
   DatabaseIcon,
@@ -131,14 +132,21 @@ export const CreateServiceDialog = ({ open, onOpenChange, projectId }: Props) =>
                     type="button"
                     onClick={() => setType(st.value)}
                     className={cn(
-                      'flex flex-col items-center gap-1.5 rounded-lg border p-2.5 text-xs font-medium transition-all',
+                      'relative flex flex-col items-center gap-1.5 rounded-lg border p-2.5 text-xs font-medium transition-colors',
                       isSelected
-                        ? cn('border-transparent ring-2', st.ring, st.bg)
+                        ? 'border-transparent text-foreground'
                         : 'border-border hover:bg-muted/50 text-muted-foreground hover:text-foreground'
                     )}
                   >
-                    <st.icon size={20} weight={isSelected ? 'duotone' : 'regular'} className={isSelected ? st.color : ''} />
-                    <span>{st.label}</span>
+                    {isSelected && (
+                      <motion.div
+                        layoutId="service-type-bg"
+                        className={cn('absolute inset-0 rounded-lg ring-2', st.bg, st.ring)}
+                        transition={{ type: 'spring', stiffness: 400, damping: 28 }}
+                      />
+                    )}
+                    <st.icon size={20} weight={isSelected ? 'duotone' : 'regular'} className={cn('relative', isSelected ? st.color : '')} />
+                    <span className="relative">{st.label}</span>
                   </button>
                 );
               })}
