@@ -8,7 +8,10 @@ const mockSupabaseClient = {
   select: vi.fn().mockReturnThis(),
   insert: vi.fn().mockReturnThis(),
   update: vi.fn().mockReturnThis(),
+  delete: vi.fn().mockReturnThis(),
   eq: vi.fn().mockReturnThis(),
+  or: vi.fn().mockReturnThis(),
+  limit: vi.fn().mockReturnThis(),
   single: vi.fn(),
 };
 
@@ -34,7 +37,7 @@ describe('AuthService', () => {
   });
 
   describe('register', () => {
-    it('creates user and returns token + profile', async () => {
+    it('creates user and returns tokens + profile', async () => {
       // First call: check username existence → not found
       mockSupabaseClient.single.mockResolvedValueOnce({ data: null, error: null });
       // Second call: insert user → success
@@ -42,10 +45,16 @@ describe('AuthService', () => {
         data: { id: 'uuid-1', username: 'testuser', display_name: null },
         error: null,
       });
+      // Third call: create workspace → success
+      mockSupabaseClient.single.mockResolvedValueOnce({
+        data: { id: 'ws-1' },
+        error: null,
+      });
 
       const result = await authService.register('testuser', 'password123');
 
       expect(result.accessToken).toBeTruthy();
+      expect(result.refreshToken).toBeTruthy();
       expect(result.user.username).toBe('testuser');
       expect(result.user.id).toBe('uuid-1');
     });
@@ -64,10 +73,11 @@ describe('AuthService', () => {
   });
 
   describe('login', () => {
-    it('returns token + profile for correct credentials', async () => {
+    it('returns tokens + profile for correct credentials', async () => {
       const bcrypt = await import('bcryptjs');
       const hash = await bcrypt.hash('password123', 12);
 
+      // Find user
       mockSupabaseClient.single.mockResolvedValueOnce({
         data: {
           id: 'uuid-1',
@@ -79,12 +89,16 @@ describe('AuthService', () => {
         error: null,
       });
 
-      // Mock the update for last_login_at
-      mockSupabaseClient.eq.mockReturnThis();
+      // Workspace membership
+      mockSupabaseClient.single.mockResolvedValueOnce({
+        data: { workspace_id: 'ws-1', role: 'OWNER' },
+        error: null,
+      });
 
       const result = await authService.login('testuser', 'password123');
 
       expect(result.accessToken).toBeTruthy();
+      expect(result.refreshToken).toBeTruthy();
       expect(result.user.username).toBe('testuser');
     });
 
@@ -142,8 +156,14 @@ describe('AuthService', () => {
 
   describe('getProfile', () => {
     it('returns user profile', async () => {
+      // User data
       mockSupabaseClient.single.mockResolvedValueOnce({
         data: { id: 'uuid-1', username: 'testuser', display_name: 'Test' },
+        error: null,
+      });
+      // Workspace membership
+      mockSupabaseClient.single.mockResolvedValueOnce({
+        data: { workspace_id: 'ws-1', role: 'MEMBER' },
         error: null,
       });
 
