@@ -1,6 +1,16 @@
 import { useState } from 'react';
 
 import { t } from '@lingui/macro';
+import {
+  BrowserIcon,
+  DatabaseIcon,
+  GearIcon,
+  GlobeIcon,
+  HardDriveIcon,
+  LightningIcon,
+  PuzzlePieceIcon,
+  QueueIcon,
+} from '@phosphor-icons/react';
 
 import { Button } from '@frontend/components/Button';
 import {
@@ -11,6 +21,8 @@ import {
   DialogTitle,
 } from '@frontend/components/Dialog';
 import { useCreateService } from '@frontend/hooks/useProjectServices';
+import { useToastStore } from '@frontend/stores/toast';
+import { cn } from '@frontend/lib/utils';
 
 type Props = {
   open: boolean;
@@ -19,15 +31,24 @@ type Props = {
 };
 
 const SERVICE_TYPES = [
-  'BACKEND',
-  'FRONTEND',
-  'WORKER',
-  'DATABASE',
-  'CACHE',
-  'QUEUE',
-  'GATEWAY',
-  'OTHER',
-];
+  { value: 'BACKEND', label: 'Backend', icon: HardDriveIcon, color: 'text-blue-400', bg: 'bg-blue-500/10', ring: 'ring-blue-500/40' },
+  { value: 'FRONTEND', label: 'Frontend', icon: BrowserIcon, color: 'text-emerald-400', bg: 'bg-emerald-500/10', ring: 'ring-emerald-500/40' },
+  { value: 'WORKER', label: 'Worker', icon: GearIcon, color: 'text-amber-400', bg: 'bg-amber-500/10', ring: 'ring-amber-500/40' },
+  { value: 'DATABASE', label: 'Database', icon: DatabaseIcon, color: 'text-violet-400', bg: 'bg-violet-500/10', ring: 'ring-violet-500/40' },
+  { value: 'CACHE', label: 'Cache', icon: LightningIcon, color: 'text-rose-400', bg: 'bg-rose-500/10', ring: 'ring-rose-500/40' },
+  { value: 'QUEUE', label: 'Queue', icon: QueueIcon, color: 'text-orange-400', bg: 'bg-orange-500/10', ring: 'ring-orange-500/40' },
+  { value: 'GATEWAY', label: 'Gateway', icon: GlobeIcon, color: 'text-cyan-400', bg: 'bg-cyan-500/10', ring: 'ring-cyan-500/40' },
+  { value: 'OTHER', label: 'Other', icon: PuzzlePieceIcon, color: 'text-slate-400', bg: 'bg-slate-500/10', ring: 'ring-slate-500/40' },
+] as const;
+
+const envDots: Record<string, string> = {
+  local: 'bg-slate-400',
+  dev: 'bg-amber-400',
+  production: 'bg-emerald-400',
+};
+
+const inputClass =
+  'border-border bg-background ring-offset-background placeholder:text-muted-foreground focus-visible:ring-primary flex h-10 w-full rounded-md border px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 transition-colors';
 
 export const CreateServiceDialog = ({ open, onOpenChange, projectId }: Props) => {
   const [name, setName] = useState('');
@@ -40,6 +61,7 @@ export const CreateServiceDialog = ({ open, onOpenChange, projectId }: Props) =>
   const [urlDev, setUrlDev] = useState('');
   const [urlProd, setUrlProd] = useState('');
   const createService = useCreateService();
+  const addToast = useToastStore((s) => s.addToast);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -58,7 +80,7 @@ export const CreateServiceDialog = ({ open, onOpenChange, projectId }: Props) =>
           ...(urlProd && { production: urlProd }),
         },
       });
-      // Reset form
+      addToast(t`Service "${name}" created`);
       setName('');
       setType('BACKEND');
       setDescription('');
@@ -70,124 +92,130 @@ export const CreateServiceDialog = ({ open, onOpenChange, projectId }: Props) =>
       setUrlProd('');
       onOpenChange(false);
     } catch {
-      // handled by mutation
+      addToast(t`Failed to create service`, 'error');
     }
   };
 
-  const inputClass =
-    'flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
-
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[85vh] max-w-lg overflow-y-auto">
+      <DialogContent className="max-h-[85vh] max-w-lg overflow-y-auto scrollbar-subtle">
         <DialogHeader>
           <DialogTitle>{t`Add Service`}</DialogTitle>
           <DialogDescription>{t`Add a new service to this project.`}</DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <label className="text-sm font-medium">{t`Name`}</label>
-              <input
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                required
-                autoFocus
-                className={inputClass}
-                placeholder={t`e.g., API Server`}
-              />
-            </div>
-            <div className="space-y-2">
-              <label className="text-sm font-medium">{t`Type`}</label>
-              <select value={type} onChange={(e) => setType(e.target.value)} className={inputClass}>
-                {SERVICE_TYPES.map((t) => (
-                  <option key={t} value={t}>
-                    {t}
-                  </option>
-                ))}
-              </select>
+        <form onSubmit={handleSubmit} className="space-y-5">
+          {/* Name */}
+          <div className="space-y-2">
+            <label className="text-sm font-medium">{t`Name`}</label>
+            <input
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              required
+              autoFocus
+              className={inputClass}
+              placeholder={t`e.g., API Server`}
+            />
+          </div>
+
+          {/* Service Type Grid */}
+          <div className="space-y-2">
+            <label className="text-sm font-medium">{t`Type`}</label>
+            <div className="grid grid-cols-4 gap-2">
+              {SERVICE_TYPES.map((st) => {
+                const isSelected = type === st.value;
+                return (
+                  <button
+                    key={st.value}
+                    type="button"
+                    onClick={() => setType(st.value)}
+                    className={cn(
+                      'flex flex-col items-center gap-1.5 rounded-lg border p-2.5 text-xs font-medium transition-all',
+                      isSelected
+                        ? cn('border-transparent ring-2', st.ring, st.bg)
+                        : 'border-border hover:bg-muted/50 text-muted-foreground hover:text-foreground'
+                    )}
+                  >
+                    <st.icon size={20} weight={isSelected ? 'duotone' : 'regular'} className={isSelected ? st.color : ''} />
+                    <span>{st.label}</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
+          {/* Description */}
           <div className="space-y-2">
             <label className="text-sm font-medium">{t`Description`}</label>
             <textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               rows={2}
-              className={inputClass}
+              className={cn(inputClass, 'h-auto')}
               placeholder={t`Optional...`}
             />
           </div>
 
-          <div className="space-y-2">
-            <label className="text-sm font-medium">{t`Server Info`}</label>
-            <input
-              type="text"
-              value={serverInfo}
-              onChange={(e) => setServerInfo(e.target.value)}
-              className={inputClass}
-              placeholder={t`e.g., AWS EC2 t3.medium / us-east-1`}
-            />
-          </div>
-
-          <div className="space-y-2">
-            <label className="text-sm font-medium">{t`SSH Command`}</label>
-            <input
-              type="text"
-              value={sshCommand}
-              onChange={(e) => setSshCommand(e.target.value)}
-              className={inputClass}
-              placeholder={t`e.g., ssh user@1.2.3.4 -i key.pem`}
-            />
-          </div>
-
-          <div className="space-y-2">
-            <label className="text-sm font-medium">{t`Tech Stack`}</label>
-            <input
-              type="text"
-              value={techStack}
-              onChange={(e) => setTechStack(e.target.value)}
-              className={inputClass}
-              placeholder={t`e.g., NestJS, PostgreSQL, Redis (comma-separated)`}
-            />
-          </div>
-
-          <div className="space-y-2">
-            <label className="text-sm font-medium">{t`URLs`}</label>
+          {/* Infrastructure section */}
+          <div className="space-y-3">
+            <label className="text-muted-foreground text-xs font-medium uppercase tracking-wider">{t`Infrastructure`}</label>
             <div className="space-y-2">
               <input
-                type="url"
-                value={urlLocal}
-                onChange={(e) => setUrlLocal(e.target.value)}
+                type="text"
+                value={serverInfo}
+                onChange={(e) => setServerInfo(e.target.value)}
                 className={inputClass}
-                placeholder={t`Local: http://localhost:3000`}
+                placeholder={t`Server info — e.g., AWS EC2 t3.medium`}
               />
               <input
-                type="url"
-                value={urlDev}
-                onChange={(e) => setUrlDev(e.target.value)}
-                className={inputClass}
-                placeholder={t`Dev: https://dev.example.com`}
+                type="text"
+                value={sshCommand}
+                onChange={(e) => setSshCommand(e.target.value)}
+                className={cn(inputClass, 'font-mono text-xs')}
+                placeholder={t`SSH — e.g., ssh user@1.2.3.4 -i key.pem`}
               />
               <input
-                type="url"
-                value={urlProd}
-                onChange={(e) => setUrlProd(e.target.value)}
+                type="text"
+                value={techStack}
+                onChange={(e) => setTechStack(e.target.value)}
                 className={inputClass}
-                placeholder={t`Production: https://example.com`}
+                placeholder={t`Tech stack — e.g., NestJS, PostgreSQL, Redis`}
               />
             </div>
           </div>
 
-          <div className="flex justify-end gap-3 pt-2">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => onOpenChange(false)}
-            >{t`Cancel`}</Button>
+          {/* URLs with colored env dots */}
+          <div className="space-y-3">
+            <label className="text-muted-foreground text-xs font-medium uppercase tracking-wider">{t`URLs`}</label>
+            <div className="space-y-2">
+              {[
+                { key: 'local', label: 'Local', value: urlLocal, set: setUrlLocal, placeholder: 'http://localhost:3000' },
+                { key: 'dev', label: 'Dev', value: urlDev, set: setUrlDev, placeholder: 'https://dev.example.com' },
+                { key: 'production', label: 'Prod', value: urlProd, set: setUrlProd, placeholder: 'https://example.com' },
+              ].map((url) => (
+                <div key={url.key} className="flex items-center gap-2">
+                  <div className="flex w-16 shrink-0 items-center gap-1.5">
+                    <span className={cn('h-2 w-2 rounded-full', envDots[url.key])} />
+                    <span className="text-muted-foreground text-xs">{url.label}</span>
+                  </div>
+                  <input
+                    type="url"
+                    value={url.value}
+                    onChange={(e) => url.set(e.target.value)}
+                    className={cn(inputClass, 'flex-1')}
+                    placeholder={url.placeholder}
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Actions */}
+          <div className="flex justify-end gap-3 pt-1">
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+              {t`Cancel`}
+            </Button>
             <Button type="submit" disabled={!name.trim() || createService.isPending}>
               {createService.isPending ? t`Creating...` : t`Create Service`}
             </Button>
