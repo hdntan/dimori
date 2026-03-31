@@ -79,7 +79,7 @@ export const ServiceDetailPanel = ({ service, projectId }: Props) => {
   const urls = service.urls as Record<string, string> | undefined;
 
   return (
-    <div className="space-y-6 p-6">
+    <div className="space-y-5 p-6">
       {/* Header */}
       <motion.div
         initial={{ opacity: 0, y: 8 }}
@@ -195,58 +195,55 @@ export const ServiceDetailPanel = ({ service, projectId }: Props) => {
         />
       </motion.div>
 
-      {/* .env — side by side */}
+      {/* Secrets — single VaultGate for both .env and Credentials */}
       <motion.div
-        className="border-border/50 rounded-xl border p-4 transition-colors hover:border-border"
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.15, duration: 0.25 }}
       >
-        <h3 className="mb-3 text-sm font-semibold">{t`.env`}</h3>
         <VaultGate>
-          <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
-            {ENVIRONMENTS.map((env) => {
-              const colors = envColors[env] || envColors.local;
-              return (
-                <div key={env}>
-                  <div className="mb-2 flex items-center gap-2">
-                    <span className={cn('h-2 w-2 rounded-full', colors.dot)} />
-                    <span className="font-mono text-xs font-medium text-muted-foreground">
-                      {ENV_LABELS[env]}
-                    </span>
-                  </div>
-                  <EnvViewer service={service} projectId={projectId} environment={env} />
-                </div>
-              );
-            })}
-          </div>
-        </VaultGate>
-      </motion.div>
+          <div className="space-y-5">
+            {/* .env */}
+            <div className="border-border/50 rounded-xl border p-4 transition-colors hover:border-border">
+              <h3 className="mb-3 text-sm font-semibold">{t`.env`}</h3>
+              <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
+                {ENVIRONMENTS.map((env) => {
+                  const colors = envColors[env] || envColors.local;
+                  return (
+                    <div key={env}>
+                      <div className="mb-2 flex items-center gap-2">
+                        <span className={cn('h-2 w-2 rounded-full', colors.dot)} />
+                        <span className="font-mono text-xs font-medium text-muted-foreground">
+                          {ENV_LABELS[env]}
+                        </span>
+                      </div>
+                      <EnvViewer service={service} projectId={projectId} environment={env} />
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
 
-      {/* Credentials — side by side */}
-      <motion.div
-        className="border-border/50 rounded-xl border p-4 transition-colors hover:border-border"
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.2, duration: 0.25 }}
-      >
-        <h3 className="mb-3 text-sm font-semibold">{t`Credentials`}</h3>
-        <VaultGate>
-          <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
-            {ENVIRONMENTS.map((env) => {
-              const colors = envColors[env] || envColors.local;
-              return (
-                <div key={env}>
-                  <div className="mb-2 flex items-center gap-2">
-                    <span className={cn('h-2 w-2 rounded-full', colors.dot)} />
-                    <span className="font-mono text-xs font-medium text-muted-foreground">
-                      {ENV_LABELS[env]}
-                    </span>
-                  </div>
-                  <CredentialsViewer service={service} projectId={projectId} environment={env} />
-                </div>
-              );
-            })}
+            {/* Credentials */}
+            <div className="border-border/50 rounded-xl border p-4 transition-colors hover:border-border">
+              <h3 className="mb-3 text-sm font-semibold">{t`Credentials`}</h3>
+              <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
+                {ENVIRONMENTS.map((env) => {
+                  const colors = envColors[env] || envColors.local;
+                  return (
+                    <div key={env}>
+                      <div className="mb-2 flex items-center gap-2">
+                        <span className={cn('h-2 w-2 rounded-full', colors.dot)} />
+                        <span className="font-mono text-xs font-medium text-muted-foreground">
+                          {ENV_LABELS[env]}
+                        </span>
+                      </div>
+                      <CredentialsViewer service={service} projectId={projectId} environment={env} />
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
           </div>
         </VaultGate>
       </motion.div>
