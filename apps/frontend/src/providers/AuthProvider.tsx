@@ -20,7 +20,7 @@ type Props = {
 
 export const AuthProvider = ({ children }: Props) => {
   const apiClient = useApiClient();
-  const { isLoading, loadFromStorage, setAuth, setTokens, setLoading, logout } = useAuthStore();
+  const { isLoading, loadFromStorage, setAuth, setLoading, logout } = useAuthStore();
   const expiryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const scheduleTokenRefresh = useCallback(
