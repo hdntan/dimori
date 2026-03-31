@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 
 import { API_BASE_URL } from '@frontend/lib/constants';
+import { useAuthStore } from '@frontend/stores/auth';
 
 /**
  * API Error with additional context
@@ -41,10 +42,18 @@ interface RequestConfig extends RequestInit {
 export class ApiClient {
   private baseUrl: string;
   private getToken: () => Promise<string | null>;
+  private onRefreshNeeded: (() => Promise<boolean>) | null;
+  private isRefreshing = false;
+  private refreshPromise: Promise<boolean> | null = null;
 
-  constructor(baseUrl: string, getToken: () => Promise<string | null>) {
+  constructor(
+    baseUrl: string,
+    getToken: () => Promise<string | null>,
+    onRefreshNeeded?: () => Promise<boolean>
+  ) {
     this.baseUrl = baseUrl.replace(/\/$/, ''); // Remove trailing slash
     this.getToken = getToken;
+    this.onRefreshNeeded = onRefreshNeeded ?? null;
   }
 
   /**
@@ -82,6 +91,15 @@ export class ApiClient {
 
       // Parse response
       const data = await response.json();
+
+      // Handle 401 — attempt token refresh and retry once
+      if (response.status === 401 && this.onRefreshNeeded && !endpoint.includes('/auth/refresh')) {
+        const refreshed = await this.deduplicatedRefresh();
+        if (refreshed) {
+          // Retry with new token
+          return this.request<T>(endpoint, config);
+        }
+      }
 
       // Handle HTTP errors
       if (!response.ok) {
@@ -162,13 +180,58 @@ export class ApiClient {
   async delete<T>(endpoint: string, config?: RequestConfig): Promise<ApiResponse<T>> {
     return this.request<T>(endpoint, { ...config, method: 'DELETE' });
   }
+
+  /**
+   * Deduplicates concurrent refresh attempts — only one refresh request at a time
+   */
+  private async deduplicatedRefresh(): Promise<boolean> {
+    if (this.isRefreshing && this.refreshPromise) {
+      return this.refreshPromise;
+    }
+    this.isRefreshing = true;
+    this.refreshPromise = this.onRefreshNeeded!().finally(() => {
+      this.isRefreshing = false;
+      this.refreshPromise = null;
+    });
+    return this.refreshPromise;
+  }
 }
 
 export function useApiClient() {
   return useMemo(() => {
-    return new ApiClient(API_BASE_URL, () => {
-      const token = localStorage.getItem('auth-token');
-      return Promise.resolve(token);
-    });
+    return new ApiClient(
+      API_BASE_URL,
+      () => {
+        const token = localStorage.getItem('auth-token');
+        return Promise.resolve(token);
+      },
+      async () => {
+        const refreshToken = localStorage.getItem('refresh-token');
+        if (!refreshToken) {
+          useAuthStore.getState().logout();
+          return false;
+        }
+        try {
+          const response = await fetch(`${API_BASE_URL}/auth/refresh`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ refreshToken }),
+          });
+          if (!response.ok) {
+            useAuthStore.getState().logout();
+            window.location.href = '/auth/login';
+            return false;
+          }
+          const result = await response.json();
+          const { accessToken, refreshToken: newRefresh, user } = result.data;
+          useAuthStore.getState().setAuth(accessToken, newRefresh, user);
+          return true;
+        } catch {
+          useAuthStore.getState().logout();
+          window.location.href = '/auth/login';
+          return false;
+        }
+      }
+    );
   }, []);
 }
