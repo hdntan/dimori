@@ -77,20 +77,10 @@ export const ServiceListItem = ({ service, isSelected, onClick }: Props) => {
       </div>
       <div className="relative min-w-0 flex-1">
         <p className={cn('truncate text-sm', isSelected && 'font-medium')}>{service.name}</p>
-        <div className="mt-0.5 flex items-center gap-1.5">
-          <span className={cn('h-1.5 w-1.5 rounded-full', colors.dot)} />
-          <span className={cn('text-[10px] font-medium uppercase tracking-wider', colors.text)}>
-            {service.type}
-          </span>
-        </div>
+        <p className={cn('mt-0.5 text-[10px] uppercase tracking-wider', isSelected ? colors.text : 'text-muted-foreground/50')}>
+          {service.type}
+        </p>
       </div>
-      {isSelected && (
-        <motion.span
-          layoutId="service-dot"
-          className={cn('relative h-2 w-2 shrink-0 rounded-full', colors.dot)}
-          transition={{ type: 'spring', stiffness: 350, damping: 30 }}
-        />
-      )}
     </button>
   );
 };
