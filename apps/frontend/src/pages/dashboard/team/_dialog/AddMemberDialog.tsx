@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import { t } from '@lingui/macro';
-import { Eye, EyeSlash, UserPlus } from '@phosphor-icons/react';
+import { CheckCircle, Eye, EyeSlash, UserPlus, XCircle } from '@phosphor-icons/react';
 
 import { Button } from '@frontend/components/Button';
 import {
@@ -11,6 +11,7 @@ import {
   DialogTitle,
 } from '@frontend/components/Dialog';
 import { useCreateMember } from '@frontend/hooks/useWorkspace';
+import { PASSWORD_RULES, getPasswordStrength, isPasswordValid } from '@frontend/lib/password-validation';
 import { cn } from '@frontend/lib/utils';
 import { useToastStore } from '@frontend/stores/toast';
 
@@ -32,7 +33,7 @@ export const AddMemberDialog = ({ open, onOpenChange, workspaceId }: Props) => {
   const createMember = useCreateMember();
   const addToast = useToastStore((s) => s.addToast);
 
-  const canSubmit = username.trim() && password.length >= 8 && !createMember.isPending;
+  const canSubmit = username.trim() && isPasswordValid(password) && !createMember.isPending;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -110,7 +111,7 @@ export const AddMemberDialog = ({ open, onOpenChange, workspaceId }: Props) => {
                     required
                     minLength={8}
                     className={cn(inputClass, 'pr-9')}
-                    placeholder={t`Min. 8 chars`}
+                    placeholder={t`Strong password`}
                   />
                   <button
                     type="button"
@@ -134,6 +135,46 @@ export const AddMemberDialog = ({ open, onOpenChange, workspaceId }: Props) => {
                 </select>
               </div>
             </div>
+
+            {/* Password strength indicator */}
+            {password.length > 0 && (
+              <div className="space-y-1.5">
+                <div className="flex gap-1">
+                  {Array.from({ length: PASSWORD_RULES.length }).map((_, i) => (
+                    <div
+                      key={i}
+                      className={cn(
+                        'h-1 flex-1 rounded-full transition-colors',
+                        i < getPasswordStrength(password)
+                          ? getPasswordStrength(password) <= 2
+                            ? 'bg-error'
+                            : getPasswordStrength(password) <= 4
+                              ? 'bg-amber-400'
+                              : 'bg-emerald-400'
+                          : 'bg-muted'
+                      )}
+                    />
+                  ))}
+                </div>
+                <div className="space-y-0.5">
+                  {PASSWORD_RULES.map((rule) => {
+                    const passed = rule.test(password);
+                    return (
+                      <div
+                        key={rule.label}
+                        className={cn(
+                          'flex items-center gap-1.5 text-xs transition-colors',
+                          passed ? 'text-emerald-400' : 'text-muted-foreground/50'
+                        )}
+                      >
+                        {passed ? <CheckCircle size={12} weight="fill" /> : <XCircle size={12} />}
+                        {rule.label}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Footer */}
