@@ -94,7 +94,7 @@ export const SettingsPage = () => {
 
   return (
     <PageTransition>
-      <div className="mx-auto max-w-2xl">
+      <div className="mx-auto max-w-2xl pb-8">
         <div>
           <h1 className="text-2xl font-bold">{t`Settings`}</h1>
           <p className="text-muted-foreground mt-1 text-sm">{t`Manage your account and workspace preferences`}</p>
