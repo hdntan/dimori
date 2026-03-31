@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import { t } from '@lingui/macro';
-import { Buildings, CheckCircle, Eye, EyeSlash, Lock, UserCircle, XCircle } from '@phosphor-icons/react';
+import { Buildings, CheckCircle, Copy, Eye, EyeSlash, Lock, UserCircle, XCircle } from '@phosphor-icons/react';
 import { motion } from 'framer-motion';
 
 import { Badge } from '@frontend/components/Badge';
@@ -166,8 +166,21 @@ export const SettingsPage = () => {
                       type="text"
                       value={workspaceId || ''}
                       readOnly
-                      className={cn(inputClass, 'cursor-not-allowed font-mono text-xs text-muted-foreground')}
+                      className={cn(inputClass, 'cursor-not-allowed pr-9 font-mono text-xs text-muted-foreground')}
                     />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (workspaceId) {
+                          navigator.clipboard.writeText(workspaceId);
+                          addToast(t`Copied workspace ID`);
+                        }
+                      }}
+                      className="text-muted-foreground/40 hover:text-foreground absolute right-3 top-1/2 -translate-y-1/2 transition-colors"
+                      tabIndex={-1}
+                    >
+                      <Copy size={14} />
+                    </button>
                   </div>
                 </div>
               </div>
