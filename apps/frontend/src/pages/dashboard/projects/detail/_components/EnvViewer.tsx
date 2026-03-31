@@ -108,12 +108,14 @@ export const EnvViewer = ({ service, projectId, environment }: Props) => {
   if (!hasEncryptedEnv && !showEditor) {
     return (
       <>
-        <div className="rounded-lg border border-dashed border-border/60 bg-muted/20 p-5 text-center">
-          <FileTextIcon size={24} className="mx-auto mb-2 text-muted-foreground/40" />
-          <p className="text-muted-foreground text-xs">{t`No .env configured`}</p>
-          <Button variant="outline" size="sm" className="mt-3 gap-1 text-xs" onClick={() => setShowEditor(true)}>
-            <PlusIcon size={12} />
-            {t`Add .env`}
+        <div className="rounded-xl border border-dashed border-border/40 bg-muted/10 p-4 text-center">
+          <div className="mx-auto mb-2 flex h-8 w-8 items-center justify-center rounded-lg bg-muted/50">
+            <FileTextIcon size={16} className="text-muted-foreground/40" />
+          </div>
+          <p className="text-muted-foreground/50 text-[11px]">{t`No .env configured`}</p>
+          <Button variant="ghost" size="sm" className="mt-2 h-7 gap-1 text-xs text-muted-foreground hover:text-foreground" onClick={() => setShowEditor(true)}>
+            <PlusIcon size={10} />
+            {t`Add`}
           </Button>
         </div>
         <EnvEditorDialog
@@ -163,12 +165,16 @@ export const EnvViewer = ({ service, projectId, environment }: Props) => {
 
   return (
     <>
-      <div className="group relative overflow-hidden rounded-lg border border-border bg-slate-950 dark:bg-slate-900/50">
+      <div className="group relative overflow-hidden rounded-xl border border-white/[0.06] bg-slate-950 dark:bg-slate-900/50">
         {/* Toolbar */}
-        <div className="flex items-center justify-between border-b border-white/10 bg-white/5 px-3 py-1.5">
-          <div className="flex items-center gap-1.5">
-            <FileTextIcon size={12} className="text-white/30" />
-            <span className="text-[10px] font-medium text-white/40">.env</span>
+        <div className="flex items-center justify-between border-b border-white/[0.06] bg-white/[0.03] px-3 py-1.5">
+          <div className="flex items-center gap-2">
+            <div className="flex gap-1">
+              <span className="h-2 w-2 rounded-full bg-white/10" />
+              <span className="h-2 w-2 rounded-full bg-white/10" />
+              <span className="h-2 w-2 rounded-full bg-white/10" />
+            </div>
+            <span className="text-[10px] font-medium text-white/30">.env · {lines.filter(l => l.trim() && !l.trim().startsWith('#')).length} vars</span>
           </div>
           <div className="flex gap-0.5">
             <Button
