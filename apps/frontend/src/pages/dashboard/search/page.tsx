@@ -97,15 +97,20 @@ export function SearchPage() {
             placeholder={t`Search projects, services, members, env keys...`}
             className="border-border bg-background ring-offset-background placeholder:text-muted-foreground focus-visible:ring-primary flex h-12 w-full rounded-lg border px-4 py-3 pl-11 text-sm focus-visible:outline-none focus-visible:ring-2"
           />
-          {query && (
-            <button
-              type="button"
-              onClick={() => setQuery('')}
-              className="text-muted-foreground hover:text-foreground absolute right-3.5 top-1/2 -translate-y-1/2 transition-colors"
-            >
-              <X size={16} />
-            </button>
-          )}
+          <div className="absolute right-3.5 top-1/2 -translate-y-1/2 flex items-center gap-2">
+            {isLoading && query.length >= 2 && (
+              <div className="h-4 w-4 animate-spin rounded-full border-2 border-muted-foreground/30 border-t-primary" />
+            )}
+            {query && (
+              <button
+                type="button"
+                onClick={() => setQuery('')}
+                className="text-muted-foreground hover:text-foreground transition-colors"
+              >
+                <X size={16} />
+              </button>
+            )}
+          </div>
         </div>
 
         {/* Filter row */}
