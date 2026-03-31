@@ -1,0 +1,197 @@
+import { useState } from 'react';
+
+import { t } from '@lingui/macro';
+import { Copy, Desktop, PlusIcon, Trash } from '@phosphor-icons/react';
+import { motion } from 'framer-motion';
+
+import { Badge } from '@frontend/components/Badge';
+import { Button } from '@frontend/components/Button';
+import { EmptyState } from '@frontend/components/EmptyState';
+import { PageTransition } from '@frontend/components/PageTransition';
+import { useDeleteServer, useServers } from '@frontend/hooks/useServers';
+import { cn } from '@frontend/lib/utils';
+import { useAuthStore } from '@frontend/stores/auth';
+import { useToastStore } from '@frontend/stores/toast';
+import type { Server, ServerProvider } from '@frontend/types/server';
+
+import { AddServerDialog } from './_dialog/AddServerDialog';
+
+const providerLabel: Record<ServerProvider, string> = {
+  HOSTINGER: 'Hostinger',
+  AWS: 'AWS',
+  GOOGLE_CLOUD: 'Google Cloud',
+  DIGITAL_OCEAN: 'DigitalOcean',
+  LINODE: 'Linode',
+  OTHER: 'Other',
+};
+
+const providerColor: Record<ServerProvider, string> = {
+  HOSTINGER: 'bg-violet-500/10 text-violet-400',
+  AWS: 'bg-amber-500/10 text-amber-400',
+  GOOGLE_CLOUD: 'bg-blue-500/10 text-blue-400',
+  DIGITAL_OCEAN: 'bg-sky-500/10 text-sky-400',
+  LINODE: 'bg-emerald-500/10 text-emerald-400',
+  OTHER: 'bg-muted text-muted-foreground',
+};
+
+const statusVariant = (status: string) => {
+  switch (status) {
+    case 'ACTIVE': return 'success';
+    case 'MAINTENANCE': return 'warning';
+    default: return 'secondary';
+  }
+};
+
+export const ServersPage = () => {
+  const { user } = useAuthStore();
+  const workspaceId = user?.workspaceId;
+  const { data: servers, isLoading, error } = useServers(workspaceId);
+  const deleteServer = useDeleteServer();
+  const addToast = useToastStore((s) => s.addToast);
+
+  const [showAdd, setShowAdd] = useState(false);
+
+  const handleCopyIp = (ip: string) => {
+    navigator.clipboard.writeText(ip);
+    addToast(t`IP address copied`);
+  };
+
+  const handleDelete = async (server: Server) => {
+    if (!workspaceId) return;
+    try {
+      await deleteServer.mutateAsync({ workspaceId, serverId: server.id });
+      addToast(t`Server "${server.name}" deleted`);
+    } catch {
+      addToast(t`Failed to delete server`, 'error');
+    }
+  };
+
+  return (
+    <PageTransition>
+      <div>
+        {/* Header */}
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-2xl font-bold">{t`Servers`}</h1>
+            {servers && (
+              <p className="text-muted-foreground mt-1 text-sm">
+                {servers.length} {servers.length === 1 ? t`server` : t`servers`}
+              </p>
+            )}
+          </div>
+          <Button size="sm" className="gap-1.5" onClick={() => setShowAdd(true)}>
+            <PlusIcon size={14} />
+            {t`Add Server`}
+          </Button>
+        </div>
+
+        {/* Content */}
+        <div className="mt-4">
+          {isLoading && (
+            <div className="space-y-3">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <div key={i} className="bg-muted h-20 animate-pulse rounded-xl" />
+              ))}
+            </div>
+          )}
+
+          {error && (
+            <div className="bg-error/10 text-error rounded-md p-4 text-sm">
+              {t`Failed to load servers.`}
+            </div>
+          )}
+
+          {!isLoading && !error && (!servers || servers.length === 0) && (
+            <EmptyState
+              icon={Desktop}
+              title={t`No servers`}
+              description={t`Add your first server to track infrastructure.`}
+              actionLabel={t`Add Server`}
+              onAction={() => setShowAdd(true)}
+            />
+          )}
+
+          {!isLoading && !error && servers && servers.length > 0 && (
+            <div className="space-y-2">
+              {servers.map((server, index) => (
+                <motion.div
+                  key={server.id}
+                  className="group flex items-center gap-4 rounded-xl border border-border/50 px-4 py-3.5 transition-all hover:border-border"
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: index * 0.04 }}
+                >
+                  {/* Provider icon */}
+                  <div className={cn('flex h-10 w-10 items-center justify-center rounded-lg text-xs font-bold', providerColor[server.provider])}>
+                    {providerLabel[server.provider].substring(0, 2).toUpperCase()}
+                  </div>
+
+                  {/* Info */}
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2">
+                      <p className="text-sm font-semibold truncate">{server.name}</p>
+                      <Badge variant={statusVariant(server.status) as any} className="text-[10px] px-1.5 py-0">
+                        {server.status}
+                      </Badge>
+                    </div>
+                    <div className="text-muted-foreground/50 mt-0.5 flex items-center gap-2 text-xs">
+                      <button
+                        type="button"
+                        onClick={() => handleCopyIp(server.ip_address)}
+                        className="font-mono hover:text-foreground transition-colors"
+                      >
+                        {server.ip_address}
+                      </button>
+                      <Copy size={10} className="opacity-0 group-hover:opacity-100 transition-opacity" />
+                      <span className="mx-0.5">·</span>
+                      <span>{providerLabel[server.provider]}</span>
+                      {server.region && (
+                        <>
+                          <span className="mx-0.5">·</span>
+                          <span>{server.region}</span>
+                        </>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Specs */}
+                  {(server.cpu || server.ram) && (
+                    <div className="hidden md:flex items-center gap-3 text-[10px] text-muted-foreground/40">
+                      {server.cpu && <span>{server.cpu}</span>}
+                      {server.ram && <span>{server.ram}</span>}
+                      {server.disk && <span>{server.disk}</span>}
+                    </div>
+                  )}
+
+                  {/* Cost */}
+                  {server.monthly_cost !== null && (
+                    <span className="text-xs font-medium text-muted-foreground">
+                      ${server.monthly_cost}/mo
+                    </span>
+                  )}
+
+                  {/* Actions */}
+                  <div className="flex items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8 text-muted-foreground hover:text-error"
+                      onClick={() => handleDelete(server)}
+                      title={t`Delete`}
+                    >
+                      <Trash size={14} />
+                    </Button>
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {workspaceId && (
+          <AddServerDialog open={showAdd} onOpenChange={setShowAdd} workspaceId={workspaceId} />
+        )}
+      </div>
+    </PageTransition>
+  );
+};
