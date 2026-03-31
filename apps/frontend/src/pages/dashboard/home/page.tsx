@@ -14,6 +14,7 @@ import {
 import { useNavigate } from 'react-router';
 
 import { Button } from '@frontend/components/Button';
+import { EmptyState } from '@frontend/components/EmptyState';
 import { PageTransition } from '@frontend/components/PageTransition';
 import { useWorkspaceActivity } from '@frontend/hooks/useActivity';
 import { useProjects } from '@frontend/hooks/useProjects';
@@ -161,9 +162,12 @@ export function DashboardHomePage() {
                 ))}
               </div>
             ) : !activity || activity.length === 0 ? (
-              <p className="text-muted-foreground/60 py-8 text-center text-sm">
-                {t`No recent activity yet.`}
-              </p>
+              <EmptyState
+                icon={Lightning}
+                title={t`No recent activity`}
+                description={t`Activity will appear here as your team makes changes.`}
+                className="py-8"
+              />
             ) : (
               <ul className="divide-y divide-border">
                 {activity.map((entry) => (
