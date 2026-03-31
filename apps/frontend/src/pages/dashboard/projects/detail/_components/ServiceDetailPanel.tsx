@@ -189,16 +189,20 @@ export const ServiceDetailPanel = ({ service, projectId }: Props) => {
         <h3 className="mb-3 text-sm font-medium">{t`.env`}</h3>
         <VaultGate>
           <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
-            {ENVIRONMENTS.map((env) => (
-              <div key={env}>
-                <div className="mb-2 flex items-center gap-2">
-                  <span className="font-mono text-xs font-medium text-muted-foreground">
-                    {ENV_LABELS[env]}
-                  </span>
+            {ENVIRONMENTS.map((env) => {
+              const colors = envColors[env] || envColors.local;
+              return (
+                <div key={env}>
+                  <div className="mb-2 flex items-center gap-2">
+                    <span className={cn('h-2 w-2 rounded-full', colors.dot)} />
+                    <span className="font-mono text-xs font-medium text-muted-foreground">
+                      {ENV_LABELS[env]}
+                    </span>
+                  </div>
+                  <EnvViewer service={service} projectId={projectId} environment={env} />
                 </div>
-                <EnvViewer service={service} projectId={projectId} environment={env} />
-              </div>
-            ))}
+              );
+            })}
           </div>
         </VaultGate>
       </div>
@@ -208,16 +212,20 @@ export const ServiceDetailPanel = ({ service, projectId }: Props) => {
         <h3 className="mb-3 text-sm font-medium">{t`Credentials`}</h3>
         <VaultGate>
           <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
-            {ENVIRONMENTS.map((env) => (
-              <div key={env}>
-                <div className="mb-2 flex items-center gap-2">
-                  <span className="font-mono text-xs font-medium text-muted-foreground">
-                    {ENV_LABELS[env]}
-                  </span>
+            {ENVIRONMENTS.map((env) => {
+              const colors = envColors[env] || envColors.local;
+              return (
+                <div key={env}>
+                  <div className="mb-2 flex items-center gap-2">
+                    <span className={cn('h-2 w-2 rounded-full', colors.dot)} />
+                    <span className="font-mono text-xs font-medium text-muted-foreground">
+                      {ENV_LABELS[env]}
+                    </span>
+                  </div>
+                  <CredentialsViewer service={service} projectId={projectId} environment={env} />
                 </div>
-                <CredentialsViewer service={service} projectId={projectId} environment={env} />
-              </div>
-            ))}
+              );
+            })}
           </div>
         </VaultGate>
       </div>
