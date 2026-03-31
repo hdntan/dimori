@@ -6,6 +6,7 @@ import { motion } from 'framer-motion';
 
 import { Badge } from '@frontend/components/Badge';
 import { Button } from '@frontend/components/Button';
+import { Dialog, DialogContent, DialogTitle } from '@frontend/components/Dialog';
 import { EmptyState } from '@frontend/components/EmptyState';
 import { PageTransition } from '@frontend/components/PageTransition';
 import { useDeleteServer, useServers } from '@frontend/hooks/useServers';
@@ -50,6 +51,7 @@ export const ServersPage = () => {
   const addToast = useToastStore((s) => s.addToast);
 
   const [showAdd, setShowAdd] = useState(false);
+  const [deletingServer, setDeletingServer] = useState<Server | null>(null);
   const [providerFilter, setProviderFilter] = useState<string>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -70,11 +72,12 @@ export const ServersPage = () => {
     return diff > 0 && diff < 30 * 24 * 60 * 60 * 1000;
   };
 
-  const handleDelete = async (server: Server) => {
-    if (!workspaceId) return;
+  const handleDelete = async () => {
+    if (!workspaceId || !deletingServer) return;
     try {
-      await deleteServer.mutateAsync({ workspaceId, serverId: server.id });
-      addToast(t`Server "${server.name}" deleted`);
+      await deleteServer.mutateAsync({ workspaceId, serverId: deletingServer.id });
+      addToast(t`Server "${deletingServer.name}" deleted`);
+      setDeletingServer(null);
     } catch {
       addToast(t`Failed to delete server`, 'error');
     }
@@ -252,7 +255,7 @@ export const ServersPage = () => {
                       variant="ghost"
                       size="icon"
                       className="h-8 w-8 text-muted-foreground hover:text-error"
-                      onClick={() => handleDelete(server)}
+                      onClick={() => setDeletingServer(server)}
                       title={t`Delete`}
                     >
                       <Trash size={14} />
@@ -263,6 +266,33 @@ export const ServersPage = () => {
             </div>
           )}
         </div>
+
+        {/* Confirm Delete */}
+        <Dialog open={!!deletingServer} onOpenChange={(open) => !open && setDeletingServer(null)}>
+          <DialogContent className="max-w-sm gap-0 overflow-hidden p-0">
+            <div className="px-5 pt-5 pb-4">
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-error/10">
+                  <Trash size={18} weight="duotone" className="text-error" />
+                </div>
+                <div>
+                  <DialogTitle>{t`Delete Server`}</DialogTitle>
+                  <p className="text-muted-foreground/60 mt-0.5 text-xs">{deletingServer?.name}</p>
+                </div>
+              </div>
+              <p className="text-muted-foreground mt-4 text-sm">
+                {t`This will permanently remove this server. Domains linked to it will be unlinked.`}
+              </p>
+            </div>
+            <div className="flex justify-end gap-2 border-t border-border/30 bg-muted/5 px-5 py-3">
+              <Button variant="ghost" size="sm" onClick={() => setDeletingServer(null)}>{t`Cancel`}</Button>
+              <Button variant="destructive" size="sm" onClick={handleDelete} disabled={deleteServer.isPending} className="gap-1.5">
+                <Trash size={12} />
+                {deleteServer.isPending ? t`Deleting...` : t`Delete Server`}
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
 
         {workspaceId && (
           <AddServerDialog open={showAdd} onOpenChange={setShowAdd} workspaceId={workspaceId} />
