@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 
 import { t } from '@lingui/macro';
-import { Buildings, CheckCircle, Eye, EyeSlash, GearSix, Lock, UserCircle, XCircle } from '@phosphor-icons/react';
+import { Buildings, CheckCircle, Eye, EyeSlash, Lock, UserCircle, XCircle } from '@phosphor-icons/react';
+import { motion } from 'framer-motion';
 
 import { Badge } from '@frontend/components/Badge';
 import { Button } from '@frontend/components/Button';
@@ -98,7 +99,12 @@ export const SettingsPage = () => {
         </div>
 
         {/* Profile card */}
-        <div className="border-border/50 mt-6 rounded-xl border p-5">
+        <motion.div
+          className="border-border/50 mt-6 rounded-xl border p-5"
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.05 }}
+        >
           <div className="flex items-center gap-2 mb-4">
             <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10">
               <UserCircle size={14} weight="duotone" className="text-primary" />
@@ -124,11 +130,16 @@ export const SettingsPage = () => {
               <p className="text-muted-foreground/50 mt-0.5 text-xs">@{user?.username}</p>
             </div>
           </div>
-        </div>
+        </motion.div>
 
         {/* Workspace Settings — OWNER only */}
         {isOwner && (
-          <div className="border-border/50 mt-4 rounded-xl border p-6">
+          <motion.div
+            className="border-border/50 mt-4 rounded-xl border p-6"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+          >
             <div className="flex items-center gap-2 mb-4">
               <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-500/10">
                 <Buildings size={14} weight="duotone" className="text-amber-500" />
@@ -169,11 +180,16 @@ export const SettingsPage = () => {
                 </Button>
               </div>
             </form>
-          </div>
+          </motion.div>
         )}
 
         {/* Change Password — all roles */}
-        <div className="border-border/50 mt-4 rounded-xl border p-6">
+        <motion.div
+          className="border-border/50 mt-4 rounded-xl border p-6"
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: isOwner ? 0.15 : 0.1 }}
+        >
           <div className="flex items-center gap-2">
             <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-500/10">
               <Lock size={14} weight="duotone" className="text-emerald-500" />
@@ -288,7 +304,7 @@ export const SettingsPage = () => {
               </Button>
             </div>
           </form>
-        </div>
+        </motion.div>
       </div>
     </PageTransition>
   );
