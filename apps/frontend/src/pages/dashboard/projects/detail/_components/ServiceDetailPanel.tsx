@@ -256,15 +256,19 @@ export const ServiceDetailPanel = ({ service, projectId }: Props) => {
             initial={{ opacity: 0, x: 8 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.2 }}
-            className="space-y-4"
+            className="space-y-3"
           >
             <div className="border-border/50 rounded-xl border px-4 py-3 transition-colors hover:border-border">
-              <h3 className="mb-3 text-sm font-semibold">{t`.env`}</h3>
+              <div className="mb-2 flex items-center gap-2">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t`.env`}</h3>
+              </div>
               <EnvViewer service={service} projectId={projectId} environment={activeEnv} />
             </div>
 
             <div className="border-border/50 rounded-xl border px-4 py-3 transition-colors hover:border-border">
-              <h3 className="mb-3 text-sm font-semibold">{t`Credentials`}</h3>
+              <div className="mb-2 flex items-center gap-2">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t`Credentials`}</h3>
+              </div>
               <CredentialsViewer service={service} projectId={projectId} environment={activeEnv} />
             </div>
           </motion.div>
