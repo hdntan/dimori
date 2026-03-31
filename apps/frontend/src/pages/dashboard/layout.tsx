@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 
 import { SidebarSimple } from '@phosphor-icons/react';
 import { motion } from 'framer-motion';
-import { Outlet, useNavigate } from 'react-router';
+import { Outlet, useLocation, useNavigate } from 'react-router';
 
 import { Button } from '@frontend/components/Button';
 import { Sheet, SheetContent, SheetTrigger } from '@frontend/components/Sheet';
@@ -12,7 +12,13 @@ import { useAuthStore } from '@frontend/stores/auth';
 export const DashboardLayout = () => {
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
   const { user } = useAuthStore();
+
+  // Scroll to top on route change
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [location.pathname]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -28,6 +34,9 @@ export const DashboardLayout = () => {
       const isAdmin = role === 'OWNER' || role === 'ADMIN';
 
       switch (e.key) {
+        case 'H':
+          navigate('/dashboard');
+          break;
         case 'P':
           navigate('/dashboard/projects');
           break;
