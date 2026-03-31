@@ -1,7 +1,23 @@
 import { useCallback, useState } from 'react';
 
 import { t } from '@lingui/macro';
-import { ArrowSquareOutIcon, CheckIcon, CopyIcon, PencilSimpleIcon, TerminalIcon } from '@phosphor-icons/react';
+import {
+  ArrowSquareOutIcon,
+  BrowserIcon,
+  CheckIcon,
+  CopyIcon,
+  DatabaseIcon,
+  GearIcon,
+  GlobeIcon,
+  HardDriveIcon,
+  LightningIcon,
+  PencilSimpleIcon,
+  PuzzlePieceIcon,
+  QueueIcon,
+  TerminalIcon,
+} from '@phosphor-icons/react';
+
+import { cn } from '@frontend/lib/utils';
 
 import { Badge } from '@frontend/components/Badge';
 import { Button } from '@frontend/components/Button';
@@ -15,6 +31,22 @@ import { VaultGate } from './VaultGate';
 type Props = {
   service: ProjectService;
   projectId: string;
+};
+
+const serviceTypeIcon: Record<string, React.ElementType> = {
+  BACKEND: HardDriveIcon, FRONTEND: BrowserIcon, WORKER: GearIcon, DATABASE: DatabaseIcon,
+  CACHE: LightningIcon, QUEUE: QueueIcon, GATEWAY: GlobeIcon, OTHER: PuzzlePieceIcon,
+};
+
+const serviceTypeColor: Record<string, { bg: string; text: string }> = {
+  BACKEND: { bg: 'bg-blue-500/10', text: 'text-blue-400' },
+  FRONTEND: { bg: 'bg-emerald-500/10', text: 'text-emerald-400' },
+  WORKER: { bg: 'bg-amber-500/10', text: 'text-amber-400' },
+  DATABASE: { bg: 'bg-violet-500/10', text: 'text-violet-400' },
+  CACHE: { bg: 'bg-rose-500/10', text: 'text-rose-400' },
+  QUEUE: { bg: 'bg-orange-500/10', text: 'text-orange-400' },
+  GATEWAY: { bg: 'bg-cyan-500/10', text: 'text-cyan-400' },
+  OTHER: { bg: 'bg-slate-500/10', text: 'text-slate-400' },
 };
 
 const ENVIRONMENTS = ['local', 'dev', 'production'] as const;
@@ -41,11 +73,18 @@ export const ServiceDetailPanel = ({ service, projectId }: Props) => {
       {/* Header */}
       <div>
         <div className="flex items-center gap-3">
-          <h2 className="font-display text-lg font-bold">{service.name}</h2>
-          <Badge variant="secondary">{service.type}</Badge>
+          <div className={cn('flex h-10 w-10 items-center justify-center rounded-xl', (serviceTypeColor[service.type] || serviceTypeColor.OTHER).bg)}>
+            {(() => { const Icon = serviceTypeIcon[service.type] || PuzzlePieceIcon; return <Icon size={20} weight="duotone" className={(serviceTypeColor[service.type] || serviceTypeColor.OTHER).text} />; })()}
+          </div>
+          <div>
+            <h2 className="font-display text-lg font-bold">{service.name}</h2>
+            <span className={cn('text-xs font-medium uppercase tracking-wider', (serviceTypeColor[service.type] || serviceTypeColor.OTHER).text)}>
+              {service.type}
+            </span>
+          </div>
         </div>
         {service.description && (
-          <p className="text-muted-foreground mt-1 text-sm">{service.description}</p>
+          <p className="text-muted-foreground mt-2 text-sm">{service.description}</p>
         )}
       </div>
 
