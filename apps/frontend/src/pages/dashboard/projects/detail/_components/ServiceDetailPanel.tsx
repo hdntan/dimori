@@ -86,7 +86,7 @@ export const ServiceDetailPanel = ({ service, projectId }: Props) => {
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.25 }}
-        className="border-border/30 relative overflow-hidden rounded-b-2xl border-b bg-gradient-to-b from-transparent to-muted/20 px-6 pb-5 pt-6"
+        className="border-border/30 relative overflow-hidden rounded-b-2xl border-b bg-gradient-to-b from-transparent to-muted/20 px-6 pb-4 pt-5"
       >
         <div className="flex items-center gap-4">
           <div className={cn('flex h-12 w-12 items-center justify-center rounded-2xl shadow-sm', (serviceTypeColor[service.type] || serviceTypeColor.OTHER).bg)}>
@@ -115,7 +115,7 @@ export const ServiceDetailPanel = ({ service, projectId }: Props) => {
         )}
       </motion.div>
 
-      <div className="space-y-5 px-6 pb-6">
+      <div className="space-y-4 px-6 pb-6">
 
       {/* SSH command + Tech stack badges */}
       {(service.ssh_command || service.tech_stack.length > 0 || service.server_info) && (
@@ -160,7 +160,7 @@ export const ServiceDetailPanel = ({ service, projectId }: Props) => {
 
       {/* URLs */}
       <motion.div
-        className="border-border/50 rounded-xl border p-4 transition-colors hover:border-border"
+        className="border-border/50 rounded-xl border px-4 py-3 transition-colors hover:border-border"
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.1, duration: 0.25 }}
@@ -220,7 +220,7 @@ export const ServiceDetailPanel = ({ service, projectId }: Props) => {
         <VaultGate>
           <div className="space-y-5">
             {/* .env */}
-            <div className="border-border/50 rounded-xl border p-4 transition-colors hover:border-border">
+            <div className="border-border/50 rounded-xl border px-4 py-3 transition-colors hover:border-border">
               <h3 className="mb-3 text-sm font-semibold">{t`.env`}</h3>
               <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
                 {ENVIRONMENTS.map((env) => {
@@ -241,7 +241,7 @@ export const ServiceDetailPanel = ({ service, projectId }: Props) => {
             </div>
 
             {/* Credentials */}
-            <div className="border-border/50 rounded-xl border p-4 transition-colors hover:border-border">
+            <div className="border-border/50 rounded-xl border px-4 py-3 transition-colors hover:border-border">
               <h3 className="mb-3 text-sm font-semibold">{t`Credentials`}</h3>
               <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
                 {ENVIRONMENTS.map((env) => {
