@@ -231,6 +231,9 @@ export class AuthService {
     // Hash and update new password
     const newHash = await bcrypt.hash(newPassword, BCRYPT_SALT_ROUNDS);
     await client.from('users').update({ password_hash: newHash }).eq('id', userId);
+
+    // Revoke all refresh tokens — forces re-login on other devices
+    await this.revokeRefreshTokensForUser(userId);
   }
 
   async refreshAccessToken(refreshToken: string): Promise<AuthResponse> {
