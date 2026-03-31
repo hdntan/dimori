@@ -49,6 +49,7 @@ export const TeamPage = () => {
   const [showBulk, setShowBulk] = useState(false);
   const [editMember, setEditMember] = useState<WorkspaceMember | null>(null);
   const [removingMember, setRemovingMember] = useState<WorkspaceMember | null>(null);
+  const [roleFilter, setRoleFilter] = useState<string>('ALL');
 
   const removeMember = useRemoveMember();
   const activateMember = useActivateMember();
@@ -126,8 +127,34 @@ export const TeamPage = () => {
           </DropdownMenu>
         </div>
 
+        {/* Role filter */}
+        {members && members.length > 1 && (
+          <div className="mt-4 flex gap-1.5">
+            {['ALL', 'OWNER', 'ADMIN', 'MEMBER'].map((r) => {
+              const count = r === 'ALL' ? members.length : members.filter((m) => m.role === r).length;
+              if (r !== 'ALL' && count === 0) return null;
+              return (
+                <button
+                  key={r}
+                  type="button"
+                  onClick={() => setRoleFilter(r)}
+                  className={cn(
+                    'rounded-lg px-3 py-1.5 text-xs font-medium transition-colors',
+                    roleFilter === r
+                      ? 'bg-primary/10 text-primary'
+                      : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
+                  )}
+                >
+                  {r === 'ALL' ? t`All` : r.charAt(0) + r.slice(1).toLowerCase()}
+                  <span className="ml-1.5 tabular-nums opacity-50">{count}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
         {/* Content */}
-        <div className="mt-6">
+        <div className="mt-4">
           {isLoading && (
             <div className="space-y-3">
               {Array.from({ length: 6 }).map((_, i) => (
@@ -160,7 +187,9 @@ export const TeamPage = () => {
 
           {!isLoading && !error && members && members.length > 0 && (
             <div className="space-y-2">
-              {members.map((member: WorkspaceMember, index: number) => (
+              {members
+                .filter((m) => roleFilter === 'ALL' || m.role === roleFilter)
+                .map((member: WorkspaceMember, index: number) => (
                 <motion.div
                   key={member.userId}
                   className={cn(
