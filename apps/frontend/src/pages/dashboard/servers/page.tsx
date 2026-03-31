@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import { t } from '@lingui/macro';
-import { Copy, Desktop, MagnifyingGlass, PlusIcon, Trash } from '@phosphor-icons/react';
+import { Copy, Desktop, MagnifyingGlass, PlusIcon, Terminal, Trash } from '@phosphor-icons/react';
 import { motion } from 'framer-motion';
 
 import { Badge } from '@frontend/components/Badge';
@@ -56,6 +56,18 @@ export const ServersPage = () => {
   const handleCopyIp = (ip: string) => {
     navigator.clipboard.writeText(ip);
     addToast(t`IP address copied`);
+  };
+
+  const handleCopySsh = (server: Server) => {
+    const cmd = `ssh ${server.ssh_user || 'root'}@${server.ip_address}${server.ssh_port !== 22 ? ` -p ${server.ssh_port}` : ''}`;
+    navigator.clipboard.writeText(cmd);
+    addToast(t`SSH command copied`);
+  };
+
+  const isExpiringSoon = (date: string | null) => {
+    if (!date) return false;
+    const diff = new Date(date).getTime() - Date.now();
+    return diff > 0 && diff < 30 * 24 * 60 * 60 * 1000;
   };
 
   const handleDelete = async (server: Server) => {
@@ -181,6 +193,11 @@ export const ServersPage = () => {
                       <Badge variant={statusVariant(server.status) as any} className="text-[10px] px-1.5 py-0">
                         {server.status}
                       </Badge>
+                      {isExpiringSoon(server.expiry_date) && (
+                        <Badge variant="warning" className="text-[10px] px-1.5 py-0">
+                          {t`Expiring Soon`}
+                        </Badge>
+                      )}
                     </div>
                     <div className="text-muted-foreground/50 mt-0.5 flex items-center gap-2 text-xs">
                       <button
@@ -220,6 +237,17 @@ export const ServersPage = () => {
 
                   {/* Actions */}
                   <div className="flex items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100">
+                    {server.ssh_user && (
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8 text-muted-foreground hover:text-foreground"
+                        onClick={() => handleCopySsh(server)}
+                        title={t`Copy SSH command`}
+                      >
+                        <Terminal size={14} />
+                      </Button>
+                    )}
                     <Button
                       variant="ghost"
                       size="icon"
