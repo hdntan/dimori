@@ -39,19 +39,23 @@ export const VaultGate = ({ children }: Props) => {
         className="relative overflow-hidden rounded-xl border border-border/30"
       >
         {/* Minimal skeleton behind glass */}
-        <div className="pointer-events-none select-none px-6 py-10 opacity-10 blur-sm">
-          <div className="flex gap-4">
-            <div className="flex-1 space-y-2">
-              <div className="bg-muted-foreground h-2 w-full rounded-full" />
-              <div className="bg-muted-foreground h-2 w-3/4 rounded-full" />
+        <div className="pointer-events-none select-none px-6 py-8 opacity-[0.07] blur-[2px]">
+          <div className="space-y-4">
+            <div>
+              <div className="bg-muted-foreground mb-2 h-2 w-8 rounded-full" />
+              <div className="flex gap-3">
+                <div className="bg-muted-foreground h-12 flex-1 rounded-lg" />
+                <div className="bg-muted-foreground h-12 flex-1 rounded-lg" />
+                <div className="bg-muted-foreground h-12 flex-1 rounded-lg" />
+              </div>
             </div>
-            <div className="flex-1 space-y-2">
-              <div className="bg-muted-foreground h-2 w-full rounded-full" />
-              <div className="bg-muted-foreground h-2 w-2/3 rounded-full" />
-            </div>
-            <div className="flex-1 space-y-2">
-              <div className="bg-muted-foreground h-2 w-full rounded-full" />
-              <div className="bg-muted-foreground h-2 w-1/2 rounded-full" />
+            <div>
+              <div className="bg-muted-foreground mb-2 h-2 w-16 rounded-full" />
+              <div className="flex gap-3">
+                <div className="bg-muted-foreground h-12 flex-1 rounded-lg" />
+                <div className="bg-muted-foreground h-12 flex-1 rounded-lg" />
+                <div className="bg-muted-foreground h-12 flex-1 rounded-lg" />
+              </div>
             </div>
           </div>
         </div>
