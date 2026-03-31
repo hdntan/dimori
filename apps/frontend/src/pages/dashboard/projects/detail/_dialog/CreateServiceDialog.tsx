@@ -59,8 +59,6 @@ export const CreateServiceDialog = ({ open, onOpenChange, projectId }: Props) =>
   const [type, setType] = useState('BACKEND');
   const [description, setDescription] = useState('');
   const [selectedServerId, setSelectedServerId] = useState('');
-  const [serverInfo, setServerInfo] = useState('');
-  const [sshCommand, setSshCommand] = useState('');
   const [techStack, setTechStack] = useState('');
   const [urlLocal, setUrlLocal] = useState('');
   const [urlDev, setUrlDev] = useState('');
@@ -73,32 +71,26 @@ export const CreateServiceDialog = ({ open, onOpenChange, projectId }: Props) =>
 
   const handleServerSelect = (serverId: string) => {
     setSelectedServerId(serverId);
-    if (!serverId) {
-      setServerInfo('');
-      setSshCommand('');
-      return;
-    }
-    const server = servers?.find((s) => s.id === serverId);
-    if (server) {
-      setServerInfo(`${server.name} — ${server.ip_address} (${server.provider})`);
-      setSshCommand(
-        server.ssh_user
-          ? `ssh ${server.ssh_user}@${server.ip_address}${server.ssh_port !== 22 ? ` -p ${server.ssh_port}` : ''}`
-          : ''
-      );
-    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const selectedServer = servers?.find((s) => s.id === selectedServerId);
+    const derivedServerInfo = selectedServer
+      ? `${selectedServer.name} — ${selectedServer.ip_address} (${selectedServer.provider})`
+      : undefined;
+    const derivedSshCommand = selectedServer?.ssh_user
+      ? `ssh ${selectedServer.ssh_user}@${selectedServer.ip_address}${selectedServer.ssh_port !== 22 ? ` -p ${selectedServer.ssh_port}` : ''}`
+      : undefined;
+
     try {
       await createService.mutateAsync({
         projectId,
         name,
         type,
         description: description || undefined,
-        serverInfo: serverInfo || undefined,
-        sshCommand: sshCommand || undefined,
+        serverInfo: derivedServerInfo,
+        sshCommand: derivedSshCommand,
         techStack: techStack ? techStack.split(',').map((s) => s.trim()) : [],
         urls: {
           ...(urlLocal && { local: urlLocal }),
@@ -111,8 +103,6 @@ export const CreateServiceDialog = ({ open, onOpenChange, projectId }: Props) =>
       setType('BACKEND');
       setDescription('');
       setSelectedServerId('');
-      setServerInfo('');
-      setSshCommand('');
       setTechStack('');
       setUrlLocal('');
       setUrlDev('');
@@ -249,20 +239,6 @@ export const CreateServiceDialog = ({ open, onOpenChange, projectId }: Props) =>
                     </select>
                   </div>
                 )}
-                <input
-                  type="text"
-                  value={serverInfo}
-                  onChange={(e) => setServerInfo(e.target.value)}
-                  className={inputClass}
-                  placeholder={t`Server info — e.g., AWS EC2 t3.medium`}
-                />
-                <input
-                  type="text"
-                  value={sshCommand}
-                  onChange={(e) => setSshCommand(e.target.value)}
-                  className={cn(inputClass, 'font-mono text-xs')}
-                  placeholder={t`SSH — e.g., ssh user@1.2.3.4 -i key.pem`}
-                />
                 <input
                   type="text"
                   value={techStack}
