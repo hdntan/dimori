@@ -9,6 +9,7 @@ import { ProjectDetailPage } from '@frontend/pages/dashboard/projects/detail/pag
 import { TeamPage } from '@frontend/pages/dashboard/team/page';
 import { AccountPage } from '@frontend/pages/dashboard/account/page';
 import { ActivityPage } from '@frontend/pages/dashboard/activity/page';
+import { SearchPage } from '@frontend/pages/dashboard/search/page';
 import { SettingsPage } from '@frontend/pages/dashboard/settings/page';
 import { DashboardHomePage } from '@frontend/pages/dashboard/home/page';
 import { ErrorPage } from '@frontend/pages/error/page';
@@ -39,6 +40,7 @@ export const routes = createRoutesFromElements(
         <Route element={<AuthGuard />}>
           <Route element={<DashboardLayout />}>
             <Route index element={<DashboardHomePage />} />
+            <Route path="search" element={<SearchPage />} />
             <Route path="projects" element={<ProjectsPage />} />
             <Route path="team" element={<TeamPage />} />
             <Route path="activity" element={<ActivityPage />} />

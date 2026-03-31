@@ -6,6 +6,7 @@ import { JwtAuthGuard } from '@backend/auth/jwt-auth.guard';
 import { HealthModule } from '@backend/health/health.module';
 import { ProjectServicesModule } from '@backend/project-services/project-services.module';
 import { ProjectsModule } from '@backend/projects/projects.module';
+import { SearchModule } from '@backend/search/search.module';
 import { SupabaseModule } from '@backend/supabase/supabase.module';
 import { VaultModule } from '@backend/vault/vault.module';
 import { WorkspacesModule } from '@backend/workspaces/workspaces.module';
@@ -28,6 +29,7 @@ import { APP_GUARD, Reflector } from '@nestjs/core';
     ProjectServicesModule,
     ActivityModule,
     WorkspacesModule,
+    SearchModule,
   ],
   controllers: [AppController],
   providers: [
