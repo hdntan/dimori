@@ -230,14 +230,21 @@ export const ServiceDetailPanel = ({ service, projectId }: Props) => {
                   type="button"
                   onClick={() => setActiveEnv(env)}
                   className={cn(
-                    'relative flex flex-1 items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-all',
+                    'relative z-10 flex flex-1 items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors',
                     isActive
-                      ? 'bg-background text-foreground shadow-sm'
+                      ? 'text-foreground'
                       : 'text-muted-foreground hover:text-foreground'
                   )}
                 >
-                  <span className={cn('h-1.5 w-1.5 rounded-full', colors.dot)} />
-                  {ENV_LABELS[env]}
+                  {isActive && (
+                    <motion.div
+                      layoutId="env-tab-bg"
+                      className="absolute inset-0 rounded-md bg-background shadow-sm"
+                      transition={{ type: 'spring', stiffness: 400, damping: 28 }}
+                    />
+                  )}
+                  <span className={cn('relative h-1.5 w-1.5 rounded-full', colors.dot)} />
+                  <span className="relative">{ENV_LABELS[env]}</span>
                 </button>
               );
             })}
