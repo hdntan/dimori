@@ -13,6 +13,7 @@ import { useWorkspaceActivity } from '@frontend/hooks/useActivity';
 import type { ActivityEntry } from '@frontend/hooks/useActivity';
 import { useProjects } from '@frontend/hooks/useProjects';
 import { useWorkspaceMembers } from '@frontend/hooks/useWorkspace';
+import { cn } from '@frontend/lib/utils';
 import { useAuthStore } from '@frontend/stores/auth';
 
 dayjs.extend(relativeTime);
@@ -39,15 +40,15 @@ function getSinceDate(preset: TimePreset): string | undefined {
 
 function actionIcon(action: string) {
   if (action.includes('create')) {
-    return <Plus weight="bold" className="h-4 w-4 text-green-600" />;
+    return <Plus size={14} weight="bold" className="text-success" />;
   }
   if (action.includes('update')) {
-    return <PencilSimple weight="bold" className="h-4 w-4 text-blue-600" />;
+    return <PencilSimple size={14} weight="bold" className="text-primary" />;
   }
   if (action.includes('delete')) {
-    return <Trash weight="bold" className="h-4 w-4 text-red-600" />;
+    return <Trash size={14} weight="bold" className="text-error" />;
   }
-  return <Lightning weight="bold" className="h-4 w-4 text-muted-foreground" />;
+  return <Lightning size={14} weight="bold" className="text-muted-foreground" />;
 }
 
 const staggerContainer = {
@@ -107,32 +108,32 @@ export function ActivityPage() {
 
   return (
     <PageTransition>
-    <div className="mx-auto max-w-4xl space-y-6 p-6">
-      <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>
-        <h1 className="font-display text-2xl font-bold text-foreground">
-          <Trans>Activity Log</Trans>
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground dark:text-muted-foreground">
-          <Trans>Full history of workspace activity.</Trans>
-        </p>
-      </motion.div>
+    <div>
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold">{t`Activity Log`}</h1>
+          <p className="text-muted-foreground mt-1 text-sm">{t`Workspace change history`}</p>
+        </div>
+      </div>
 
       {/* Filter bar */}
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="mt-4 flex flex-wrap items-center gap-3">
         {/* Time presets */}
-        <div className="flex gap-1">
+        <div className="flex gap-1 rounded-lg bg-muted/30 p-1">
           {timePresets.map((tp) => (
-            <Button
+            <button
               key={tp.key}
-              variant={timePreset === tp.key ? 'default' : 'outline'}
-              size="sm"
-              onClick={() => {
-                setTimePreset(tp.key);
-                setLimit(PAGE_SIZE);
-              }}
+              type="button"
+              onClick={() => { setTimePreset(tp.key); setLimit(PAGE_SIZE); }}
+              className={cn(
+                'rounded-md px-3 py-1.5 text-xs font-medium transition-colors',
+                timePreset === tp.key
+                  ? 'bg-background text-foreground shadow-sm'
+                  : 'text-muted-foreground hover:text-foreground'
+              )}
             >
               {tp.label()}
-            </Button>
+            </button>
           ))}
         </div>
 
@@ -187,6 +188,7 @@ export function ActivityPage() {
       </div>
 
       {/* Activity list */}
+      <div className="mt-4">
       {isLoading ? (
         <div className="space-y-3">
           {[...Array(5)].map((_, i) => (
@@ -254,6 +256,7 @@ export function ActivityPage() {
           )}
         </>
       )}
+      </div>
     </div>
     </PageTransition>
   );
