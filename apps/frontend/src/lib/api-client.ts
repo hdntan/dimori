@@ -59,7 +59,7 @@ export class ApiClient {
   /**
    * Makes an authenticated HTTP request to the backend
    */
-  private async request<T>(endpoint: string, config: RequestConfig = {}): Promise<ApiResponse<T>> {
+  private async request<T>(endpoint: string, config: RequestConfig = {}, _isRetry = false): Promise<ApiResponse<T>> {
     try {
       const { params, headers: customHeaders, ...restConfig } = config;
 
@@ -92,12 +92,11 @@ export class ApiClient {
       // Parse response
       const data = await response.json();
 
-      // Handle 401 — attempt token refresh and retry once
-      if (response.status === 401 && this.onRefreshNeeded && !endpoint.includes('/auth/refresh')) {
+      // Handle 401 — attempt token refresh and retry once (no infinite loops)
+      if (response.status === 401 && !_isRetry && this.onRefreshNeeded && !endpoint.includes('/auth/refresh')) {
         const refreshed = await this.deduplicatedRefresh();
         if (refreshed) {
-          // Retry with new token
-          return this.request<T>(endpoint, config);
+          return this.request<T>(endpoint, config, true);
         }
       }
 
