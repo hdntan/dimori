@@ -250,17 +250,24 @@ export const ServiceDetailPanel = ({ service, projectId }: Props) => {
             })}
           </div>
 
-          {/* .env for active environment */}
-          <div className="border-border/50 rounded-xl border px-4 py-3 transition-colors hover:border-border">
-            <h3 className="mb-3 text-sm font-semibold">{t`.env`}</h3>
-            <EnvViewer service={service} projectId={projectId} environment={activeEnv} />
-          </div>
+          {/* .env + Credentials for active environment */}
+          <motion.div
+            key={activeEnv}
+            initial={{ opacity: 0, x: 8 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.2 }}
+            className="space-y-4"
+          >
+            <div className="border-border/50 rounded-xl border px-4 py-3 transition-colors hover:border-border">
+              <h3 className="mb-3 text-sm font-semibold">{t`.env`}</h3>
+              <EnvViewer service={service} projectId={projectId} environment={activeEnv} />
+            </div>
 
-          {/* Credentials for active environment */}
-          <div className="border-border/50 mt-4 rounded-xl border px-4 py-3 transition-colors hover:border-border">
-            <h3 className="mb-3 text-sm font-semibold">{t`Credentials`}</h3>
-            <CredentialsViewer service={service} projectId={projectId} environment={activeEnv} />
-          </div>
+            <div className="border-border/50 rounded-xl border px-4 py-3 transition-colors hover:border-border">
+              <h3 className="mb-3 text-sm font-semibold">{t`Credentials`}</h3>
+              <CredentialsViewer service={service} projectId={projectId} environment={activeEnv} />
+            </div>
+          </motion.div>
         </VaultGate>
       </motion.div>
       </div>
