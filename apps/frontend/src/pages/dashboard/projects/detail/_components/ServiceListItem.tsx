@@ -54,11 +54,18 @@ export const ServiceListItem = ({ service, isSelected, onClick }: Props) => {
       )}
     >
       {isSelected && (
-        <motion.div
-          layoutId="service-selection"
-          className="bg-secondary/50 absolute inset-0"
-          transition={{ type: 'spring', stiffness: 350, damping: 30 }}
-        />
+        <>
+          <motion.div
+            layoutId="service-selection"
+            className="bg-secondary/40 absolute inset-0 rounded-lg"
+            transition={{ type: 'spring', stiffness: 350, damping: 30 }}
+          />
+          <motion.div
+            layoutId="service-accent"
+            className={cn('absolute left-0 top-1/2 h-6 w-[3px] -translate-y-1/2 rounded-full', colors.dot)}
+            transition={{ type: 'spring', stiffness: 400, damping: 28 }}
+          />
+        </>
       )}
       {/* Color-coded icon container */}
       <div className={cn('relative flex h-8 w-8 shrink-0 items-center justify-center rounded-lg', colors.bg)}>
