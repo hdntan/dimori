@@ -224,16 +224,19 @@ export const CreateServiceDialog = ({ open, onOpenChange, projectId }: Props) =>
                     <motion.button
                       key={ts.id}
                       type="button"
-                      layout
+                      layout="position"
+                      initial={{ opacity: 0, scale: 0.9 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      transition={{ type: 'spring', stiffness: 500, damping: 30 }}
                       onClick={() =>
                         setSelectedTechs((prev) =>
                           isSelected ? prev.filter((t) => t !== ts.name) : [...prev, ts.name]
                         )
                       }
                       className={cn(
-                        'inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium transition-all',
+                        'inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium transition-all duration-150',
                         isSelected
-                          ? 'bg-primary/15 text-primary ring-1 ring-primary/30'
+                          ? 'bg-primary/15 text-primary ring-1 ring-primary/30 shadow-sm shadow-primary/10'
                           : 'bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground'
                       )}
                     >
@@ -251,9 +254,19 @@ export const CreateServiceDialog = ({ open, onOpenChange, projectId }: Props) =>
                     onKeyDown={async (e) => {
                       if (e.key === 'Enter' && newTechName.trim() && workspaceId) {
                         e.preventDefault();
+                        const trimmed = newTechName.trim();
+                        // If already exists in workspace catalog, just select it
+                        const existing = techStacks?.find((ts) => ts.name.toLowerCase() === trimmed.toLowerCase());
+                        if (existing) {
+                          if (!selectedTechs.includes(existing.name)) {
+                            setSelectedTechs((prev) => [...prev, existing.name]);
+                          }
+                          setNewTechName('');
+                          return;
+                        }
                         try {
-                          await createTechStack.mutateAsync({ workspaceId, name: newTechName.trim() });
-                          setSelectedTechs((prev) => [...prev, newTechName.trim()]);
+                          const created = await createTechStack.mutateAsync({ workspaceId, name: trimmed });
+                          setSelectedTechs((prev) => [...prev, created.name]);
                           setNewTechName('');
                         } catch {
                           addToast(t`Failed to add tech`, 'error');
@@ -267,8 +280,8 @@ export const CreateServiceDialog = ({ open, onOpenChange, projectId }: Props) =>
                 </div>
               </div>
               {/* Hint */}
-              {selectedTechs.length === 0 && (!techStacks || techStacks.length === 0) && (
-                <p className="mt-2 text-[10px] text-muted-foreground/40">{t`Type a name and press Enter to create`}</p>
+              {(!techStacks || techStacks.length === 0) && !newTechName && (
+                <p className="mt-1.5 text-[10px] text-muted-foreground/40">{t`Type a technology name and press Enter to add it to your workspace catalog`}</p>
               )}
             </div>
           </div>
