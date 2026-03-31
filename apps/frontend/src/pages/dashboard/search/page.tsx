@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { t, Trans } from '@lingui/macro';
-import { FolderSimple, Key, MagnifyingGlass, UsersThree, X } from '@phosphor-icons/react';
+import { Desktop, FolderSimple, Globe, Key, MagnifyingGlass, UsersThree, X } from '@phosphor-icons/react';
 import { BriefcaseIcon } from '@phosphor-icons/react';
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router';
@@ -75,7 +75,9 @@ export function SearchPage() {
     (data?.projects?.length ?? 0) +
     (data?.services?.length ?? 0) +
     (data?.members?.length ?? 0) +
-    (data?.envKeys?.length ?? 0);
+    (data?.envKeys?.length ?? 0) +
+    (data?.servers?.length ?? 0) +
+    (data?.domains?.length ?? 0);
 
   return (
     <PageTransition>
@@ -136,6 +138,8 @@ export function SearchPage() {
             <option value="services">{t`Services`}</option>
             <option value="members">{t`Members`}</option>
             <option value="envKeys">{t`Env Keys`}</option>
+            <option value="servers">{t`Servers`}</option>
+            <option value="domains">{t`Domains`}</option>
           </select>
 
           {showStatusFilter && (
@@ -308,6 +312,85 @@ export function SearchPage() {
                           {envKey.serviceName} &middot; {envKey.projectName} &middot; {envKey.environment}
                         </p>
                       </div>
+                    </motion.button>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* Servers */}
+            {data?.servers && data.servers.length > 0 && (
+              <section>
+                <h2 className="text-muted-foreground mb-2 text-xs font-semibold uppercase tracking-wider">
+                  <Trans>Servers</Trans> &mdash; {data.servers.length}
+                </h2>
+                <div className="space-y-1">
+                  {data.servers.map((server, i) => (
+                    <motion.button
+                      key={server.id}
+                      type="button"
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: i * 0.05 }}
+                      onClick={() => navigate('/dashboard/servers')}
+                      className="flex w-full items-center gap-3 rounded-lg border border-border p-3 text-left transition-colors hover:bg-muted"
+                    >
+                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-500/10 text-violet-400">
+                        <Desktop size={16} />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-medium">
+                          {highlightMatch(server.name, query)}
+                        </p>
+                        <p className="text-muted-foreground truncate text-xs">
+                          <span className="font-mono">{server.ip_address}</span> &middot; {server.provider}
+                          {server.region ? ` · ${server.region}` : ''}
+                        </p>
+                      </div>
+                      <Badge variant={server.status === 'ACTIVE' ? 'success' : 'secondary'} className="text-[10px] px-1.5 py-0">
+                        {server.status}
+                      </Badge>
+                    </motion.button>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* Domains */}
+            {data?.domains && data.domains.length > 0 && (
+              <section>
+                <h2 className="text-muted-foreground mb-2 text-xs font-semibold uppercase tracking-wider">
+                  <Trans>Domains</Trans> &mdash; {data.domains.length}
+                </h2>
+                <div className="space-y-1">
+                  {data.domains.map((domain, i) => (
+                    <motion.button
+                      key={domain.id}
+                      type="button"
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: i * 0.05 }}
+                      onClick={() => navigate('/dashboard/domains')}
+                      className="flex w-full items-center gap-3 rounded-lg border border-border p-3 text-left transition-colors hover:bg-muted"
+                    >
+                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-400">
+                        <Globe size={16} />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-medium">
+                          {highlightMatch(domain.domain_name, query)}
+                        </p>
+                        <p className="text-muted-foreground truncate text-xs">
+                          {domain.registrar || t`No registrar`}
+                          {domain.dns_provider ? ` · DNS: ${domain.dns_provider}` : ''}
+                        </p>
+                      </div>
+                      <Badge
+                        variant={domain.ssl_status === 'ACTIVE' ? 'success' : domain.ssl_status === 'EXPIRED' ? 'error' : 'secondary'}
+                        className="text-[10px] px-1.5 py-0"
+                      >
+                        {domain.ssl_status === 'ACTIVE' ? 'SSL' : domain.ssl_status === 'EXPIRED' ? 'SSL Expired' : 'No SSL'}
+                      </Badge>
                     </motion.button>
                   ))}
                 </div>
