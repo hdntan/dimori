@@ -1,7 +1,8 @@
 import { useState } from 'react';
 
 import { t } from '@lingui/macro';
-import { ArrowLeftIcon, PlusIcon } from '@phosphor-icons/react';
+import { ArrowLeftIcon, CalendarBlank, FolderSimple, PlusIcon } from '@phosphor-icons/react';
+import dayjs from 'dayjs';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Link, useParams } from 'react-router';
 
@@ -63,14 +64,35 @@ export const ProjectDetailPage = () => {
         </Button>
         <div className="flex-1">
           <div className="flex items-center gap-3">
-            <h1 className="text-xl font-bold">{project.name}</h1>
-            <Badge variant={project.status === 'ACTIVE' ? 'success' : 'secondary'}>
-              {project.status}
+            <h1 className="font-display text-xl font-bold">{project.name}</h1>
+            <Badge variant={
+              project.status === 'ACTIVE' ? 'success' :
+              project.status === 'COMPLETED' ? 'primary' :
+              project.status === 'ON_HOLD' ? 'warning' : 'secondary'
+            }>
+              {project.status === 'ON_HOLD' ? 'On Hold' : project.status.charAt(0) + project.status.slice(1).toLowerCase()}
             </Badge>
           </div>
-          {project.description && (
-            <p className="text-muted-foreground mt-1 text-sm">{project.description}</p>
-          )}
+          <div className="mt-1 flex items-center gap-4">
+            {project.description && (
+              <p className="text-muted-foreground text-sm">{project.description}</p>
+            )}
+            <div className="text-muted-foreground/60 flex items-center gap-3 text-xs">
+              {services && (
+                <span className="flex items-center gap-1">
+                  <FolderSimple size={12} weight="duotone" />
+                  {services.length} {t`services`}
+                </span>
+              )}
+              {project.start_date && (
+                <span className="flex items-center gap-1">
+                  <CalendarBlank size={12} weight="duotone" />
+                  {dayjs(project.start_date).format('MMM D')}
+                  {project.end_date && ` — ${dayjs(project.end_date).format('MMM D')}`}
+                </span>
+              )}
+            </div>
+          </div>
         </div>
         <div className="text-muted-foreground flex items-center gap-2 text-sm">
           {vaultUnlocked ? (
