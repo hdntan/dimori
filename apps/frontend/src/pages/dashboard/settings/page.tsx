@@ -1,13 +1,15 @@
 import { useEffect, useState } from 'react';
 
 import { t } from '@lingui/macro';
-import { Eye, EyeSlash } from '@phosphor-icons/react';
+import { CheckCircle, Eye, EyeSlash, XCircle } from '@phosphor-icons/react';
 
 import { Badge } from '@frontend/components/Badge';
 import { Button } from '@frontend/components/Button';
 import { PageTransition } from '@frontend/components/PageTransition';
 import { useUpdateWorkspace, useWorkspaceMembers } from '@frontend/hooks/useWorkspace';
 import { useApiClient } from '@frontend/lib/api-client';
+import { PASSWORD_RULES, getPasswordStrength, isPasswordValid } from '@frontend/lib/password-validation';
+import { cn } from '@frontend/lib/utils';
 import { useAuthStore } from '@frontend/stores/auth';
 import { useToastStore } from '@frontend/stores/toast';
 
@@ -44,7 +46,7 @@ export const SettingsPage = () => {
   const [showConfirm, setShowConfirm] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const isValid = currentPassword.length > 0 && newPassword.length >= 8 && confirmPassword === newPassword;
+  const isValid = currentPassword.length > 0 && isPasswordValid(newPassword) && confirmPassword === newPassword;
 
   useEffect(() => {
     if (!workspaceId || wsLoaded || !isOwner) return;
@@ -146,7 +148,7 @@ export const SettingsPage = () => {
         {/* Change Password — all roles */}
         <div className="border-border mt-4 rounded-xl border p-6">
           <h2 className="text-lg font-semibold">{t`Change Password`}</h2>
-          <p className="text-muted-foreground mt-1 text-sm">{t`Must be at least 8 characters.`}</p>
+          <p className="text-muted-foreground mt-1 text-sm">{t`Must include uppercase, lowercase, number, and special character.`}</p>
 
           <form onSubmit={handleChangePassword} className="mt-4 space-y-4">
             <div className="space-y-2">
@@ -200,6 +202,45 @@ export const SettingsPage = () => {
                 </div>
               </div>
             </div>
+            {/* Password strength indicator */}
+            {newPassword.length > 0 && (
+              <div className="space-y-2">
+                <div className="flex gap-1">
+                  {Array.from({ length: PASSWORD_RULES.length }).map((_, i) => (
+                    <div
+                      key={i}
+                      className={cn(
+                        'h-1 flex-1 rounded-full transition-colors',
+                        i < getPasswordStrength(newPassword)
+                          ? getPasswordStrength(newPassword) <= 2
+                            ? 'bg-error'
+                            : getPasswordStrength(newPassword) <= 4
+                              ? 'bg-amber-400'
+                              : 'bg-emerald-400'
+                          : 'bg-muted'
+                      )}
+                    />
+                  ))}
+                </div>
+                <div className="space-y-0.5">
+                  {PASSWORD_RULES.map((rule) => {
+                    const passed = rule.test(newPassword);
+                    return (
+                      <div
+                        key={rule.label}
+                        className={cn(
+                          'flex items-center gap-1.5 text-xs transition-colors',
+                          passed ? 'text-emerald-400' : 'text-muted-foreground/50'
+                        )}
+                      >
+                        {passed ? <CheckCircle size={12} weight="fill" /> : <XCircle size={12} />}
+                        {rule.label}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
             {confirmPassword.length > 0 && confirmPassword !== newPassword && (
               <p className="text-error text-xs">{t`Passwords do not match.`}</p>
             )}
