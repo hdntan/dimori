@@ -222,7 +222,7 @@ export const ServiceDetailPanel = ({ service, projectId }: Props) => {
           {/* Environment tab switcher */}
           <div className="mb-4 space-y-2">
           <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/40">{t`Environment`}</span>
-          <div className="flex items-center gap-1 rounded-lg bg-muted/30 p-1">
+          <div className="flex items-center gap-1 rounded-xl border border-border/30 bg-muted/20 p-1">
             {ENVIRONMENTS.map((env) => {
               const colors = envColors[env] || envColors.local;
               const isActive = activeEnv === env;
@@ -232,20 +232,24 @@ export const ServiceDetailPanel = ({ service, projectId }: Props) => {
                   type="button"
                   onClick={() => setActiveEnv(env)}
                   className={cn(
-                    'relative z-10 flex flex-1 items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors',
+                    'relative z-10 flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-medium transition-colors',
                     isActive
                       ? 'text-foreground'
-                      : 'text-muted-foreground hover:text-foreground'
+                      : 'text-muted-foreground/50 hover:text-muted-foreground'
                   )}
                 >
                   {isActive && (
                     <motion.div
                       layoutId="env-tab-bg"
-                      className="absolute inset-0 rounded-md bg-background shadow-sm"
+                      className="absolute inset-0 rounded-lg border border-border/50 bg-background shadow-md"
                       transition={{ type: 'spring', stiffness: 400, damping: 28 }}
                     />
                   )}
-                  <span className={cn('relative h-1.5 w-1.5 rounded-full', colors.dot)} />
+                  <span className={cn(
+                    'relative h-2 w-2 rounded-full transition-shadow',
+                    colors.dot,
+                    isActive && 'shadow-[0_0_6px] shadow-current'
+                  )} />
                   <span className="relative">{ENV_LABELS[env]}</span>
                 </button>
               );
@@ -264,6 +268,8 @@ export const ServiceDetailPanel = ({ service, projectId }: Props) => {
             <div className="border-border/50 rounded-xl border px-4 py-3 transition-colors hover:border-border">
               <div className="mb-2 flex items-center gap-2">
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t`.env`}</h3>
+                <span className={cn('h-1 w-1 rounded-full', (envColors[activeEnv] || envColors.local).dot)} />
+                <span className="text-[10px] text-muted-foreground/40">{ENV_LABELS[activeEnv]}</span>
               </div>
               <EnvViewer service={service} projectId={projectId} environment={activeEnv} />
             </div>
@@ -271,6 +277,8 @@ export const ServiceDetailPanel = ({ service, projectId }: Props) => {
             <div className="border-border/50 rounded-xl border px-4 py-3 transition-colors hover:border-border">
               <div className="mb-2 flex items-center gap-2">
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t`Credentials`}</h3>
+                <span className={cn('h-1 w-1 rounded-full', (envColors[activeEnv] || envColors.local).dot)} />
+                <span className="text-[10px] text-muted-foreground/40">{ENV_LABELS[activeEnv]}</span>
               </div>
               <CredentialsViewer service={service} projectId={projectId} environment={activeEnv} />
             </div>
