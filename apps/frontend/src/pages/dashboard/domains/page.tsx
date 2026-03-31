@@ -20,7 +20,7 @@ import { AddDomainDialog } from './_dialog/AddDomainDialog';
 const sslVariant = (status: SslStatus) => {
   switch (status) {
     case 'ACTIVE': return 'success';
-    case 'EXPIRED': return 'destructive';
+    case 'EXPIRED': return 'error';
     default: return 'secondary';
   }
 };
