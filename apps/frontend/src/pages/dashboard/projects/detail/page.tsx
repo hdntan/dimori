@@ -174,9 +174,21 @@ export const ProjectDetailPage = () => {
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.15 }}
-                className="text-muted-foreground flex h-full flex-col items-center justify-center"
+                className="flex h-full flex-col items-center justify-center gap-3"
               >
-                <p>{t`Select a service from the left panel`}</p>
+                <div className="bg-muted flex h-16 w-16 items-center justify-center rounded-2xl">
+                  <FolderSimple size={28} weight="duotone" className="text-muted-foreground" />
+                </div>
+                <div className="text-center">
+                  <p className="font-medium">{t`No service selected`}</p>
+                  <p className="text-muted-foreground mt-1 text-sm">{t`Choose a service from the left panel to view details`}</p>
+                </div>
+                {services && services.length === 0 && (
+                  <Button variant="outline" size="sm" className="mt-2" onClick={() => setShowCreateService(true)}>
+                    <PlusIcon size={14} className="mr-1" />
+                    {t`Create First Service`}
+                  </Button>
+                )}
               </motion.div>
             )}
           </AnimatePresence>
