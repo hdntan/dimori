@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import { t } from '@lingui/macro';
-import { Buildings, CheckCircle, Copy, Eye, EyeSlash, Lock, SignOut, UserCircle, XCircle } from '@phosphor-icons/react';
+import { Buildings, CheckCircle, Copy, Eye, EyeSlash, FloppyDisk, Lock, SignOut, UserCircle, XCircle } from '@phosphor-icons/react';
 import { motion } from 'framer-motion';
 
 import { Badge } from '@frontend/components/Badge';
@@ -190,7 +190,8 @@ export const SettingsPage = () => {
                 <p className="text-muted-foreground/40 text-[10px]">
                   {members?.length ?? 0} {t`members`}
                 </p>
-                <Button type="submit" size="sm" disabled={!wsName.trim() || updateWorkspace.isPending}>
+                <Button type="submit" size="sm" disabled={!wsName.trim() || updateWorkspace.isPending} className="gap-1.5">
+                  <FloppyDisk size={12} />
                   {updateWorkspace.isPending ? t`Saving...` : t`Save`}
                 </Button>
               </div>
