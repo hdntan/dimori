@@ -49,8 +49,8 @@ export const ServiceListItem = ({ service, isSelected, onClick }: Props) => {
     <button
       onClick={onClick}
       className={cn(
-        'relative flex w-full items-center gap-3 px-4 py-3 text-left transition-all duration-200',
-        isSelected ? 'text-foreground' : 'text-foreground/80 hover:bg-muted/50'
+        'relative flex w-full items-center gap-3 px-4 py-2.5 text-left transition-all duration-200',
+        isSelected ? 'text-foreground' : 'text-foreground/70 hover:bg-white/[0.03] hover:text-foreground'
       )}
     >
       {isSelected && (
