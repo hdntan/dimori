@@ -168,11 +168,12 @@ export const ProjectDetailPage = () => {
         </div>
 
         {/* Service detail panel (right) */}
-        <div className="flex-1 overflow-x-hidden overflow-y-auto">
+        <div className="flex flex-1 flex-col overflow-x-hidden overflow-y-auto">
           <AnimatePresence mode="wait">
             {selectedService ? (
               <motion.div
                 key={selectedService.id}
+                className="flex-1"
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0 }}

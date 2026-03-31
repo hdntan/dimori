@@ -80,7 +80,7 @@ export const ServiceDetailPanel = ({ service, projectId }: Props) => {
   const hasAnyUrl = urls && ENVIRONMENTS.some((env) => urls[env]);
 
   return (
-    <div className="space-y-5">
+    <div className="flex min-h-full flex-col">
       {/* Header with gradient accent */}
       <motion.div
         initial={{ opacity: 0, y: 8 }}
@@ -115,7 +115,7 @@ export const ServiceDetailPanel = ({ service, projectId }: Props) => {
         )}
       </motion.div>
 
-      <div className="space-y-4 px-6 pb-6">
+      <div className="flex-1 space-y-4 px-6 pb-6">
 
       {/* SSH command + Tech stack badges */}
       {(service.ssh_command || service.tech_stack.length > 0 || service.server_info) && (

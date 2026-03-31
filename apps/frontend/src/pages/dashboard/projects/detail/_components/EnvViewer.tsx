@@ -108,16 +108,15 @@ export const EnvViewer = ({ service, projectId, environment }: Props) => {
   if (!hasEncryptedEnv && !showEditor) {
     return (
       <>
-        <div className="rounded-xl border border-dashed border-border/40 bg-muted/10 p-4 text-center">
-          <div className="mx-auto mb-2 flex h-8 w-8 items-center justify-center rounded-lg bg-muted/50">
-            <FileTextIcon size={16} className="text-muted-foreground/40" />
-          </div>
-          <p className="text-muted-foreground/50 text-[11px]">{t`No .env configured`}</p>
-          <Button variant="ghost" size="sm" className="mt-2 h-7 gap-1 text-xs text-muted-foreground hover:text-foreground" onClick={() => setShowEditor(true)}>
-            <PlusIcon size={10} />
-            {t`Add`}
-          </Button>
-        </div>
+        <button
+          type="button"
+          onClick={() => setShowEditor(true)}
+          className="flex w-full items-center gap-3 rounded-xl border border-dashed border-border/30 bg-muted/5 px-4 py-3 text-left transition-colors hover:border-border/50 hover:bg-muted/10"
+        >
+          <FileTextIcon size={16} className="text-muted-foreground/30 shrink-0" />
+          <span className="text-muted-foreground/40 text-[11px]">{t`Add .env`}</span>
+          <PlusIcon size={12} className="text-muted-foreground/30 ml-auto shrink-0" />
+        </button>
         <EnvEditorDialog
           open={showEditor}
           onOpenChange={(open) => {
