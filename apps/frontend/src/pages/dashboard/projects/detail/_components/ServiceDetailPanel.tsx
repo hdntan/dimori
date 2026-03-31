@@ -80,28 +80,42 @@ export const ServiceDetailPanel = ({ service, projectId }: Props) => {
   const hasAnyUrl = urls && ENVIRONMENTS.some((env) => urls[env]);
 
   return (
-    <div className="space-y-5 p-6">
-      {/* Header */}
+    <div className="space-y-5">
+      {/* Header with gradient accent */}
       <motion.div
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.25 }}
+        className="border-border/30 relative overflow-hidden rounded-b-2xl border-b bg-gradient-to-b from-transparent to-muted/20 px-6 pb-5 pt-6"
       >
-        <div className="flex items-center gap-3">
-          <div className={cn('flex h-10 w-10 items-center justify-center rounded-xl', (serviceTypeColor[service.type] || serviceTypeColor.OTHER).bg)}>
-            {(() => { const Icon = serviceTypeIcon[service.type] || PuzzlePieceIcon; return <Icon size={20} weight="duotone" className={(serviceTypeColor[service.type] || serviceTypeColor.OTHER).text} />; })()}
+        <div className="flex items-center gap-4">
+          <div className={cn('flex h-12 w-12 items-center justify-center rounded-2xl shadow-sm', (serviceTypeColor[service.type] || serviceTypeColor.OTHER).bg)}>
+            {(() => { const Icon = serviceTypeIcon[service.type] || PuzzlePieceIcon; return <Icon size={22} weight="duotone" className={(serviceTypeColor[service.type] || serviceTypeColor.OTHER).text} />; })()}
           </div>
           <div>
-            <h2 className="font-display text-lg font-bold">{service.name}</h2>
-            <span className={cn('text-xs font-medium uppercase tracking-wider', (serviceTypeColor[service.type] || serviceTypeColor.OTHER).text)}>
-              {service.type}
-            </span>
+            <h2 className="font-display text-xl font-bold">{service.name}</h2>
+            <div className="mt-0.5 flex items-center gap-2">
+              <span className={cn('text-xs font-medium uppercase tracking-wider', (serviceTypeColor[service.type] || serviceTypeColor.OTHER).text)}>
+                {service.type}
+              </span>
+              {service.tech_stack.length > 0 && (
+                <span className="text-muted-foreground/40 text-xs">·</span>
+              )}
+              {service.tech_stack.length > 0 && (
+                <span className="text-muted-foreground/60 text-xs">
+                  {service.tech_stack.slice(0, 3).join(', ')}
+                  {service.tech_stack.length > 3 && ` +${service.tech_stack.length - 3}`}
+                </span>
+              )}
+            </div>
           </div>
         </div>
         {service.description && (
-          <p className="text-muted-foreground mt-2 text-sm">{service.description}</p>
+          <p className="text-muted-foreground mt-3 text-sm">{service.description}</p>
         )}
       </motion.div>
+
+      <div className="space-y-5 px-6 pb-6">
 
       {/* Server info / SSH / Tech stack */}
       {(service.server_info || service.ssh_command || service.tech_stack.length > 0) && (
@@ -249,6 +263,7 @@ export const ServiceDetailPanel = ({ service, projectId }: Props) => {
           </div>
         </VaultGate>
       </motion.div>
+      </div>
     </div>
   );
 };
