@@ -231,12 +231,22 @@ export const ServersPage = () => {
                     </div>
                   )}
 
-                  {/* Cost */}
-                  {server.monthly_cost !== null && (
-                    <span className="text-xs font-medium text-muted-foreground">
-                      ${server.monthly_cost}/mo
-                    </span>
-                  )}
+                  {/* Cost + Expiry */}
+                  <div className="hidden sm:flex flex-col items-end gap-0.5">
+                    {server.monthly_cost !== null && (
+                      <span className="text-xs font-medium text-muted-foreground">
+                        ${server.monthly_cost}/mo
+                      </span>
+                    )}
+                    {server.expiry_date && (
+                      <span className={cn(
+                        'text-[10px]',
+                        isExpiringSoon(server.expiry_date) ? 'text-amber-400' : 'text-muted-foreground/40'
+                      )}>
+                        {t`Exp`} {new Date(server.expiry_date).toLocaleDateString()}
+                      </span>
+                    )}
+                  </div>
 
                   {/* Actions */}
                   <div className="flex items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100">
