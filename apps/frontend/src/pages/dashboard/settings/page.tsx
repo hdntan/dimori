@@ -184,8 +184,8 @@ export const SettingsPage = () => {
             </div>
           </div>
 
-          <form onSubmit={handleChangePassword} className="mt-4 space-y-4">
-            <div className="space-y-2">
+          <form onSubmit={handleChangePassword} className="mt-4 space-y-3">
+            <div className="space-y-1.5">
               <label className="text-xs font-medium text-muted-foreground">{t`Current Password`}</label>
               <div className="relative">
                 <input
@@ -193,16 +193,16 @@ export const SettingsPage = () => {
                   value={currentPassword}
                   onChange={(e) => setCurrentPassword(e.target.value)}
                   required
-                  className={inputClass + ' pr-10'}
+                  className={cn(inputClass, 'pr-10')}
                   placeholder={t`Enter current password`}
                 />
                 <button type="button" onClick={() => setShowCurrent(!showCurrent)} className="text-muted-foreground hover:text-foreground absolute right-3 top-1/2 -translate-y-1/2 transition-colors" tabIndex={-1}>
-                  {showCurrent ? <EyeSlash size={16} /> : <Eye size={16} />}
+                  {showCurrent ? <EyeSlash size={14} /> : <Eye size={14} />}
                 </button>
               </div>
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 <label className="text-xs font-medium text-muted-foreground">{t`New Password`}</label>
                 <div className="relative">
                   <input
@@ -211,15 +211,15 @@ export const SettingsPage = () => {
                     onChange={(e) => setNewPassword(e.target.value)}
                     required
                     minLength={8}
-                    className={inputClass + ' pr-10'}
-                    placeholder={t`Min. 8 chars`}
+                    className={cn(inputClass, 'pr-10')}
+                    placeholder={t`Strong password`}
                   />
                   <button type="button" onClick={() => setShowNew(!showNew)} className="text-muted-foreground hover:text-foreground absolute right-3 top-1/2 -translate-y-1/2 transition-colors" tabIndex={-1}>
-                    {showNew ? <EyeSlash size={16} /> : <Eye size={16} />}
+                    {showNew ? <EyeSlash size={14} /> : <Eye size={14} />}
                   </button>
                 </div>
               </div>
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 <label className="text-xs font-medium text-muted-foreground">{t`Confirm`}</label>
                 <div className="relative">
                   <input
@@ -227,11 +227,11 @@ export const SettingsPage = () => {
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     required
-                    className={inputClass + ' pr-10'}
-                    placeholder={t`Confirm`}
+                    className={cn(inputClass, 'pr-10')}
+                    placeholder={t`Repeat password`}
                   />
                   <button type="button" onClick={() => setShowConfirm(!showConfirm)} className="text-muted-foreground hover:text-foreground absolute right-3 top-1/2 -translate-y-1/2 transition-colors" tabIndex={-1}>
-                    {showConfirm ? <EyeSlash size={16} /> : <Eye size={16} />}
+                    {showConfirm ? <EyeSlash size={14} /> : <Eye size={14} />}
                   </button>
                 </div>
               </div>
