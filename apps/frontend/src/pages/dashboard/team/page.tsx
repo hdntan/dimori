@@ -142,19 +142,31 @@ export const TeamPage = () => {
               {members.map((member: WorkspaceMember, index: number) => (
                 <motion.div
                   key={member.userId}
-                  className="border-border/50 group flex items-center gap-4 rounded-xl border px-4 py-3 transition-colors hover:border-border"
+                  className={cn(
+                    'group flex items-center gap-4 rounded-xl border px-4 py-3.5 transition-all',
+                    member.role === 'OWNER'
+                      ? 'border-primary/20 bg-primary/[0.02] hover:border-primary/30'
+                      : 'border-border/50 hover:border-border'
+                  )}
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: index * 0.04 }}
                 >
-                  {/* Avatar */}
-                  <div className={cn(
-                    'flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-bold',
-                    member.role === 'OWNER' ? 'bg-primary/10 text-primary' :
-                    member.role === 'ADMIN' ? 'bg-amber-500/10 text-amber-400' :
-                    'bg-muted text-muted-foreground'
-                  )}>
-                    {(member.displayName || member.username)[0].toUpperCase()}
+                  {/* Avatar with status dot */}
+                  <div className="relative">
+                    <div className={cn(
+                      'flex h-10 w-10 items-center justify-center rounded-full text-sm font-bold',
+                      member.role === 'OWNER' ? 'bg-primary/15 text-primary' :
+                      member.role === 'ADMIN' ? 'bg-amber-500/10 text-amber-400' :
+                      'bg-muted text-muted-foreground'
+                    )}>
+                      {(member.displayName || member.username)[0].toUpperCase()}
+                    </div>
+                    {/* Online/offline dot */}
+                    <span className={cn(
+                      'absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-background',
+                      member.isActive ? 'bg-emerald-400' : 'bg-muted-foreground/30'
+                    )} />
                   </div>
 
                   {/* Info */}
@@ -164,16 +176,17 @@ export const TeamPage = () => {
                       <Badge variant={roleVariant(member.role) as any} className="text-[10px] px-1.5 py-0">
                         {member.role}
                       </Badge>
-                      {!member.isActive && (
-                        <Badge variant="secondary" className="text-[10px] px-1.5 py-0">
-                          {t`Inactive`}
-                        </Badge>
-                      )}
                     </div>
-                    <p className="text-muted-foreground/60 text-xs">
+                    <p className="text-muted-foreground/50 mt-0.5 text-xs">
                       @{member.username}
-                      <span className="mx-1.5">·</span>
+                      <span className="mx-1">·</span>
                       {t`Joined`} {new Date(member.createdAt).toLocaleDateString()}
+                      {!member.isActive && (
+                        <>
+                          <span className="mx-1">·</span>
+                          <span className="text-muted-foreground/40">{t`Inactive`}</span>
+                        </>
+                      )}
                     </p>
                   </div>
 
