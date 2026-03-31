@@ -74,56 +74,63 @@ export const AddDomainDialog = ({ open, onOpenChange, workspaceId }: Props) => {
         </DialogHeader>
 
         <form onSubmit={handleSubmit}>
-          <div className="space-y-3 px-5 py-4">
-            {/* Domain + Registrar */}
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1.5">
-                <label className="text-xs font-medium text-muted-foreground">{t`Domain Name`}</label>
-                <input type="text" value={domainName} onChange={(e) => setDomainName(e.target.value)} required autoFocus className={inputClass} placeholder="example.com" />
-              </div>
-              <div className="space-y-1.5">
-                <label className="text-xs font-medium text-muted-foreground">{t`Registrar`}</label>
-                <input type="text" value={registrar} onChange={(e) => setRegistrar(e.target.value)} className={inputClass} placeholder="GoDaddy, Namecheap..." />
-              </div>
-            </div>
-
-            {/* Server + SSL */}
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1.5">
-                <label className="text-xs font-medium text-muted-foreground">{t`Linked Server`}</label>
-                <select value={serverId} onChange={(e) => setServerId(e.target.value)} className={inputClass}>
-                  <option value="">{t`None`}</option>
-                  {servers?.map((s) => (
-                    <option key={s.id} value={s.id}>{s.name} ({s.ip_address})</option>
-                  ))}
-                </select>
-              </div>
-              <div className="space-y-1.5">
-                <label className="text-xs font-medium text-muted-foreground">{t`SSL Status`}</label>
-                <select value={sslStatus} onChange={(e) => setSslStatus(e.target.value as SslStatus)} className={inputClass}>
-                  <option value="NONE">{t`No SSL`}</option>
-                  <option value="ACTIVE">{t`Active`}</option>
-                  <option value="EXPIRED">{t`Expired`}</option>
-                </select>
+          <div className="px-5 py-4">
+            {/* Domain Info */}
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/50 mb-2">{t`Domain Info`}</p>
+            <div className="space-y-3">
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-medium text-muted-foreground">{t`Domain Name`}</label>
+                  <input type="text" value={domainName} onChange={(e) => setDomainName(e.target.value)} required autoFocus className={inputClass} placeholder="example.com" />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-medium text-muted-foreground">{t`Registrar`}</label>
+                  <input type="text" value={registrar} onChange={(e) => setRegistrar(e.target.value)} className={inputClass} placeholder="GoDaddy, Namecheap..." />
+                </div>
               </div>
             </div>
 
-            {/* DNS + Expiry */}
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1.5">
-                <label className="text-xs font-medium text-muted-foreground">{t`DNS Provider`}</label>
-                <input type="text" value={dnsProvider} onChange={(e) => setDnsProvider(e.target.value)} className={inputClass} placeholder="Cloudflare, Route53..." />
-              </div>
-              <div className="space-y-1.5">
-                <label className="text-xs font-medium text-muted-foreground">{t`Expiry Date`}</label>
-                <input type="date" value={expiryDate} onChange={(e) => setExpiryDate(e.target.value)} className={inputClass} />
+            {/* Infrastructure */}
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/50 mt-5 mb-2">{t`Infrastructure`}</p>
+            <div className="space-y-3">
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-medium text-muted-foreground">{t`Linked Server`}</label>
+                  <select value={serverId} onChange={(e) => setServerId(e.target.value)} className={inputClass}>
+                    <option value="">{t`None`}</option>
+                    {servers?.map((s) => (
+                      <option key={s.id} value={s.id}>{s.name} ({s.ip_address})</option>
+                    ))}
+                  </select>
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-medium text-muted-foreground">{t`DNS Provider`}</label>
+                  <input type="text" value={dnsProvider} onChange={(e) => setDnsProvider(e.target.value)} className={inputClass} placeholder="Cloudflare, Route53..." />
+                </div>
               </div>
             </div>
 
-            {/* Notes */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium text-muted-foreground">{t`Notes`}</label>
-              <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} className={inputClass + ' h-auto resize-none'} placeholder={t`Optional notes...`} />
+            {/* Security & Expiry */}
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/50 mt-5 mb-2">{t`Security & Expiry`}</p>
+            <div className="space-y-3">
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-medium text-muted-foreground">{t`SSL Status`}</label>
+                  <select value={sslStatus} onChange={(e) => setSslStatus(e.target.value as SslStatus)} className={inputClass}>
+                    <option value="NONE">{t`No SSL`}</option>
+                    <option value="ACTIVE">{t`Active`}</option>
+                    <option value="EXPIRED">{t`Expired`}</option>
+                  </select>
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-medium text-muted-foreground">{t`Expiry Date`}</label>
+                  <input type="date" value={expiryDate} onChange={(e) => setExpiryDate(e.target.value)} className={inputClass} />
+                </div>
+              </div>
+              <div className="space-y-1.5">
+                <label className="text-xs font-medium text-muted-foreground">{t`Notes`}</label>
+                <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} className={inputClass + ' h-auto resize-none'} placeholder={t`Optional notes...`} />
+              </div>
             </div>
           </div>
 
