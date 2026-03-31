@@ -50,6 +50,7 @@ export const ServersPage = () => {
   const addToast = useToastStore((s) => s.addToast);
 
   const [showAdd, setShowAdd] = useState(false);
+  const [providerFilter, setProviderFilter] = useState<string>('ALL');
 
   const handleCopyIp = (ip: string) => {
     navigator.clipboard.writeText(ip);
@@ -85,6 +86,31 @@ export const ServersPage = () => {
           </Button>
         </div>
 
+        {/* Provider filter */}
+        {servers && servers.length > 1 && (
+          <div className="mt-4 flex gap-1.5">
+            {['ALL', ...Object.keys(providerLabel).filter((p) => servers.some((s) => s.provider === p))].map((p) => {
+              const count = p === 'ALL' ? servers.length : servers.filter((s) => s.provider === p).length;
+              return (
+                <button
+                  key={p}
+                  type="button"
+                  onClick={() => setProviderFilter(p)}
+                  className={cn(
+                    'rounded-lg px-3 py-1.5 text-xs font-medium transition-colors',
+                    providerFilter === p
+                      ? 'bg-primary/10 text-primary'
+                      : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
+                  )}
+                >
+                  {p === 'ALL' ? t`All` : providerLabel[p as ServerProvider]}
+                  <span className="ml-1.5 tabular-nums opacity-50">{count}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
         {/* Content */}
         <div className="mt-4">
           {isLoading && (
@@ -113,7 +139,9 @@ export const ServersPage = () => {
 
           {!isLoading && !error && servers && servers.length > 0 && (
             <div className="space-y-2">
-              {servers.map((server, index) => (
+              {servers
+                .filter((s) => providerFilter === 'ALL' || s.provider === providerFilter)
+                .map((server, index) => (
                 <motion.div
                   key={server.id}
                   className="group flex items-center gap-4 rounded-xl border border-border/50 px-4 py-3.5 transition-all hover:border-border"
