@@ -14,7 +14,7 @@ export const AuthProvider = ({ children }: Props) => {
   const { isLoading, loadFromStorage, setAuth, setLoading, logout } = useAuthStore();
 
   useEffect(() => {
-    const token = loadFromStorage();
+    const { token, refreshToken } = loadFromStorage();
 
     if (!token) {
       setLoading(false);
@@ -27,11 +27,23 @@ export const AuthProvider = ({ children }: Props) => {
       .getProfile()
       .then((result) => {
         if (result.error) {
+          // Access token may be expired — try refresh
+          if (refreshToken) {
+            return authService.refreshToken({ refreshToken }).then((refreshResult) => {
+              if (refreshResult.error) {
+                logout();
+                return;
+              }
+              const { accessToken: newToken, refreshToken: newRefresh, user } =
+                (refreshResult.data as any).data;
+              setAuth(newToken, newRefresh, user);
+            });
+          }
           logout();
           return;
         }
         const user = (result.data as any).data;
-        setAuth(token, user);
+        setAuth(token, refreshToken ?? '', user);
       })
       .catch(() => {
         logout();

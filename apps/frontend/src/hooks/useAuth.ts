@@ -13,16 +13,16 @@ export function useAuth() {
   const login = async (username: string, password: string) => {
     const result = await authService.login({ username, password });
     if (result.error) throw result.error;
-    const { accessToken, user: profile } = (result.data as any).data;
-    setAuth(accessToken, profile);
+    const { accessToken, refreshToken, user: profile } = (result.data as any).data;
+    setAuth(accessToken, refreshToken, profile);
     return profile;
   };
 
   const register = async (username: string, password: string, displayName?: string) => {
     const result = await authService.register({ username, password, displayName });
     if (result.error) throw result.error;
-    const { accessToken, user: profile } = (result.data as any).data;
-    setAuth(accessToken, profile);
+    const { accessToken, refreshToken, user: profile } = (result.data as any).data;
+    setAuth(accessToken, refreshToken, profile);
     return profile;
   };
 
