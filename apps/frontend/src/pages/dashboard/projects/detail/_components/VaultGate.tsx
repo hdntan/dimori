@@ -5,7 +5,6 @@ import { LockSimple, ShieldCheck } from '@phosphor-icons/react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 import { Button } from '@frontend/components/Button';
-import { cn } from '@frontend/lib/utils';
 import { useVaultStore } from '@frontend/stores/vault';
 
 import { SuperPasswordDialog } from '../_dialog/SuperPasswordDialog';
@@ -34,42 +33,51 @@ export const VaultGate = ({ children }: Props) => {
 
   return (
     <>
-      <div className="relative overflow-hidden rounded-xl border border-border/50">
-        {/* Blurred placeholder skeleton */}
-        <div className="pointer-events-none select-none p-6 opacity-20 blur-sm">
-          <div className="space-y-2.5">
-            <div className="bg-muted-foreground/20 h-3 w-full rounded-full" />
-            <div className="bg-muted-foreground/20 h-3 w-4/5 rounded-full" />
-            <div className="bg-muted-foreground/20 h-3 w-3/5 rounded-full" />
-            <div className="bg-muted-foreground/20 h-3 w-2/5 rounded-full" />
+      <motion.div
+        initial={{ opacity: 0, y: 4 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="relative overflow-hidden rounded-xl border border-border/30"
+      >
+        {/* Minimal skeleton behind glass */}
+        <div className="pointer-events-none select-none px-6 py-10 opacity-10 blur-sm">
+          <div className="flex gap-4">
+            <div className="flex-1 space-y-2">
+              <div className="bg-muted-foreground h-2 w-full rounded-full" />
+              <div className="bg-muted-foreground h-2 w-3/4 rounded-full" />
+            </div>
+            <div className="flex-1 space-y-2">
+              <div className="bg-muted-foreground h-2 w-full rounded-full" />
+              <div className="bg-muted-foreground h-2 w-2/3 rounded-full" />
+            </div>
+            <div className="flex-1 space-y-2">
+              <div className="bg-muted-foreground h-2 w-full rounded-full" />
+              <div className="bg-muted-foreground h-2 w-1/2 rounded-full" />
+            </div>
           </div>
         </div>
 
-        {/* Glass overlay */}
-        <div className="absolute inset-0 flex flex-col items-center justify-center bg-background/60 backdrop-blur-md">
-          <motion.div
-            initial={{ scale: 0.9, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ delay: 0.1, duration: 0.3 }}
-            className="flex flex-col items-center"
-          >
-            <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-muted/80 ring-1 ring-border/50">
-              <LockSimple size={24} weight="duotone" className="text-muted-foreground" />
+        {/* Glass overlay — compact horizontal layout */}
+        <div className="absolute inset-0 flex items-center justify-center bg-background/70 backdrop-blur-md">
+          <div className="flex items-center gap-4">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-muted/60 ring-1 ring-border/30">
+              <LockSimple size={18} weight="duotone" className="text-muted-foreground" />
             </div>
-            <p className="text-sm font-medium">{t`Vault Locked`}</p>
-            <p className="text-muted-foreground mt-1 text-xs">{t`Unlock to view encrypted data`}</p>
+            <div>
+              <p className="text-sm font-medium">{t`Vault Locked`}</p>
+              <p className="text-muted-foreground/60 text-xs">{t`Unlock to view .env & credentials`}</p>
+            </div>
             <Button
               variant="outline"
               size="sm"
-              className="mt-4 gap-2"
+              className="ml-2 gap-1.5"
               onClick={() => setShowDialog(true)}
             >
               <ShieldCheck size={14} weight="duotone" />
-              {t`Enter Super Password`}
+              {t`Unlock`}
             </Button>
-          </motion.div>
+          </div>
         </div>
-      </div>
+      </motion.div>
 
       <SuperPasswordDialog open={showDialog} onOpenChange={setShowDialog} mode="verify" />
     </>
