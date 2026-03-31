@@ -27,7 +27,14 @@ export const Sidebar = ({ setOpen }: Props) => {
 
   return (
     <div className="border-border bg-background flex h-full w-full flex-col border-r p-4">
-      <Link to="/dashboard" onClick={() => setOpen?.(false)}>
+      <Link
+        to="/dashboard"
+        onClick={() => setOpen?.(false)}
+        className="group flex items-center gap-2"
+      >
+        <div className="bg-primary flex h-7 w-7 items-center justify-center rounded-lg text-xs font-bold text-white transition-transform group-hover:scale-110">
+          D
+        </div>
         <span className="font-display text-base font-bold tracking-tight">Dimori</span>
       </Link>
 
