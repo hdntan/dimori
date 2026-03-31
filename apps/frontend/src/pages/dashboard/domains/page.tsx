@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import { t } from '@lingui/macro';
-import { Globe, MagnifyingGlass, PlusIcon, ShieldCheck, ShieldSlash, Trash, Warning } from '@phosphor-icons/react';
+import { Copy, Globe, Link as LinkIcon, MagnifyingGlass, PlusIcon, ShieldCheck, ShieldSlash, Trash, Warning } from '@phosphor-icons/react';
 import { motion } from 'framer-motion';
 
 import { Badge } from '@frontend/components/Badge';
@@ -257,9 +257,10 @@ export const DomainsPage = () => {
 
                   {/* Linked server */}
                   {domain.servers && (
-                    <span className="text-xs text-muted-foreground hidden sm:inline">
-                      {domain.servers.name}
-                    </span>
+                    <div className="hidden sm:flex items-center gap-1.5 rounded-md bg-muted/50 px-2 py-1">
+                      <LinkIcon size={10} className="text-muted-foreground/40" />
+                      <span className="text-[10px] text-muted-foreground">{domain.servers.name}</span>
+                    </div>
                   )}
 
                   {/* Expiry */}
@@ -274,6 +275,18 @@ export const DomainsPage = () => {
 
                   {/* Actions */}
                   <div className="flex items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8 text-muted-foreground hover:text-foreground"
+                      onClick={() => {
+                        navigator.clipboard.writeText(domain.domain_name);
+                        addToast(t`Domain copied`);
+                      }}
+                      title={t`Copy domain`}
+                    >
+                      <Copy size={14} />
+                    </Button>
                     <Button
                       variant="ghost"
                       size="icon"
