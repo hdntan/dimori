@@ -145,7 +145,7 @@ export const ServiceDetailPanel = ({ service, projectId }: Props) => {
 
       {/* URLs */}
       <motion.div
-        className="border-border/50 rounded-xl border p-4"
+        className="border-border/50 rounded-xl border p-4 transition-colors hover:border-border"
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.1, duration: 0.25 }}
@@ -197,7 +197,7 @@ export const ServiceDetailPanel = ({ service, projectId }: Props) => {
 
       {/* .env — side by side */}
       <motion.div
-        className="border-border/50 rounded-xl border p-4"
+        className="border-border/50 rounded-xl border p-4 transition-colors hover:border-border"
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.15, duration: 0.25 }}
@@ -225,7 +225,7 @@ export const ServiceDetailPanel = ({ service, projectId }: Props) => {
 
       {/* Credentials — side by side */}
       <motion.div
-        className="border-border/50 rounded-xl border p-4"
+        className="border-border/50 rounded-xl border p-4 transition-colors hover:border-border"
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.2, duration: 0.25 }}
