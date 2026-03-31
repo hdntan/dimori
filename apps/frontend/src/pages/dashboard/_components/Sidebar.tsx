@@ -1,5 +1,5 @@
 import { t } from '@lingui/macro';
-import { BriefcaseIcon, ClockCounterClockwise, GearIcon, MagnifyingGlass, UsersThree } from '@phosphor-icons/react';
+import { BriefcaseIcon, ClockCounterClockwise, Desktop, GearIcon, Globe, MagnifyingGlass, UsersThree } from '@phosphor-icons/react';
 import { motion } from 'framer-motion';
 import { Link, useLocation } from 'react-router';
 
@@ -15,6 +15,8 @@ type Props = {
 const navItems = [
   { path: '/dashboard/search', label: () => t`Search`, icon: MagnifyingGlass, shortcut: '⇧F', roles: null as string[] | null },
   { path: '/dashboard/projects', label: () => t`Projects`, icon: BriefcaseIcon, shortcut: '⇧P', roles: null as string[] | null },
+  { path: '/dashboard/servers', label: () => t`Servers`, icon: Desktop, shortcut: '⇧V', roles: null as string[] | null },
+  { path: '/dashboard/domains', label: () => t`Domains`, icon: Globe, shortcut: '⇧D', roles: null as string[] | null },
   { path: '/dashboard/team', label: () => t`Team`, icon: UsersThree, shortcut: '⇧T', roles: ['OWNER', 'ADMIN'] },
   { path: '/dashboard/activity', label: () => t`Activity`, icon: ClockCounterClockwise, shortcut: '⇧L', roles: ['OWNER', 'ADMIN'] },
   { path: '/dashboard/settings', label: () => t`Settings`, icon: GearIcon, shortcut: '⇧S', roles: null as string[] | null },

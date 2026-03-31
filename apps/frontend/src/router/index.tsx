@@ -5,6 +5,8 @@ import { LoginPage } from '@frontend/pages/auth/login/page';
 import { DashboardLayout } from '@frontend/pages/dashboard/layout';
 import { ProjectsPage } from '@frontend/pages/dashboard/projects/page';
 import { ProjectDetailPage } from '@frontend/pages/dashboard/projects/detail/page';
+import { ServersPage } from '@frontend/pages/dashboard/servers/page';
+import { DomainsPage } from '@frontend/pages/dashboard/domains/page';
 import { TeamPage } from '@frontend/pages/dashboard/team/page';
 import { ActivityPage } from '@frontend/pages/dashboard/activity/page';
 import { SearchPage } from '@frontend/pages/dashboard/search/page';
@@ -39,6 +41,8 @@ export const routes = createRoutesFromElements(
             <Route index element={<DashboardHomePage />} />
             <Route path="search" element={<SearchPage />} />
             <Route path="projects" element={<ProjectsPage />} />
+            <Route path="servers" element={<ServersPage />} />
+            <Route path="domains" element={<DomainsPage />} />
             <Route path="team" element={<TeamPage />} />
             <Route path="activity" element={<ActivityPage />} />
             <Route path="settings" element={<SettingsPage />} />
