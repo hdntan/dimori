@@ -10,7 +10,6 @@ import {
   GlobeIcon,
   HardDriveIcon,
   LightningIcon,
-  PlusIcon,
   PuzzlePieceIcon,
   QueueIcon,
   X,
@@ -215,7 +214,10 @@ export const CreateServiceDialog = ({ open, onOpenChange, projectId }: Props) =>
                 </span>
               )}
             </div>
-            <div className="rounded-lg border border-border/50 p-2.5">
+            <div className={cn(
+              'rounded-lg border p-2.5 transition-colors',
+              selectedTechs.length > 0 ? 'border-primary/20 bg-primary/[0.02]' : 'border-border/50'
+            )}>
               <div className="flex flex-wrap gap-1.5">
                 {/* All workspace techs — toggle on/off */}
                 {techStacks?.map((ts) => {
@@ -252,6 +254,11 @@ export const CreateServiceDialog = ({ open, onOpenChange, projectId }: Props) =>
                     value={newTechName}
                     onChange={(e) => setNewTechName(e.target.value)}
                     onKeyDown={async (e) => {
+                      if (e.key === 'Escape') {
+                        setNewTechName('');
+                        (e.target as HTMLInputElement).blur();
+                        return;
+                      }
                       if (e.key === 'Enter' && newTechName.trim() && workspaceId) {
                         e.preventDefault();
                         const trimmed = newTechName.trim();
