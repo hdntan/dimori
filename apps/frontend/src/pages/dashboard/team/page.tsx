@@ -1,13 +1,19 @@
 import { useState } from 'react';
 
 import { t } from '@lingui/macro';
-import { PencilSimple, PlusIcon, Trash, ToggleLeft, ToggleRight, UsersThree, UserPlus } from '@phosphor-icons/react';
+import { CaretDown, PencilSimple, PlusIcon, Trash, ToggleLeft, ToggleRight, UsersThree, UserPlus } from '@phosphor-icons/react';
 import { motion } from 'framer-motion';
 
 import { Badge } from '@frontend/components/Badge';
 import { Button } from '@frontend/components/Button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@frontend/components/Dialog';
 import { EmptyState } from '@frontend/components/EmptyState';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@frontend/components/ui/dropdown-menu';
 import { cn } from '@frontend/lib/utils';
 import { PageTransition } from '@frontend/components/PageTransition';
 import { useToastStore } from '@frontend/stores/toast';
@@ -93,16 +99,31 @@ export const TeamPage = () => {
               </p>
             )}
           </div>
-          <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" onClick={() => setShowBulk(true)}>
-              <UserPlus size={14} className="mr-1.5" />
-              {t`Bulk Add`}
-            </Button>
-            <Button size="sm" onClick={() => setShowAdd(true)}>
-              <PlusIcon size={14} className="mr-1.5" />
-              {t`Add Member`}
-            </Button>
-          </div>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button size="sm" className="gap-1.5">
+                <PlusIcon size={14} />
+                {t`Add Member`}
+                <CaretDown size={12} className="ml-0.5 opacity-60" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="bg-background border-border min-w-[160px]">
+              <DropdownMenuItem
+                className="cursor-pointer gap-2 hover:bg-muted focus:bg-muted"
+                onClick={() => setShowAdd(true)}
+              >
+                <UserPlus size={14} />
+                {t`Add one member`}
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                className="cursor-pointer gap-2 hover:bg-muted focus:bg-muted"
+                onClick={() => setShowBulk(true)}
+              >
+                <UsersThree size={14} />
+                {t`Bulk add (CSV)`}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
 
         {/* Content */}
