@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import { t } from '@lingui/macro';
-import { Copy, Globe, Link as LinkIcon, MagnifyingGlass, PlusIcon, ShieldCheck, ShieldSlash, Trash, Warning } from '@phosphor-icons/react';
+import { ArrowSquareOut, Copy, Globe, Link as LinkIcon, MagnifyingGlass, PlusIcon, ShieldCheck, ShieldSlash, Trash, Warning } from '@phosphor-icons/react';
 import { motion } from 'framer-motion';
 
 import { Badge } from '@frontend/components/Badge';
@@ -265,16 +265,28 @@ export const DomainsPage = () => {
 
                   {/* Expiry */}
                   {domain.expiry_date && (
-                    <span className={cn(
-                      'text-xs',
-                      isExpiringSoon(domain.expiry_date) ? 'text-amber-400' : 'text-muted-foreground/40'
-                    )}>
-                      {new Date(domain.expiry_date).toLocaleDateString()}
-                    </span>
+                    <div className="hidden sm:flex flex-col items-end">
+                      <span className={cn(
+                        'text-xs tabular-nums',
+                        isExpiringSoon(domain.expiry_date) ? 'text-amber-400 font-medium' : 'text-muted-foreground/40'
+                      )}>
+                        {new Date(domain.expiry_date).toLocaleDateString()}
+                      </span>
+                      <span className="text-[10px] text-muted-foreground/30">{t`expires`}</span>
+                    </div>
                   )}
 
                   {/* Actions */}
                   <div className="flex items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8 text-muted-foreground hover:text-foreground"
+                      onClick={() => window.open(`https://${domain.domain_name}`, '_blank')}
+                      title={t`Open in browser`}
+                    >
+                      <ArrowSquareOut size={14} />
+                    </Button>
                     <Button
                       variant="ghost"
                       size="icon"
