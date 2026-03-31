@@ -106,18 +106,23 @@ export const SettingsPage = () => {
             <h2 className="text-sm font-semibold">{t`Profile`}</h2>
           </div>
           <div className="flex items-center gap-4">
-            <div className="bg-primary/10 text-primary flex h-12 w-12 items-center justify-center rounded-full text-lg font-bold">
-              {(user?.displayName || user?.username || '?')[0].toUpperCase()}
+            <div className="relative">
+              <div className="bg-primary/10 text-primary flex h-12 w-12 items-center justify-center rounded-full text-lg font-bold">
+                {(user?.displayName || user?.username || '?')[0].toUpperCase()}
+              </div>
+              <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-background bg-emerald-400" />
             </div>
-            <div className="flex-1">
-              <p className="font-semibold">{user?.displayName || user?.username}</p>
-              <p className="text-muted-foreground text-sm">@{user?.username}</p>
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-2">
+                <p className="font-semibold truncate">{user?.displayName || user?.username}</p>
+                {user?.workspaceRole && (
+                  <Badge variant={roleVariant(user.workspaceRole) as any} className="text-[10px] px-1.5 py-0">
+                    {user.workspaceRole}
+                  </Badge>
+                )}
+              </div>
+              <p className="text-muted-foreground/50 mt-0.5 text-xs">@{user?.username}</p>
             </div>
-            {user?.workspaceRole && (
-              <Badge variant={roleVariant(user.workspaceRole) as any}>
-                {user.workspaceRole}
-              </Badge>
-            )}
           </div>
         </div>
 
