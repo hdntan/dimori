@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import { t } from '@lingui/macro';
-import { Globe, MagnifyingGlass, PlusIcon, ShieldCheck, ShieldSlash, Trash } from '@phosphor-icons/react';
+import { Globe, MagnifyingGlass, PlusIcon, ShieldCheck, ShieldSlash, Trash, Warning } from '@phosphor-icons/react';
 import { motion } from 'framer-motion';
 
 import { Badge } from '@frontend/components/Badge';
@@ -60,6 +60,16 @@ export const DomainsPage = () => {
     return diff > 0 && diff < 30 * 24 * 60 * 60 * 1000; // 30 days
   };
 
+  if (!workspaceId) {
+    return (
+      <div className="flex flex-col items-center justify-center py-20 text-center">
+        <Globe size={48} weight="duotone" className="text-muted-foreground mb-4" />
+        <h3 className="text-lg font-medium">{t`No workspace`}</h3>
+        <p className="text-muted-foreground mt-1 text-sm">{t`Create a workspace first to manage domains.`}</p>
+      </div>
+    );
+  }
+
   return (
     <PageTransition>
       <div>
@@ -67,17 +77,42 @@ export const DomainsPage = () => {
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-2xl font-bold">{t`Domains`}</h1>
-            {domains && (
-              <p className="text-muted-foreground mt-1 text-sm">
-                {domains.length} {domains.length === 1 ? t`domain` : t`domains`}
-              </p>
-            )}
+            <p className="text-muted-foreground mt-1 text-sm">
+              {domains ? `${domains.length} ${domains.length === 1 ? t`domain` : t`domains`}` : t`Manage DNS and SSL certificates`}
+            </p>
           </div>
           <Button size="sm" className="gap-1.5" onClick={() => setShowAdd(true)}>
             <PlusIcon size={14} />
             {t`Add Domain`}
           </Button>
         </div>
+
+        {/* Summary stats */}
+        {domains && domains.length > 0 && (
+          <div className="mt-5 grid grid-cols-3 gap-3">
+            <div className="flex items-center gap-3 rounded-lg border border-border/30 px-4 py-3">
+              <ShieldCheck size={16} weight="duotone" className="text-emerald-400" />
+              <div>
+                <p className="text-lg font-bold tabular-nums">{domains.filter((d) => d.ssl_status === 'ACTIVE').length}</p>
+                <p className="text-[10px] text-muted-foreground/50">{t`SSL Active`}</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-3 rounded-lg border border-border/30 px-4 py-3">
+              <ShieldSlash size={16} weight="duotone" className="text-rose-400" />
+              <div>
+                <p className="text-lg font-bold tabular-nums">{domains.filter((d) => d.ssl_status === 'EXPIRED').length}</p>
+                <p className="text-[10px] text-muted-foreground/50">{t`SSL Expired`}</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-3 rounded-lg border border-border/30 px-4 py-3">
+              <Warning size={16} weight="duotone" className="text-amber-400" />
+              <div>
+                <p className="text-lg font-bold tabular-nums">{domains.filter((d) => isExpiringSoon(d.expiry_date)).length}</p>
+                <p className="text-[10px] text-muted-foreground/50">{t`Expiring Soon`}</p>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* SSL filter */}
         {domains && domains.length > 1 && (
@@ -122,9 +157,22 @@ export const DomainsPage = () => {
         {/* Content */}
         <div className="mt-4">
           {isLoading && (
-            <div className="space-y-3">
+            <div className="space-y-2">
               {Array.from({ length: 4 }).map((_, i) => (
-                <div key={i} className="bg-muted h-16 animate-pulse rounded-xl" />
+                <motion.div
+                  key={i}
+                  className="flex items-center gap-4 rounded-xl border border-border/50 px-4 py-3.5"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: i * 0.1 }}
+                >
+                  <div className="h-10 w-10 animate-pulse rounded-lg bg-muted" />
+                  <div className="flex-1 space-y-2">
+                    <div className="h-4 w-2/5 animate-pulse rounded bg-muted" />
+                    <div className="h-3 w-1/3 animate-pulse rounded bg-muted" />
+                  </div>
+                  <div className="hidden sm:block h-4 w-20 animate-pulse rounded bg-muted" />
+                </motion.div>
               ))}
             </div>
           )}
