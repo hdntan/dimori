@@ -10,8 +10,10 @@ import {
   GlobeIcon,
   HardDriveIcon,
   LightningIcon,
+  PlusIcon,
   PuzzlePieceIcon,
   QueueIcon,
+  X,
 } from '@phosphor-icons/react';
 
 import { Button } from '@frontend/components/Button';
@@ -24,6 +26,7 @@ import {
 } from '@frontend/components/Dialog';
 import { useCreateService } from '@frontend/hooks/useProjectServices';
 import { useServers } from '@frontend/hooks/useServers';
+import { useCreateTechStack, useTechStacks } from '@frontend/hooks/useTechStacks';
 import { useAuthStore } from '@frontend/stores/auth';
 import { useToastStore } from '@frontend/stores/toast';
 import { cn } from '@frontend/lib/utils';
@@ -59,7 +62,8 @@ export const CreateServiceDialog = ({ open, onOpenChange, projectId }: Props) =>
   const [type, setType] = useState('BACKEND');
   const [description, setDescription] = useState('');
   const [selectedServerId, setSelectedServerId] = useState('');
-  const [techStack, setTechStack] = useState('');
+  const [selectedTechs, setSelectedTechs] = useState<string[]>([]);
+  const [newTechName, setNewTechName] = useState('');
   const [urlLocal, setUrlLocal] = useState('');
   const [urlDev, setUrlDev] = useState('');
   const [urlProd, setUrlProd] = useState('');
@@ -68,6 +72,8 @@ export const CreateServiceDialog = ({ open, onOpenChange, projectId }: Props) =>
   const addToast = useToastStore((s) => s.addToast);
   const workspaceId = useAuthStore((s) => s.user?.workspaceId);
   const { data: servers } = useServers(workspaceId);
+  const { data: techStacks } = useTechStacks(workspaceId);
+  const createTechStack = useCreateTechStack();
 
   const handleServerSelect = (serverId: string) => {
     setSelectedServerId(serverId);
@@ -91,7 +97,7 @@ export const CreateServiceDialog = ({ open, onOpenChange, projectId }: Props) =>
         description: description || undefined,
         serverInfo: derivedServerInfo,
         sshCommand: derivedSshCommand,
-        techStack: techStack ? techStack.split(',').map((s) => s.trim()) : [],
+        techStack: selectedTechs,
         urls: {
           ...(urlLocal && { local: urlLocal }),
           ...(urlDev && { dev: urlDev }),
@@ -103,7 +109,8 @@ export const CreateServiceDialog = ({ open, onOpenChange, projectId }: Props) =>
       setType('BACKEND');
       setDescription('');
       setSelectedServerId('');
-      setTechStack('');
+      setSelectedTechs([]);
+      setNewTechName('');
       setUrlLocal('');
       setUrlDev('');
       setUrlProd('');
@@ -198,6 +205,86 @@ export const CreateServiceDialog = ({ open, onOpenChange, projectId }: Props) =>
             />
           </div>
 
+          {/* Tech Stack */}
+          <div className="space-y-2">
+            <label className="text-sm font-medium">{t`Tech Stack`}</label>
+            {/* Selected tags */}
+            {selectedTechs.length > 0 && (
+              <div className="flex flex-wrap gap-1.5">
+                {selectedTechs.map((tech) => (
+                  <span
+                    key={tech}
+                    className="inline-flex items-center gap-1 rounded-md bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary"
+                  >
+                    {tech}
+                    <button
+                      type="button"
+                      onClick={() => setSelectedTechs((prev) => prev.filter((t) => t !== tech))}
+                      className="hover:text-primary/70 transition-colors"
+                    >
+                      <X size={10} />
+                    </button>
+                  </span>
+                ))}
+              </div>
+            )}
+            {/* Available tags + inline add */}
+            <div className="flex flex-wrap gap-1.5">
+              {techStacks
+                ?.filter((ts) => !selectedTechs.includes(ts.name))
+                .map((ts) => (
+                  <button
+                    key={ts.id}
+                    type="button"
+                    onClick={() => setSelectedTechs((prev) => [...prev, ts.name])}
+                    className="rounded-md border border-border/50 px-2 py-0.5 text-xs text-muted-foreground transition-colors hover:border-primary/30 hover:text-foreground hover:bg-primary/5"
+                  >
+                    {ts.name}
+                  </button>
+                ))}
+              {/* Inline create */}
+              <div className="inline-flex items-center gap-1">
+                <input
+                  type="text"
+                  value={newTechName}
+                  onChange={(e) => setNewTechName(e.target.value)}
+                  onKeyDown={async (e) => {
+                    if (e.key === 'Enter' && newTechName.trim() && workspaceId) {
+                      e.preventDefault();
+                      try {
+                        await createTechStack.mutateAsync({ workspaceId, name: newTechName.trim() });
+                        setSelectedTechs((prev) => [...prev, newTechName.trim()]);
+                        setNewTechName('');
+                      } catch {
+                        addToast(t`Failed to add tech`, 'error');
+                      }
+                    }
+                  }}
+                  className="h-6 w-24 rounded-md border border-dashed border-border/50 bg-transparent px-2 text-xs placeholder:text-muted-foreground/30 focus:border-primary/50 focus:outline-none"
+                  placeholder={t`Add new...`}
+                />
+                {newTechName.trim() && (
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      if (!workspaceId) return;
+                      try {
+                        await createTechStack.mutateAsync({ workspaceId, name: newTechName.trim() });
+                        setSelectedTechs((prev) => [...prev, newTechName.trim()]);
+                        setNewTechName('');
+                      } catch {
+                        addToast(t`Failed to add tech`, 'error');
+                      }
+                    }}
+                    className="flex h-6 w-6 items-center justify-center rounded-md bg-primary/10 text-primary transition-colors hover:bg-primary/20"
+                  >
+                    <PlusIcon size={10} />
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+
           {/* Advanced toggle */}
           <button
             type="button"
@@ -239,13 +326,6 @@ export const CreateServiceDialog = ({ open, onOpenChange, projectId }: Props) =>
                     </select>
                   </div>
                 )}
-                <input
-                  type="text"
-                  value={techStack}
-                  onChange={(e) => setTechStack(e.target.value)}
-                  className={inputClass}
-                  placeholder={t`Tech stack — e.g., NestJS, PostgreSQL, Redis`}
-                />
               </div>
 
               {/* URLs with colored env dots */}
