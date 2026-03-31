@@ -220,7 +220,9 @@ export const ServiceDetailPanel = ({ service, projectId }: Props) => {
       >
         <VaultGate>
           {/* Environment tab switcher */}
-          <div className="mb-4 flex items-center gap-1 rounded-lg bg-muted/30 p-1">
+          <div className="mb-4 space-y-2">
+          <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/40">{t`Environment`}</span>
+          <div className="flex items-center gap-1 rounded-lg bg-muted/30 p-1">
             {ENVIRONMENTS.map((env) => {
               const colors = envColors[env] || envColors.local;
               const isActive = activeEnv === env;
@@ -248,6 +250,7 @@ export const ServiceDetailPanel = ({ service, projectId }: Props) => {
                 </button>
               );
             })}
+          </div>
           </div>
 
           {/* .env + Credentials for active environment */}
