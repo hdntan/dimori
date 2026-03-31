@@ -38,6 +38,7 @@ export const DomainsPage = () => {
   const addToast = useToastStore((s) => s.addToast);
 
   const [showAdd, setShowAdd] = useState(false);
+  const [sslFilter, setSslFilter] = useState<string>('ALL');
 
   const handleDelete = async (domain: Domain) => {
     if (!workspaceId) return;
@@ -74,6 +75,32 @@ export const DomainsPage = () => {
           </Button>
         </div>
 
+        {/* SSL filter */}
+        {domains && domains.length > 1 && (
+          <div className="mt-4 flex gap-1.5">
+            {(['ALL', 'ACTIVE', 'EXPIRED', 'NONE'] as const).map((s) => {
+              const count = s === 'ALL' ? domains.length : domains.filter((d) => d.ssl_status === s).length;
+              if (s !== 'ALL' && count === 0) return null;
+              return (
+                <button
+                  key={s}
+                  type="button"
+                  onClick={() => setSslFilter(s)}
+                  className={cn(
+                    'rounded-lg px-3 py-1.5 text-xs font-medium transition-colors',
+                    sslFilter === s
+                      ? 'bg-primary/10 text-primary'
+                      : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
+                  )}
+                >
+                  {s === 'ALL' ? t`All` : sslLabel[s]}
+                  <span className="ml-1.5 tabular-nums opacity-50">{count}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
         {/* Content */}
         <div className="mt-4">
           {isLoading && (
@@ -102,7 +129,9 @@ export const DomainsPage = () => {
 
           {!isLoading && !error && domains && domains.length > 0 && (
             <div className="space-y-2">
-              {domains.map((domain, index) => (
+              {domains
+                .filter((d) => sslFilter === 'ALL' || d.ssl_status === sslFilter)
+                .map((domain, index) => (
                 <motion.div
                   key={domain.id}
                   className="group flex items-center gap-4 rounded-xl border border-border/50 px-4 py-3.5 transition-all hover:border-border"
