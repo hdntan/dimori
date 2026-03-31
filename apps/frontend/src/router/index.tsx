@@ -2,7 +2,6 @@ import { createBrowserRouter, createRoutesFromElements, Navigate, Route } from '
 
 import { AuthLayout } from '@frontend/pages/auth/layout';
 import { LoginPage } from '@frontend/pages/auth/login/page';
-import { RegisterPage } from '@frontend/pages/auth/register/page';
 import { DashboardLayout } from '@frontend/pages/dashboard/layout';
 import { ProjectsPage } from '@frontend/pages/dashboard/projects/page';
 import { ProjectDetailPage } from '@frontend/pages/dashboard/projects/detail/page';
@@ -30,7 +29,6 @@ export const routes = createRoutesFromElements(
         <Route element={<AuthLayout />}>
           <Route element={<GuestGuard />}>
             <Route path="login" element={<LoginPage />} />
-            <Route path="register" element={<RegisterPage />} />
           </Route>
         </Route>
         <Route index element={<Navigate replace to="/auth/login" />} />

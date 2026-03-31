@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
 import { t } from '@lingui/macro';
+import { Eye, EyeSlash } from '@phosphor-icons/react';
 
 import { Badge } from '@frontend/components/Badge';
 import { Button } from '@frontend/components/Button';
@@ -28,6 +29,9 @@ export const AccountPage = () => {
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [showCurrent, setShowCurrent] = useState(false);
+  const [showNew, setShowNew] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const isValid =
@@ -92,46 +96,61 @@ export const AccountPage = () => {
             <label htmlFor="current-password" className="text-sm font-medium">
               {t`Current Password`}
             </label>
-            <input
-              id="current-password"
-              type="password"
-              value={currentPassword}
-              onChange={(e) => setCurrentPassword(e.target.value)}
-              required
-              className={inputClass}
-              placeholder={t`Enter current password`}
-            />
+            <div className="relative">
+              <input
+                id="current-password"
+                type={showCurrent ? 'text' : 'password'}
+                value={currentPassword}
+                onChange={(e) => setCurrentPassword(e.target.value)}
+                required
+                className={inputClass + ' pr-10'}
+                placeholder={t`Enter current password`}
+              />
+              <button type="button" onClick={() => setShowCurrent(!showCurrent)} className="text-muted-foreground hover:text-foreground absolute right-3 top-1/2 -translate-y-1/2 transition-colors" tabIndex={-1}>
+                {showCurrent ? <EyeSlash size={16} /> : <Eye size={16} />}
+              </button>
+            </div>
           </div>
 
           <div className="space-y-2">
             <label htmlFor="new-password" className="text-sm font-medium">
               {t`New Password`}
             </label>
-            <input
-              id="new-password"
-              type="password"
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-              required
-              minLength={8}
-              className={inputClass}
-              placeholder={t`Min. 8 characters`}
-            />
+            <div className="relative">
+              <input
+                id="new-password"
+                type={showNew ? 'text' : 'password'}
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                required
+                minLength={8}
+                className={inputClass + ' pr-10'}
+                placeholder={t`Min. 8 characters`}
+              />
+              <button type="button" onClick={() => setShowNew(!showNew)} className="text-muted-foreground hover:text-foreground absolute right-3 top-1/2 -translate-y-1/2 transition-colors" tabIndex={-1}>
+                {showNew ? <EyeSlash size={16} /> : <Eye size={16} />}
+              </button>
+            </div>
           </div>
 
           <div className="space-y-2">
             <label htmlFor="confirm-password" className="text-sm font-medium">
               {t`Confirm New Password`}
             </label>
-            <input
-              id="confirm-password"
-              type="password"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              required
-              className={inputClass}
-              placeholder={t`Re-enter new password`}
-            />
+            <div className="relative">
+              <input
+                id="confirm-password"
+                type={showConfirm ? 'text' : 'password'}
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                required
+                className={inputClass + ' pr-10'}
+                placeholder={t`Re-enter new password`}
+              />
+              <button type="button" onClick={() => setShowConfirm(!showConfirm)} className="text-muted-foreground hover:text-foreground absolute right-3 top-1/2 -translate-y-1/2 transition-colors" tabIndex={-1}>
+                {showConfirm ? <EyeSlash size={16} /> : <Eye size={16} />}
+              </button>
+            </div>
             {confirmPassword.length > 0 && confirmPassword !== newPassword && (
               <p className="text-error text-xs">{t`Passwords do not match.`}</p>
             )}

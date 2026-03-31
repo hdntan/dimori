@@ -1,10 +1,8 @@
 import { useState } from 'react';
 
 import { t } from '@lingui/macro';
-import { WarningCircle } from '@phosphor-icons/react';
+import { Eye, EyeSlash, WarningCircle } from '@phosphor-icons/react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Link } from 'react-router';
-
 import { Button } from '@frontend/components/Button';
 import { useAuth } from '@frontend/hooks/useAuth';
 
@@ -15,6 +13,7 @@ export const LoginPage = () => {
   const { login } = useAuth();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -78,16 +77,26 @@ export const LoginPage = () => {
           <label htmlFor="password" className="text-sm font-medium">
             {t`Password`}
           </label>
-          <input
-            id="password"
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            autoComplete="current-password"
-            required
-            className={inputClass}
-            placeholder={t`Enter your password`}
-          />
+          <div className="relative">
+            <input
+              id="password"
+              type={showPassword ? 'text' : 'password'}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete="current-password"
+              required
+              className={inputClass + ' pr-10'}
+              placeholder={t`Enter your password`}
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              className="text-muted-foreground hover:text-foreground absolute right-3 top-1/2 -translate-y-1/2 transition-colors"
+              tabIndex={-1}
+            >
+              {showPassword ? <EyeSlash size={16} /> : <Eye size={16} />}
+            </button>
+          </div>
         </div>
 
         <Button type="submit" className="w-full" disabled={loading}>
@@ -95,11 +104,8 @@ export const LoginPage = () => {
         </Button>
       </form>
 
-      <p className="text-muted-foreground mt-6 text-center text-sm">
-        {t`Don't have an account?`}{' '}
-        <Link to="/auth/register" className="text-primary hover:underline">
-          {t`Register`}
-        </Link>
+      <p className="text-muted-foreground mt-6 text-center text-xs">
+        {t`Contact your admin to get an account.`}
       </p>
     </motion.div>
   );
