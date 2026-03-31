@@ -23,6 +23,8 @@ import {
   DialogTitle,
 } from '@frontend/components/Dialog';
 import { useCreateService } from '@frontend/hooks/useProjectServices';
+import { useServers } from '@frontend/hooks/useServers';
+import { useAuthStore } from '@frontend/stores/auth';
 import { useToastStore } from '@frontend/stores/toast';
 import { cn } from '@frontend/lib/utils';
 
@@ -56,6 +58,7 @@ export const CreateServiceDialog = ({ open, onOpenChange, projectId }: Props) =>
   const [name, setName] = useState('');
   const [type, setType] = useState('BACKEND');
   const [description, setDescription] = useState('');
+  const [selectedServerId, setSelectedServerId] = useState('');
   const [serverInfo, setServerInfo] = useState('');
   const [sshCommand, setSshCommand] = useState('');
   const [techStack, setTechStack] = useState('');
@@ -65,6 +68,26 @@ export const CreateServiceDialog = ({ open, onOpenChange, projectId }: Props) =>
   const [showAdvanced, setShowAdvanced] = useState(false);
   const createService = useCreateService();
   const addToast = useToastStore((s) => s.addToast);
+  const workspaceId = useAuthStore((s) => s.user?.workspaceId);
+  const { data: servers } = useServers(workspaceId);
+
+  const handleServerSelect = (serverId: string) => {
+    setSelectedServerId(serverId);
+    if (!serverId) {
+      setServerInfo('');
+      setSshCommand('');
+      return;
+    }
+    const server = servers?.find((s) => s.id === serverId);
+    if (server) {
+      setServerInfo(`${server.name} — ${server.ip_address} (${server.provider})`);
+      setSshCommand(
+        server.ssh_user
+          ? `ssh ${server.ssh_user}@${server.ip_address}${server.ssh_port !== 22 ? ` -p ${server.ssh_port}` : ''}`
+          : ''
+      );
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -87,6 +110,7 @@ export const CreateServiceDialog = ({ open, onOpenChange, projectId }: Props) =>
       setName('');
       setType('BACKEND');
       setDescription('');
+      setSelectedServerId('');
       setServerInfo('');
       setSshCommand('');
       setTechStack('');
@@ -206,8 +230,25 @@ export const CreateServiceDialog = ({ open, onOpenChange, projectId }: Props) =>
               animate={{ opacity: 1, height: 'auto' }}
               className="space-y-4 overflow-hidden"
             >
-              {/* Infrastructure */}
+              {/* Server selection */}
               <div className="space-y-2">
+                {servers && servers.length > 0 && (
+                  <div className="space-y-1.5">
+                    <label className="text-muted-foreground text-xs font-medium">{t`Select Server`}</label>
+                    <select
+                      value={selectedServerId}
+                      onChange={(e) => handleServerSelect(e.target.value)}
+                      className={inputClass}
+                    >
+                      <option value="">{t`None — enter manually`}</option>
+                      {servers.map((s) => (
+                        <option key={s.id} value={s.id}>
+                          {s.name} ({s.ip_address}) — {s.provider}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
                 <input
                   type="text"
                   value={serverInfo}
