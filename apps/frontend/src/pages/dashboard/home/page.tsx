@@ -4,7 +4,9 @@ import relativeTime from 'dayjs/plugin/relativeTime';
 import { motion } from 'framer-motion';
 import {
   BriefcaseIcon,
+  Desktop,
   FolderSimple,
+  Globe,
   Lightning,
   PencilSimple,
   PlusIcon,
@@ -18,6 +20,8 @@ import { EmptyState } from '@frontend/components/EmptyState';
 import { PageTransition } from '@frontend/components/PageTransition';
 import { useWorkspaceActivity } from '@frontend/hooks/useActivity';
 import { useProjects } from '@frontend/hooks/useProjects';
+import { useDomains } from '@frontend/hooks/useDomains';
+import { useServers } from '@frontend/hooks/useServers';
 import { useWorkspaceMembers } from '@frontend/hooks/useWorkspace';
 import { cn } from '@frontend/lib/utils';
 import { useAuthStore } from '@frontend/stores/auth';
@@ -83,6 +87,8 @@ export function DashboardHomePage() {
 
   const { data: projects } = useProjects(workspaceId);
   const { data: members } = useWorkspaceMembers(workspaceId);
+  const { data: servers } = useServers(workspaceId);
+  const { data: domains } = useDomains(workspaceId);
   const { data: activity, isLoading: activityLoading } = useWorkspaceActivity(workspaceId, {
     limit: 10,
   });
@@ -102,6 +108,8 @@ export function DashboardHomePage() {
   const completedCount = projects?.filter((p) => p.status === 'COMPLETED').length ?? 0;
   const servicesCount = projects?.reduce((sum, p) => sum + (p.servicesCount ?? 0), 0) ?? 0;
   const memberCount = members?.length ?? 0;
+  const serverCount = servers?.length ?? 0;
+  const domainCount = domains?.length ?? 0;
 
   const displayName = user?.displayName || user?.username || 'there';
 
@@ -123,7 +131,7 @@ export function DashboardHomePage() {
           variants={staggerContainer}
           initial="hidden"
           animate="show"
-          className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3"
+          className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5"
         >
           <StatCard
             icon={FolderSimple}
@@ -137,10 +145,14 @@ export function DashboardHomePage() {
             label={t`Services`}
           />
           <StatCard
-            icon={UsersThree}
-            value={isAdmin ? memberCount : '--'}
-            label={t`Team Members`}
-            detail={isAdmin ? undefined : t`Visible to admins`}
+            icon={Desktop}
+            value={serverCount}
+            label={t`Servers`}
+          />
+          <StatCard
+            icon={Globe}
+            value={domainCount}
+            label={t`Domains`}
           />
         </motion.div>
 
