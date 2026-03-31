@@ -83,6 +83,16 @@ export const ServersPage = () => {
     }
   };
 
+  if (!workspaceId) {
+    return (
+      <div className="flex flex-col items-center justify-center py-20 text-center">
+        <Desktop size={48} weight="duotone" className="text-muted-foreground mb-4" />
+        <h3 className="text-lg font-medium">{t`No workspace`}</h3>
+        <p className="text-muted-foreground mt-1 text-sm">{t`Create a workspace first to manage servers.`}</p>
+      </div>
+    );
+  }
+
   return (
     <PageTransition>
       <div>
@@ -90,11 +100,9 @@ export const ServersPage = () => {
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-2xl font-bold">{t`Servers`}</h1>
-            {servers && (
-              <p className="text-muted-foreground mt-1 text-sm">
-                {servers.length} {servers.length === 1 ? t`server` : t`servers`}
-              </p>
-            )}
+            <p className="text-muted-foreground mt-1 text-sm">
+              {servers ? `${servers.length} ${servers.length === 1 ? t`server` : t`servers`}` : t`Manage your infrastructure`}
+            </p>
           </div>
           <Button size="sm" className="gap-1.5" onClick={() => setShowAdd(true)}>
             <PlusIcon size={14} />
@@ -144,9 +152,22 @@ export const ServersPage = () => {
         {/* Content */}
         <div className="mt-4">
           {isLoading && (
-            <div className="space-y-3">
+            <div className="space-y-2">
               {Array.from({ length: 4 }).map((_, i) => (
-                <div key={i} className="bg-muted h-20 animate-pulse rounded-xl" />
+                <motion.div
+                  key={i}
+                  className="flex items-center gap-4 rounded-xl border border-border/50 px-4 py-3.5"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: i * 0.1 }}
+                >
+                  <div className="h-10 w-10 animate-pulse rounded-lg bg-muted" />
+                  <div className="flex-1 space-y-2">
+                    <div className="h-4 w-1/3 animate-pulse rounded bg-muted" />
+                    <div className="h-3 w-1/2 animate-pulse rounded bg-muted" />
+                  </div>
+                  <div className="hidden sm:block h-4 w-16 animate-pulse rounded bg-muted" />
+                </motion.div>
               ))}
             </div>
           )}
@@ -217,6 +238,12 @@ export const ServersPage = () => {
                         <>
                           <span className="mx-0.5">·</span>
                           <span>{server.region}</span>
+                        </>
+                      )}
+                      {server.os && (
+                        <>
+                          <span className="mx-0.5">·</span>
+                          <span>{server.os}</span>
                         </>
                       )}
                     </div>
