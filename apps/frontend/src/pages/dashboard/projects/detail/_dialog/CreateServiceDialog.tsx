@@ -4,6 +4,7 @@ import { t } from '@lingui/macro';
 import { motion } from 'framer-motion';
 import {
   BrowserIcon,
+  CaretDown,
   DatabaseIcon,
   GearIcon,
   GlobeIcon,
@@ -61,6 +62,7 @@ export const CreateServiceDialog = ({ open, onOpenChange, projectId }: Props) =>
   const [urlLocal, setUrlLocal] = useState('');
   const [urlDev, setUrlDev] = useState('');
   const [urlProd, setUrlProd] = useState('');
+  const [showAdvanced, setShowAdvanced] = useState(false);
   const createService = useCreateService();
   const addToast = useToastStore((s) => s.addToast);
 
@@ -165,59 +167,78 @@ export const CreateServiceDialog = ({ open, onOpenChange, projectId }: Props) =>
             />
           </div>
 
-          {/* Infrastructure section */}
-          <div className="space-y-3">
-            <label className="text-muted-foreground text-xs font-medium uppercase tracking-wider">{t`Infrastructure`}</label>
-            <div className="space-y-2">
-              <input
-                type="text"
-                value={serverInfo}
-                onChange={(e) => setServerInfo(e.target.value)}
-                className={inputClass}
-                placeholder={t`Server info — e.g., AWS EC2 t3.medium`}
-              />
-              <input
-                type="text"
-                value={sshCommand}
-                onChange={(e) => setSshCommand(e.target.value)}
-                className={cn(inputClass, 'font-mono text-xs')}
-                placeholder={t`SSH — e.g., ssh user@1.2.3.4 -i key.pem`}
-              />
-              <input
-                type="text"
-                value={techStack}
-                onChange={(e) => setTechStack(e.target.value)}
-                className={inputClass}
-                placeholder={t`Tech stack — e.g., NestJS, PostgreSQL, Redis`}
-              />
-            </div>
-          </div>
+          {/* Advanced toggle */}
+          <button
+            type="button"
+            onClick={() => setShowAdvanced(!showAdvanced)}
+            className="text-muted-foreground hover:text-foreground flex w-full items-center gap-2 text-xs font-medium transition-colors"
+          >
+            <motion.span
+              animate={{ rotate: showAdvanced ? 180 : 0 }}
+              transition={{ duration: 0.2 }}
+            >
+              <CaretDown size={14} />
+            </motion.span>
+            {t`Infrastructure & URLs`}
+            <span className="bg-border h-px flex-1" />
+          </button>
 
-          {/* URLs with colored env dots */}
-          <div className="space-y-3">
-            <label className="text-muted-foreground text-xs font-medium uppercase tracking-wider">{t`URLs`}</label>
-            <div className="space-y-2">
-              {[
-                { key: 'local', label: 'Local', value: urlLocal, set: setUrlLocal, placeholder: 'http://localhost:3000' },
-                { key: 'dev', label: 'Dev', value: urlDev, set: setUrlDev, placeholder: 'https://dev.example.com' },
-                { key: 'production', label: 'Prod', value: urlProd, set: setUrlProd, placeholder: 'https://example.com' },
-              ].map((url) => (
-                <div key={url.key} className="flex items-center gap-2">
-                  <div className="flex w-16 shrink-0 items-center gap-1.5">
-                    <span className={cn('h-2 w-2 rounded-full', envDots[url.key])} />
-                    <span className="text-muted-foreground text-xs">{url.label}</span>
+          {showAdvanced && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              className="space-y-4 overflow-hidden"
+            >
+              {/* Infrastructure */}
+              <div className="space-y-2">
+                <input
+                  type="text"
+                  value={serverInfo}
+                  onChange={(e) => setServerInfo(e.target.value)}
+                  className={inputClass}
+                  placeholder={t`Server info — e.g., AWS EC2 t3.medium`}
+                />
+                <input
+                  type="text"
+                  value={sshCommand}
+                  onChange={(e) => setSshCommand(e.target.value)}
+                  className={cn(inputClass, 'font-mono text-xs')}
+                  placeholder={t`SSH — e.g., ssh user@1.2.3.4 -i key.pem`}
+                />
+                <input
+                  type="text"
+                  value={techStack}
+                  onChange={(e) => setTechStack(e.target.value)}
+                  className={inputClass}
+                  placeholder={t`Tech stack — e.g., NestJS, PostgreSQL, Redis`}
+                />
+              </div>
+
+              {/* URLs with colored env dots */}
+              <div className="space-y-2">
+                <label className="text-muted-foreground text-xs font-medium">{t`URLs`}</label>
+                {[
+                  { key: 'local', label: 'Local', value: urlLocal, set: setUrlLocal, placeholder: 'http://localhost:3000' },
+                  { key: 'dev', label: 'Dev', value: urlDev, set: setUrlDev, placeholder: 'https://dev.example.com' },
+                  { key: 'production', label: 'Prod', value: urlProd, set: setUrlProd, placeholder: 'https://example.com' },
+                ].map((url) => (
+                  <div key={url.key} className="flex items-center gap-2">
+                    <div className="flex w-16 shrink-0 items-center gap-1.5">
+                      <span className={cn('h-2 w-2 rounded-full', envDots[url.key])} />
+                      <span className="text-muted-foreground text-xs">{url.label}</span>
+                    </div>
+                    <input
+                      type="url"
+                      value={url.value}
+                      onChange={(e) => url.set(e.target.value)}
+                      className={cn(inputClass, 'flex-1')}
+                      placeholder={url.placeholder}
+                    />
                   </div>
-                  <input
-                    type="url"
-                    value={url.value}
-                    onChange={(e) => url.set(e.target.value)}
-                    className={cn(inputClass, 'flex-1')}
-                    placeholder={url.placeholder}
-                  />
-                </div>
-              ))}
-            </div>
-          </div>
+                ))}
+              </div>
+            </motion.div>
+          )}
 
           {/* Actions */}
           <div className="flex justify-end gap-3 pt-1">
