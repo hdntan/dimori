@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react';
 
 import { t } from '@lingui/macro';
-import { Buildings, CheckCircle, Copy, Eye, EyeSlash, Lock, UserCircle, XCircle } from '@phosphor-icons/react';
+import { Buildings, CheckCircle, Copy, Eye, EyeSlash, Lock, SignOut, UserCircle, XCircle } from '@phosphor-icons/react';
 import { motion } from 'framer-motion';
 
 import { Badge } from '@frontend/components/Badge';
 import { Button } from '@frontend/components/Button';
 import { PageTransition } from '@frontend/components/PageTransition';
 import { useUpdateWorkspace, useWorkspaceMembers } from '@frontend/hooks/useWorkspace';
+import { useAuth } from '@frontend/hooks/useAuth';
 import { useApiClient } from '@frontend/lib/api-client';
 import { PASSWORD_RULES, getPasswordStrength, isPasswordValid } from '@frontend/lib/password-validation';
 import { cn } from '@frontend/lib/utils';
@@ -31,6 +32,7 @@ export const SettingsPage = () => {
   const isOwner = user?.workspaceRole === 'OWNER';
   const { data: members } = useWorkspaceMembers(isOwner ? workspaceId : undefined);
   const updateWorkspace = useUpdateWorkspace();
+  const { logout } = useAuth();
   const apiClient = useApiClient();
   const addToast = useToastStore((s) => s.addToast);
 
@@ -317,6 +319,30 @@ export const SettingsPage = () => {
               </Button>
             </div>
           </form>
+        </motion.div>
+
+        {/* Session */}
+        <motion.div
+          className="border-border/50 mt-4 rounded-xl border p-5"
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: isOwner ? 0.2 : 0.15 }}
+        >
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-rose-500/10">
+                <SignOut size={14} weight="duotone" className="text-rose-500" />
+              </div>
+              <div>
+                <h2 className="text-sm font-semibold">{t`Session`}</h2>
+                <p className="text-muted-foreground/50 text-xs">{t`Sign out of your account on this device`}</p>
+              </div>
+            </div>
+            <Button variant="ghost" size="sm" onClick={logout} className="text-rose-500 hover:text-rose-400 hover:bg-rose-500/10 gap-1.5">
+              <SignOut size={12} />
+              {t`Sign Out`}
+            </Button>
+          </div>
         </motion.div>
       </div>
     </PageTransition>
