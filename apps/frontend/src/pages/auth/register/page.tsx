@@ -1,12 +1,14 @@
 import { useState } from 'react';
 
 import { t } from '@lingui/macro';
-import { Eye, EyeSlash, WarningCircle } from '@phosphor-icons/react';
+import { CheckCircle, Eye, EyeSlash, WarningCircle, XCircle } from '@phosphor-icons/react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Link } from 'react-router';
 
 import { Button } from '@frontend/components/Button';
 import { useAuth } from '@frontend/hooks/useAuth';
+import { cn } from '@frontend/lib/utils';
+import { PASSWORD_RULES, getPasswordStrength, isPasswordValid } from '@frontend/lib/password-validation';
 
 const inputClass =
   'border-border bg-background ring-offset-background placeholder:text-muted-foreground focus-visible:ring-primary flex h-10 w-full rounded-md border px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 transition-colors';
@@ -31,8 +33,8 @@ export const RegisterPage = () => {
       return;
     }
 
-    if (password.length < 8) {
-      setError(t`Password must be at least 8 characters`);
+    if (!isPasswordValid(password)) {
+      setError(t`Password does not meet all requirements`);
       return;
     }
 
@@ -138,6 +140,46 @@ export const RegisterPage = () => {
             </button>
           </div>
         </div>
+
+        {/* Password strength indicator */}
+        {password.length > 0 && (
+          <div className="space-y-2">
+            <div className="flex gap-1">
+              {Array.from({ length: PASSWORD_RULES.length }).map((_, i) => (
+                <div
+                  key={i}
+                  className={cn(
+                    'h-1 flex-1 rounded-full transition-colors',
+                    i < getPasswordStrength(password)
+                      ? getPasswordStrength(password) <= 2
+                        ? 'bg-error'
+                        : getPasswordStrength(password) <= 4
+                          ? 'bg-amber-400'
+                          : 'bg-emerald-400'
+                      : 'bg-muted'
+                  )}
+                />
+              ))}
+            </div>
+            <div className="space-y-0.5">
+              {PASSWORD_RULES.map((rule) => {
+                const passed = rule.test(password);
+                return (
+                  <div
+                    key={rule.label}
+                    className={cn(
+                      'flex items-center gap-1.5 text-xs transition-colors',
+                      passed ? 'text-emerald-400' : 'text-muted-foreground/50'
+                    )}
+                  >
+                    {passed ? <CheckCircle size={12} weight="fill" /> : <XCircle size={12} />}
+                    {rule.label}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
 
         <div className="space-y-2">
           <label htmlFor="confirmPassword" className="text-sm font-medium">
