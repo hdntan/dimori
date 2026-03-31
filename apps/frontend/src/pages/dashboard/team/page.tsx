@@ -7,7 +7,9 @@ import { motion } from 'framer-motion';
 import { Badge } from '@frontend/components/Badge';
 import { Button } from '@frontend/components/Button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@frontend/components/Dialog';
+import { EmptyState } from '@frontend/components/EmptyState';
 import { PageTransition } from '@frontend/components/PageTransition';
+import { useToastStore } from '@frontend/stores/toast';
 import {
   useWorkspaceMembers,
   useRemoveMember,
@@ -43,14 +45,16 @@ export const TeamPage = () => {
 
   const removeMember = useRemoveMember();
   const activateMember = useActivateMember();
+  const addToast = useToastStore((s) => s.addToast);
 
   const handleRemove = async () => {
     if (!removingMember || !workspaceId) return;
     try {
       await removeMember.mutateAsync({ workspaceId, userId: removingMember.userId });
+      addToast(t`${removingMember.username} removed from workspace`);
       setRemovingMember(null);
     } catch {
-      // error handled by mutation
+      addToast(t`Failed to remove member`, 'error');
     }
   };
 
@@ -116,17 +120,13 @@ export const TeamPage = () => {
           )}
 
           {!isLoading && !error && (!members || members.length === 0) && (
-            <div className="flex flex-col items-center justify-center py-20 text-center">
-              <UsersThree size={48} weight="duotone" className="text-muted-foreground mb-4" />
-              <h3 className="text-lg font-medium">{t`No team members`}</h3>
-              <p className="text-muted-foreground mt-1 text-sm">
-                {t`Add members to your workspace to collaborate.`}
-              </p>
-              <Button className="mt-4" onClick={() => setShowAdd(true)}>
-                <PlusIcon size={16} className="mr-2" />
-                {t`Add Member`}
-              </Button>
-            </div>
+            <EmptyState
+              icon={UsersThree}
+              title={t`No team members`}
+              description={t`Add members to your workspace to collaborate.`}
+              actionLabel={t`Add Member`}
+              onAction={() => setShowAdd(true)}
+            />
           )}
 
           {!isLoading && !error && members && members.length > 0 && (
@@ -146,7 +146,7 @@ export const TeamPage = () => {
                   {members.map((member: WorkspaceMember, index: number) => (
                     <motion.tr
                       key={member.userId}
-                      className="border-border border-b transition-colors last:border-0"
+                      className="border-border hover:bg-muted/50 border-b transition-colors last:border-0"
                       initial={{ opacity: 0, y: -10 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: index * 0.05 }}

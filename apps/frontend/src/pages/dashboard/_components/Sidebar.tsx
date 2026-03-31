@@ -1,8 +1,8 @@
 import { t } from '@lingui/macro';
 import { BriefcaseIcon, ClockCounterClockwise, GearIcon, UserCircle, UsersThree } from '@phosphor-icons/react';
+import { motion } from 'framer-motion';
 import { Link, useLocation } from 'react-router';
 
-import { Button } from '@frontend/components/Button';
 import { Copyright } from '@frontend/components/Copyright';
 import { Separator } from '@frontend/components/Separator';
 import { useAuth } from '@frontend/hooks/useAuth';
@@ -32,29 +32,37 @@ export const Sidebar = ({ setOpen }: Props) => {
 
       <Separator className="my-4" />
 
-      <nav className="flex flex-1 flex-col gap-y-2">
+      <nav className="flex flex-1 flex-col gap-y-1">
         {navItems
           .filter((item) => !item.roles || (user?.workspaceRole && item.roles.includes(user.workspaceRole)))
           .map((item) => {
-          const isActive = location.pathname.startsWith(item.path);
+          const isActive = location.pathname.startsWith(item.path) ||
+            (item.path === '/dashboard/projects' && location.pathname === '/dashboard');
           return (
-            <Button
+            <Link
               key={item.path}
-              asChild
-              variant="ghost"
-              className={cn('justify-start gap-3', isActive && 'bg-secondary/50')}
+              to={item.path}
+              onClick={() => setOpen?.(false)}
+              className={cn(
+                'relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-all duration-200',
+                isActive
+                  ? 'bg-primary/10 text-primary'
+                  : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+              )}
             >
-              <Link to={item.path} onClick={() => setOpen?.(false)}>
-                <item.icon size={20} weight={isActive ? 'duotone' : 'regular'} />
-                <span className="flex-1">{item.label()}</span>
-                {!isActive && (
-                  <span className="text-muted-foreground text-xs">{item.shortcut}</span>
-                )}
-                {isActive && (
-                  <span className="bg-primary shadow-primary h-2 w-2 animate-pulse rounded-full shadow-[0_0_8px]" />
-                )}
-              </Link>
-            </Button>
+              {isActive && (
+                <motion.div
+                  layoutId="sidebar-active"
+                  className="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-full bg-primary shadow-[0_0_8px] shadow-primary/50"
+                  transition={{ type: 'spring', stiffness: 400, damping: 28 }}
+                />
+              )}
+              <item.icon size={18} weight={isActive ? 'duotone' : 'regular'} />
+              <span className="flex-1">{item.label()}</span>
+              {!isActive && (
+                <span className="text-muted-foreground/40 text-[10px] font-normal">{item.shortcut}</span>
+              )}
+            </Link>
           );
         })}
       </nav>
@@ -62,10 +70,19 @@ export const Sidebar = ({ setOpen }: Props) => {
       <div className="mt-auto space-y-3">
         <Separator />
         <div className="flex items-center justify-between">
-          <span className="text-sm font-medium">{user?.displayName || user?.username}</span>
-          <Button variant="ghost" size="sm" onClick={logout}>
+          <div className="flex items-center gap-2">
+            <div className="bg-primary/10 text-primary flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold">
+              {(user?.displayName || user?.username || '?')[0].toUpperCase()}
+            </div>
+            <span className="text-sm font-medium">{user?.displayName || user?.username}</span>
+          </div>
+          <button
+            type="button"
+            onClick={logout}
+            className="text-muted-foreground hover:text-foreground text-xs transition-colors"
+          >
             {t`Logout`}
-          </Button>
+          </button>
         </div>
         <Copyright />
       </div>

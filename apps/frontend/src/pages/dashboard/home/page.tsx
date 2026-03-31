@@ -1,21 +1,25 @@
+import { t } from '@lingui/macro';
 import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
 import { motion } from 'framer-motion';
 import {
-  Briefcase as BriefcaseIcon,
+  BriefcaseIcon,
   FolderSimple,
   Lightning,
-  Plus as PlusIcon,
+  PencilSimple,
+  PlusIcon,
+  Trash,
   UsersThree,
 } from '@phosphor-icons/react';
 import { useNavigate } from 'react-router';
 
+import { Button } from '@frontend/components/Button';
 import { PageTransition } from '@frontend/components/PageTransition';
+import { useWorkspaceActivity } from '@frontend/hooks/useActivity';
 import { useProjects } from '@frontend/hooks/useProjects';
 import { useWorkspaceMembers } from '@frontend/hooks/useWorkspace';
-import { useWorkspaceActivity } from '@frontend/hooks/useActivity';
-import { useAuthStore } from '@frontend/stores/auth';
 import { cn } from '@frontend/lib/utils';
+import { useAuthStore } from '@frontend/stores/auth';
 import type { Project } from '@frontend/types/project';
 
 dayjs.extend(relativeTime);
@@ -27,18 +31,16 @@ const staggerContainer = {
 
 const fadeUp = {
   hidden: { opacity: 0, y: 16 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.35 } },
+  show: { opacity: 1, y: 0, transition: { duration: 0.35, ease: 'easeOut' as const } },
 };
 
 function StatCard({
-  icon,
-  iconBg,
+  icon: Icon,
   value,
   label,
   detail,
 }: {
-  icon: React.ReactNode;
-  iconBg: string;
+  icon: React.ElementType;
   value: number | string;
   label: string;
   detail?: string;
@@ -46,17 +48,17 @@ function StatCard({
   return (
     <motion.div
       variants={fadeUp}
-      className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-800"
+      className="border-border rounded-xl border p-5"
     >
       <div className="flex items-start gap-4">
-        <div className={cn('flex h-10 w-10 items-center justify-center rounded-lg', iconBg)}>
-          {icon}
+        <div className="bg-primary/10 flex h-10 w-10 items-center justify-center rounded-lg">
+          <Icon size={20} weight="duotone" className="text-primary" />
         </div>
         <div>
-          <p className="font-display text-2xl font-bold text-slate-900 dark:text-white">{value}</p>
-          <p className="text-sm text-slate-500 dark:text-slate-400">{label}</p>
+          <p className="font-display text-2xl font-bold tabular-nums">{value}</p>
+          <p className="text-muted-foreground text-sm">{label}</p>
           {detail && (
-            <p className="mt-1 text-xs text-slate-400 dark:text-slate-500">{detail}</p>
+            <p className="text-muted-foreground/60 mt-1 text-xs">{detail}</p>
           )}
         </div>
       </div>
@@ -65,16 +67,10 @@ function StatCard({
 }
 
 function actionIcon(action: string) {
-  switch (true) {
-    case action.includes('create'):
-      return <PlusIcon weight="bold" className="h-4 w-4 text-green-600" />;
-    case action.includes('update'):
-      return <Lightning weight="bold" className="h-4 w-4 text-blue-600" />;
-    case action.includes('delete'):
-      return <Lightning weight="bold" className="h-4 w-4 text-red-600" />;
-    default:
-      return <Lightning weight="bold" className="h-4 w-4 text-slate-500" />;
-  }
+  if (action.includes('create')) return <PlusIcon size={14} weight="bold" className="text-success" />;
+  if (action.includes('delete')) return <Trash size={14} weight="bold" className="text-error" />;
+  if (action.includes('update')) return <PencilSimple size={14} weight="bold" className="text-primary" />;
+  return <Lightning size={14} weight="bold" className="text-muted-foreground" />;
 }
 
 export function DashboardHomePage() {
@@ -109,14 +105,14 @@ export function DashboardHomePage() {
 
   return (
     <PageTransition>
-      <div className="mx-auto max-w-6xl space-y-8 p-6">
+      <div>
         {/* Welcome header */}
         <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>
-          <h1 className="font-display text-2xl font-bold text-slate-900 dark:text-white">
-            Welcome back, {displayName}
+          <h1 className="font-display text-2xl font-bold">
+            {t`Welcome back, ${displayName}`}
           </h1>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Here&apos;s what&apos;s happening in your workspace today.
+          <p className="text-muted-foreground mt-1 text-sm">
+            {t`Here's what's happening in your workspace today.`}
           </p>
         </motion.div>
 
@@ -125,79 +121,73 @@ export function DashboardHomePage() {
           variants={staggerContainer}
           initial="hidden"
           animate="show"
-          className="grid grid-cols-1 gap-4 sm:grid-cols-3"
+          className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3"
         >
           <StatCard
-            icon={<FolderSimple weight="duotone" className="h-5 w-5 text-blue-600" />}
-            iconBg="bg-blue-50 dark:bg-blue-900/30"
+            icon={FolderSimple}
             value={projectCount}
-            label="Projects"
-            detail={`${activeCount} active, ${completedCount} completed`}
+            label={t`Projects`}
+            detail={t`${activeCount} active, ${completedCount} completed`}
           />
           <StatCard
-            icon={<BriefcaseIcon weight="duotone" className="h-5 w-5 text-violet-600" />}
-            iconBg="bg-violet-50 dark:bg-violet-900/30"
+            icon={BriefcaseIcon}
             value={servicesCount}
-            label="Services"
+            label={t`Services`}
           />
           <StatCard
-            icon={<UsersThree weight="duotone" className="h-5 w-5 text-emerald-600" />}
-            iconBg="bg-emerald-50 dark:bg-emerald-900/30"
+            icon={UsersThree}
             value={isAdmin ? memberCount : '--'}
-            label="Team Members"
-            detail={isAdmin ? undefined : 'Visible to admins'}
+            label={t`Team Members`}
+            detail={isAdmin ? undefined : t`Visible to admins`}
           />
         </motion.div>
 
         {/* Activity feed + Quick actions */}
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-          {/* Activity feed (left 2/3) */}
+        <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
+          {/* Activity feed */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.2 }}
-            className="lg:col-span-2 rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-800"
+            className="border-border lg:col-span-2 rounded-xl border p-5"
           >
-            <h2 className="font-display text-lg font-semibold text-slate-900 dark:text-white mb-4">
-              Recent Activity
-            </h2>
+            <h2 className="font-display text-lg font-semibold mb-4">{t`Recent Activity`}</h2>
 
             {activityLoading ? (
               <div className="space-y-3">
                 {[...Array(4)].map((_, i) => (
-                  <div key={i} className="h-10 animate-pulse rounded-lg bg-slate-100 dark:bg-slate-700" />
+                  <div key={i} className="bg-muted h-10 animate-pulse rounded-lg" />
                 ))}
               </div>
             ) : !activity || activity.length === 0 ? (
-              <p className="text-sm text-slate-400 dark:text-slate-500 py-8 text-center">
-                No recent activity yet.
+              <p className="text-muted-foreground/60 py-8 text-center text-sm">
+                {t`No recent activity yet.`}
               </p>
             ) : (
-              <ul className="divide-y divide-slate-100 dark:divide-slate-700">
+              <ul className="divide-y divide-border">
                 {activity.map((entry) => (
                   <li key={entry.id} className="flex items-center gap-3 py-3">
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-700">
+                    <div className="bg-muted flex h-8 w-8 shrink-0 items-center justify-center rounded-full">
                       {actionIcon(entry.action)}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="text-sm text-slate-700 dark:text-slate-300">
+                      <p className="text-sm">
                         <span className="font-medium">{getMemberName(entry.user_id)}</span>
-                        {' '}
-                        <span>{entry.action}</span>
+                        {' '}{entry.action}
                         {entry.target_type && (
-                          <span className="text-slate-400"> {entry.target_type}</span>
+                          <span className="text-muted-foreground"> {entry.target_type}</span>
                         )}
                         {entry.project_id && (
-                          <span className="text-slate-400">
-                            {' '}in{' '}
-                            <span className="font-medium text-slate-600 dark:text-slate-300">
+                          <span className="text-muted-foreground">
+                            {' '}{t`in`}{' '}
+                            <span className="font-medium text-foreground">
                               {getProjectName(entry.project_id)}
                             </span>
                           </span>
                         )}
                       </p>
                     </div>
-                    <span className="shrink-0 text-xs text-slate-400 dark:text-slate-500">
+                    <span className="text-muted-foreground/60 shrink-0 text-xs">
                       {dayjs(entry.created_at).fromNow()}
                     </span>
                   </li>
@@ -206,41 +196,42 @@ export function DashboardHomePage() {
             )}
           </motion.div>
 
-          {/* Quick actions (right 1/3) */}
+          {/* Quick actions */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.3 }}
-            className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-800"
+            className="border-border rounded-xl border p-5"
           >
-            <h2 className="font-display text-lg font-semibold text-slate-900 dark:text-white mb-4">
-              Quick Actions
-            </h2>
-            <div className="space-y-3">
-              <button
+            <h2 className="font-display text-lg font-semibold mb-4">{t`Quick Actions`}</h2>
+            <div className="space-y-2">
+              <Button
+                variant="outline"
+                className="w-full justify-start"
                 onClick={() => navigate('/dashboard/projects')}
-                className="flex w-full items-center gap-3 rounded-lg border border-slate-200 px-4 py-3 text-left text-sm font-medium text-slate-700 transition hover:bg-slate-50 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700"
               >
-                <PlusIcon weight="bold" className="h-4 w-4 text-blue-600" />
-                Create Project
-              </button>
+                <PlusIcon size={16} className="mr-2" />
+                {t`Create Project`}
+              </Button>
 
               {isAdmin && (
                 <>
-                  <button
+                  <Button
+                    variant="outline"
+                    className="w-full justify-start"
                     onClick={() => navigate('/dashboard/team')}
-                    className="flex w-full items-center gap-3 rounded-lg border border-slate-200 px-4 py-3 text-left text-sm font-medium text-slate-700 transition hover:bg-slate-50 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700"
                   >
-                    <UsersThree weight="bold" className="h-4 w-4 text-emerald-600" />
-                    Add Member
-                  </button>
-                  <button
+                    <UsersThree size={16} className="mr-2" />
+                    {t`Add Member`}
+                  </Button>
+                  <Button
+                    variant="outline"
+                    className="w-full justify-start"
                     onClick={() => navigate('/dashboard/settings')}
-                    className="flex w-full items-center gap-3 rounded-lg border border-slate-200 px-4 py-3 text-left text-sm font-medium text-slate-700 transition hover:bg-slate-50 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700"
                   >
-                    <Lightning weight="bold" className="h-4 w-4 text-violet-600" />
-                    Workspace Settings
-                  </button>
+                    <BriefcaseIcon size={16} className="mr-2" />
+                    {t`Workspace Settings`}
+                  </Button>
                 </>
               )}
             </div>

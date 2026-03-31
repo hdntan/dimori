@@ -7,6 +7,7 @@ import { useNavigate } from 'react-router';
 
 import { Badge } from '@frontend/components/Badge';
 import { Button } from '@frontend/components/Button';
+import { EmptyState } from '@frontend/components/EmptyState';
 import { PageTransition } from '@frontend/components/PageTransition';
 import {
   DropdownMenu,
@@ -18,6 +19,7 @@ import { useProjects, useUpdateProject } from '@frontend/hooks/useProjects';
 import { useApiClient } from '@frontend/lib/api-client';
 import { cn } from '@frontend/lib/utils';
 import { useAuthStore } from '@frontend/stores/auth';
+import { useToastStore } from '@frontend/stores/toast';
 import type { Project } from '@frontend/types/project';
 
 import { KanbanBoard } from './_components/KanbanBoard';
@@ -52,8 +54,17 @@ export const ProjectsPage = () => {
   const filtered =
     statusFilter === 'ALL' ? projects : projects?.filter((p: Project) => p.status === statusFilter);
 
+  const addToast = useToastStore((s) => s.addToast);
+
   const handleStatusChange = (projectId: string, newStatus: string) => {
-    updateProject.mutate({ projectId, status: newStatus });
+    const label = statusLabel(newStatus);
+    updateProject.mutate(
+      { projectId, status: newStatus },
+      {
+        onSuccess: () => addToast(t`Project moved to ${label}`),
+        onError: () => addToast(t`Failed to update status`, 'error'),
+      }
+    );
   };
 
   const handleCreateWorkspace = async () => {
@@ -97,14 +108,14 @@ export const ProjectsPage = () => {
         <h1 className="text-2xl font-bold">{t`Projects`}</h1>
         <div className="flex items-center gap-2">
           {/* View toggle */}
-          <div className="flex rounded-lg border border-border bg-muted/40 p-0.5">
+          <div className="relative flex rounded-lg border border-border bg-muted/40 p-0.5">
             <button
               type="button"
               onClick={() => setViewMode('table')}
               className={cn(
-                'flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-all',
+                'relative z-10 flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors',
                 viewMode === 'table'
-                  ? 'bg-background text-foreground shadow-sm'
+                  ? 'text-foreground'
                   : 'text-muted-foreground hover:text-foreground'
               )}
             >
@@ -115,15 +126,25 @@ export const ProjectsPage = () => {
               type="button"
               onClick={() => setViewMode('kanban')}
               className={cn(
-                'flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-all',
+                'relative z-10 flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors',
                 viewMode === 'kanban'
-                  ? 'bg-background text-foreground shadow-sm'
+                  ? 'text-foreground'
                   : 'text-muted-foreground hover:text-foreground'
               )}
             >
               <Kanban size={14} weight="bold" />
               {t`Board`}
             </button>
+            {/* Animated active background */}
+            <motion.div
+              layoutId="view-toggle"
+              className="absolute top-0.5 h-[calc(100%-4px)] rounded-md bg-background shadow-sm"
+              style={{
+                left: viewMode === 'table' ? '2px' : '50%',
+                width: 'calc(50% - 4px)',
+              }}
+              transition={{ type: 'spring', stiffness: 400, damping: 28 }}
+            />
           </div>
 
           <Button onClick={() => setShowCreate(true)}>
@@ -172,17 +193,13 @@ export const ProjectsPage = () => {
         )}
 
         {!isLoading && !error && (!projects || projects.length === 0) && (
-          <div className="flex flex-col items-center justify-center py-20 text-center">
-            <BriefcaseIcon size={48} weight="duotone" className="text-muted-foreground mb-4" />
-            <h3 className="text-lg font-medium">{t`No projects yet`}</h3>
-            <p className="text-muted-foreground mt-1 text-sm">
-              {t`Add your first project to manage services and credentials.`}
-            </p>
-            <Button className="mt-4" onClick={() => setShowCreate(true)}>
-              <PlusIcon size={16} className="mr-2" />
-              {t`Create Project`}
-            </Button>
-          </div>
+          <EmptyState
+            icon={BriefcaseIcon}
+            title={t`No projects yet`}
+            description={t`Add your first project to manage services and credentials.`}
+            actionLabel={t`Create Project`}
+            onAction={() => setShowCreate(true)}
+          />
         )}
 
         {/* Kanban View */}

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { t } from '@lingui/macro';
 
 import { Button } from '@frontend/components/Button';
+import { useToastStore } from '@frontend/stores/toast';
 import {
   Dialog,
   DialogContent,
@@ -27,6 +28,7 @@ export const EditMemberDialog = ({ open, onOpenChange, workspaceId, member }: Pr
   const [role, setRole] = useState(member.role);
   const [password, setPassword] = useState('');
   const updateMember = useUpdateMember();
+  const addToast = useToastStore((s) => s.addToast);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -53,10 +55,11 @@ export const EditMemberDialog = ({ open, onOpenChange, workspaceId, member }: Pr
         userId: member.userId,
         ...changes,
       });
+      addToast(t`Member "${member.username}" updated`);
       setPassword('');
       onOpenChange(false);
     } catch {
-      // error handled by mutation
+      addToast(t`Failed to update member`, 'error');
     }
   };
 

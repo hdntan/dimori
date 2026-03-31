@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { t } from '@lingui/macro';
 
 import { Button } from '@frontend/components/Button';
+import { useToastStore } from '@frontend/stores/toast';
 import {
   Dialog,
   DialogContent,
@@ -47,6 +48,7 @@ const inputClass =
   'border-border bg-background ring-offset-background placeholder:text-muted-foreground focus-visible:ring-primary flex h-10 w-full rounded-md border px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2';
 
 export const BulkAddDialog = ({ open, onOpenChange, workspaceId }: Props) => {
+  const addToast = useToastStore((s) => s.addToast);
   const [csvText, setCsvText] = useState('');
   const [preview, setPreview] = useState<ParsedMember[] | null>(null);
   const bulkCreate = useBulkCreateMembers();
@@ -65,11 +67,12 @@ export const BulkAddDialog = ({ open, onOpenChange, workspaceId }: Props) => {
     if (!preview) return;
     try {
       await bulkCreate.mutateAsync({ workspaceId, members: preview });
+      addToast(t`${preview.length} members created successfully`);
       setCsvText('');
       setPreview(null);
       onOpenChange(false);
     } catch {
-      // error handled by mutation
+      addToast(t`Failed to create members`, 'error');
     }
   };
 

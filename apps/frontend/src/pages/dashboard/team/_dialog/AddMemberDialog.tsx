@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { t } from '@lingui/macro';
 
 import { Button } from '@frontend/components/Button';
+import { useToastStore } from '@frontend/stores/toast';
 import {
   Dialog,
   DialogContent,
@@ -27,6 +28,7 @@ export const AddMemberDialog = ({ open, onOpenChange, workspaceId }: Props) => {
   const [displayName, setDisplayName] = useState('');
   const [role, setRole] = useState('MEMBER');
   const createMember = useCreateMember();
+  const addToast = useToastStore((s) => s.addToast);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -38,13 +40,14 @@ export const AddMemberDialog = ({ open, onOpenChange, workspaceId }: Props) => {
         displayName: displayName || undefined,
         role,
       });
+      addToast(t`Member "${username}" created successfully`);
       setUsername('');
       setPassword('');
       setDisplayName('');
       setRole('MEMBER');
       onOpenChange(false);
     } catch {
-      // error handled by mutation
+      addToast(t`Failed to create member`, 'error');
     }
   };
 

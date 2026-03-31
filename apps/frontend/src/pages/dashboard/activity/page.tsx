@@ -7,6 +7,7 @@ import relativeTime from 'dayjs/plugin/relativeTime';
 import { motion } from 'framer-motion';
 
 import { Button } from '@frontend/components/Button';
+import { EmptyState } from '@frontend/components/EmptyState';
 import { PageTransition } from '@frontend/components/PageTransition';
 import { useWorkspaceActivity } from '@frontend/hooks/useActivity';
 import type { ActivityEntry } from '@frontend/hooks/useActivity';
@@ -46,7 +47,7 @@ function actionIcon(action: string) {
   if (action.includes('delete')) {
     return <Trash weight="bold" className="h-4 w-4 text-red-600" />;
   }
-  return <Lightning weight="bold" className="h-4 w-4 text-slate-500" />;
+  return <Lightning weight="bold" className="h-4 w-4 text-muted-foreground" />;
 }
 
 const staggerContainer = {
@@ -108,10 +109,10 @@ export function ActivityPage() {
     <PageTransition>
     <div className="mx-auto max-w-4xl space-y-6 p-6">
       <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>
-        <h1 className="font-display text-2xl font-bold text-slate-900 dark:text-white">
+        <h1 className="font-display text-2xl font-bold text-foreground">
           <Trans>Activity Log</Trans>
         </h1>
-        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+        <p className="mt-1 text-sm text-muted-foreground dark:text-muted-foreground">
           <Trans>Full history of workspace activity.</Trans>
         </p>
       </motion.div>
@@ -189,23 +190,22 @@ export function ActivityPage() {
       {isLoading ? (
         <div className="space-y-3">
           {[...Array(5)].map((_, i) => (
-            <div key={i} className="h-12 animate-pulse rounded-lg bg-slate-100 dark:bg-slate-700" />
+            <div key={i} className="h-12 animate-pulse rounded-lg bg-muted" />
           ))}
         </div>
       ) : !activity || activity.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-16 text-center">
-          <Lightning weight="duotone" className="mb-3 h-12 w-12 text-slate-300 dark:text-slate-600" />
-          <p className="text-sm text-slate-400 dark:text-slate-500">
-            <Trans>No activity found.</Trans>
-          </p>
-        </div>
+        <EmptyState
+          icon={Lightning}
+          title={t`No activity found`}
+          description={t`Activity will appear here as your team makes changes.`}
+        />
       ) : (
         <>
           <motion.ul
             variants={staggerContainer}
             initial="hidden"
             animate="show"
-            className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white dark:divide-slate-700 dark:border-slate-700 dark:bg-slate-800"
+            className="divide-y divide-border rounded-xl border border-border"
           >
             {activity.map((entry: ActivityEntry) => (
               <motion.li
@@ -213,28 +213,28 @@ export function ActivityPage() {
                 variants={fadeUp}
                 className="flex items-center gap-3 px-4 py-3"
               >
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-700">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-muted">
                   {actionIcon(entry.action)}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm text-slate-700 dark:text-slate-300">
+                  <p className="text-sm text-foreground">
                     <span className="font-medium">{resolveUser(entry.user_id)}</span>{' '}
                     <span>{entry.action}</span>
                     {entry.target_type && (
-                      <span className="text-slate-400"> {entry.target_type}</span>
+                      <span className="text-muted-foreground"> {entry.target_type}</span>
                     )}
                     {entry.project_id && (
-                      <span className="text-slate-400">
+                      <span className="text-muted-foreground">
                         {' '}
                         <Trans>in</Trans>{' '}
-                        <span className="font-medium text-slate-600 dark:text-slate-300">
+                        <span className="font-medium text-foreground">
                           {resolveProject(entry.project_id)}
                         </span>
                       </span>
                     )}
                   </p>
                 </div>
-                <span className="shrink-0 text-xs text-slate-400 dark:text-slate-500">
+                <span className="shrink-0 text-xs text-muted-foreground dark:text-muted-foreground">
                   {dayjs(entry.created_at).fromNow()}
                 </span>
               </motion.li>

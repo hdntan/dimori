@@ -1,10 +1,15 @@
 import { useState } from 'react';
 
 import { t } from '@lingui/macro';
+import { WarningCircle } from '@phosphor-icons/react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { Link } from 'react-router';
 
 import { Button } from '@frontend/components/Button';
 import { useAuth } from '@frontend/hooks/useAuth';
+
+const inputClass =
+  'border-border bg-background ring-offset-background placeholder:text-muted-foreground focus-visible:ring-primary flex h-10 w-full rounded-md border px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 transition-colors';
 
 export const LoginPage = () => {
   const { login } = useAuth();
@@ -20,7 +25,7 @@ export const LoginPage = () => {
 
     try {
       await login(username, password);
-      window.location.href = '/dashboard/projects';
+      window.location.href = '/dashboard';
     } catch (err: any) {
       setError(err?.message || t`Invalid username or password`);
     } finally {
@@ -29,15 +34,28 @@ export const LoginPage = () => {
   };
 
   return (
-    <div className="border-border rounded-lg border bg-background p-8 shadow-sm">
+    <motion.div
+      className="border-border rounded-xl border bg-background/80 p-8 shadow-lg backdrop-blur-sm"
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: 0.2, duration: 0.4 }}
+    >
       <h1 className="font-display mb-6 text-center text-2xl font-bold">{t`Log in`}</h1>
 
       <form onSubmit={handleSubmit} className="space-y-4">
-        {error && (
-          <div className="bg-error/10 text-error rounded-md px-4 py-3 text-sm">
-            {error}
-          </div>
-        )}
+        <AnimatePresence>
+          {error && (
+            <motion.div
+              initial={{ opacity: 0, y: -8, height: 0 }}
+              animate={{ opacity: 1, y: 0, height: 'auto' }}
+              exit={{ opacity: 0, y: -8, height: 0 }}
+              className="flex items-center gap-2 rounded-lg bg-error/10 px-4 py-3 text-sm text-error"
+            >
+              <WarningCircle size={16} weight="fill" />
+              {error}
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         <div className="space-y-2">
           <label htmlFor="username" className="text-sm font-medium">
@@ -51,7 +69,7 @@ export const LoginPage = () => {
             autoFocus
             autoComplete="username"
             required
-            className="border-border bg-background ring-offset-background placeholder:text-muted-foreground focus-visible:ring-primary flex h-10 w-full rounded-md border px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2"
+            className={inputClass}
             placeholder={t`Enter your username`}
           />
         </div>
@@ -67,7 +85,7 @@ export const LoginPage = () => {
             onChange={(e) => setPassword(e.target.value)}
             autoComplete="current-password"
             required
-            className="border-border bg-background ring-offset-background placeholder:text-muted-foreground focus-visible:ring-primary flex h-10 w-full rounded-md border px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2"
+            className={inputClass}
             placeholder={t`Enter your password`}
           />
         </div>
@@ -83,6 +101,6 @@ export const LoginPage = () => {
           {t`Register`}
         </Link>
       </p>
-    </div>
+    </motion.div>
   );
 };
