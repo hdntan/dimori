@@ -108,7 +108,14 @@ export const ProjectDetailPage = () => {
         {/* Service list panel (left) */}
         <div className="border-border w-[280px] shrink-0 border-r">
           <div className="border-border flex items-center justify-between border-b px-4 py-3">
-            <span className="text-muted-foreground text-sm font-medium">{t`Services`}</span>
+            <div className="flex items-center gap-2">
+              <span className="text-muted-foreground text-sm font-medium">{t`Services`}</span>
+              {services && services.length > 0 && (
+                <span className="bg-muted text-muted-foreground rounded-full px-1.5 py-0.5 text-[10px] font-medium tabular-nums">
+                  {services.length}
+                </span>
+              )}
+            </div>
             <Button
               variant="ghost"
               size="icon"
