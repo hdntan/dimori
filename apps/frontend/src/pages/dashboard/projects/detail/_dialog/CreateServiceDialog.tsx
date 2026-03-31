@@ -207,7 +207,14 @@ export const CreateServiceDialog = ({ open, onOpenChange, projectId }: Props) =>
 
           {/* Tech Stack */}
           <div className="space-y-2.5">
-            <label className="text-sm font-medium">{t`Tech Stack`}</label>
+            <div className="flex items-center gap-2">
+              <label className="text-sm font-medium">{t`Tech Stack`}</label>
+              {selectedTechs.length > 0 && (
+                <span className="rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-primary">
+                  {selectedTechs.length}
+                </span>
+              )}
+            </div>
             <div className="rounded-lg border border-border/50 p-2.5">
               <div className="flex flex-wrap gap-1.5">
                 {/* All workspace techs — toggle on/off */}
@@ -253,8 +260,9 @@ export const CreateServiceDialog = ({ open, onOpenChange, projectId }: Props) =>
                         }
                       }
                     }}
-                    className="h-7 w-28 rounded-md border border-dashed border-border/40 bg-transparent px-2.5 text-xs placeholder:text-muted-foreground/30 focus:border-primary/50 focus:outline-none transition-colors"
-                    placeholder={t`+ Add tech...`}
+                    className="h-7 w-28 rounded-md border border-dashed border-border/40 bg-transparent px-2.5 text-xs placeholder:text-muted-foreground/30 focus:border-primary/50 focus:outline-none focus:w-40 transition-all duration-200"
+                    placeholder={createTechStack.isPending ? t`Adding...` : t`+ Add tech...`}
+                    disabled={createTechStack.isPending}
                   />
                 </div>
               </div>
