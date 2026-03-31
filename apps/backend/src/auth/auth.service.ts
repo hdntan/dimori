@@ -2,9 +2,11 @@ import { SupabaseService } from '@backend/supabase/supabase.service';
 import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import * as bcrypt from 'bcryptjs';
+import * as crypto from 'crypto';
 import * as jwt from 'jsonwebtoken';
 
 const BCRYPT_SALT_ROUNDS = 12;
+const REFRESH_TOKEN_EXPIRY_DAYS = 30;
 
 export interface UserProfile {
   id: string;
@@ -16,6 +18,7 @@ export interface UserProfile {
 
 export interface AuthResponse {
   accessToken: string;
+  refreshToken: string;
   user: UserProfile;
 }
 
@@ -29,7 +32,7 @@ export class AuthService {
     private readonly configService: ConfigService
   ) {
     this.jwtSecret = this.configService.get<string>('JWT_SECRET') ?? '';
-    this.jwtExpiresIn = this.configService.get<string>('JWT_EXPIRES_IN') ?? '7d';
+    this.jwtExpiresIn = this.configService.get<string>('JWT_EXPIRES_IN') ?? '15m';
 
     if (!this.jwtSecret) {
       throw new Error('JWT_SECRET is not configured. Set it in your .env file.');
@@ -91,8 +94,9 @@ export class AuthService {
     };
 
     const accessToken = this.generateJwt(profile);
+    const refreshToken = await this.createRefreshToken(profile.id);
 
-    return { accessToken, user: profile };
+    return { accessToken, refreshToken, user: profile };
   }
 
   async login(username: string, password: string): Promise<AuthResponse> {
@@ -142,8 +146,9 @@ export class AuthService {
     };
 
     const accessToken = this.generateJwt(profile);
+    const refreshToken = await this.createRefreshToken(profile.id);
 
-    return { accessToken, user: profile };
+    return { accessToken, refreshToken, user: profile };
   }
 
   async getProfile(userId: string): Promise<UserProfile> {
@@ -226,6 +231,64 @@ export class AuthService {
     // Hash and update new password
     const newHash = await bcrypt.hash(newPassword, BCRYPT_SALT_ROUNDS);
     await client.from('users').update({ password_hash: newHash }).eq('id', userId);
+  }
+
+  async refreshAccessToken(refreshToken: string): Promise<AuthResponse> {
+    const client = this.supabaseService.getServiceRoleClient();
+    const tokenHash = this.hashToken(refreshToken);
+
+    // Find valid refresh token
+    const { data: storedToken } = await client
+      .from('refresh_tokens')
+      .select('id, user_id, expires_at, revoked')
+      .eq('token_hash', tokenHash)
+      .single();
+
+    if (!storedToken || storedToken.revoked || new Date(storedToken.expires_at) < new Date()) {
+      throw new UnauthorizedException('Invalid or expired refresh token');
+    }
+
+    // Revoke the used refresh token (rotation)
+    await client.from('refresh_tokens').update({ revoked: true }).eq('id', storedToken.id);
+
+    // Get user profile
+    const profile = await this.getProfile(storedToken.user_id);
+
+    // Issue new tokens
+    const accessToken = this.generateJwt(profile);
+    const newRefreshToken = await this.createRefreshToken(profile.id);
+
+    return { accessToken, refreshToken: newRefreshToken, user: profile };
+  }
+
+  async revokeRefreshTokensForUser(userId: string): Promise<void> {
+    const client = this.supabaseService.getServiceRoleClient();
+    await client
+      .from('refresh_tokens')
+      .update({ revoked: true })
+      .eq('user_id', userId)
+      .eq('revoked', false);
+  }
+
+  private async createRefreshToken(userId: string): Promise<string> {
+    const client = this.supabaseService.getServiceRoleClient();
+    const rawToken = crypto.randomBytes(64).toString('hex');
+    const tokenHash = this.hashToken(rawToken);
+
+    const expiresAt = new Date();
+    expiresAt.setDate(expiresAt.getDate() + REFRESH_TOKEN_EXPIRY_DAYS);
+
+    await client.from('refresh_tokens').insert({
+      user_id: userId,
+      token_hash: tokenHash,
+      expires_at: expiresAt.toISOString(),
+    });
+
+    return rawToken;
+  }
+
+  private hashToken(token: string): string {
+    return crypto.createHash('sha256').update(token).digest('hex');
   }
 
   private generateJwt(user: UserProfile): string {

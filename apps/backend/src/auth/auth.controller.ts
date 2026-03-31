@@ -4,6 +4,7 @@ import { Public } from '@backend/auth/decorators/public.decorator';
 import {
   ChangePasswordDto,
   LoginDto,
+  RefreshTokenDto,
   RegisterDto,
   UpdateProfileDto,
 } from '@backend/auth/dto/auth.dto';
@@ -31,6 +32,26 @@ export class AuthController {
     return {
       message: 'Login successful',
       data: result,
+    };
+  }
+
+  @Post('refresh')
+  @Public()
+  @HttpCode(HttpStatus.OK)
+  async refresh(@Body() dto: RefreshTokenDto) {
+    const result = await this.authService.refreshAccessToken(dto.refreshToken);
+    return {
+      message: 'Token refreshed',
+      data: result,
+    };
+  }
+
+  @Post('logout')
+  @HttpCode(HttpStatus.OK)
+  async logout(@CurrentUser() userId: string) {
+    await this.authService.revokeRefreshTokensForUser(userId);
+    return {
+      message: 'Logged out successfully',
     };
   }
 
