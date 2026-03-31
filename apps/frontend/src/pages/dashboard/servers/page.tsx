@@ -273,10 +273,16 @@ export const ServersPage = () => {
 
                   {/* Specs */}
                   {(server.cpu || server.ram) && (
-                    <div className="hidden md:flex items-center gap-3 text-[10px] text-muted-foreground/40">
-                      {server.cpu && <span>{server.cpu}</span>}
-                      {server.ram && <span>{server.ram}</span>}
-                      {server.disk && <span>{server.disk}</span>}
+                    <div className="hidden lg:flex items-center gap-2">
+                      {server.cpu && (
+                        <span className="rounded-md bg-muted/50 px-2 py-0.5 text-[10px] text-muted-foreground/60">{server.cpu}</span>
+                      )}
+                      {server.ram && (
+                        <span className="rounded-md bg-muted/50 px-2 py-0.5 text-[10px] text-muted-foreground/60">{server.ram}</span>
+                      )}
+                      {server.disk && (
+                        <span className="rounded-md bg-muted/50 px-2 py-0.5 text-[10px] text-muted-foreground/60">{server.disk}</span>
+                      )}
                     </div>
                   )}
 
