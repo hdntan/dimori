@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 
 import { t } from '@lingui/macro';
+import { motion } from 'framer-motion';
 import {
   ArrowSquareOutIcon,
   BrowserIcon,
@@ -80,7 +81,11 @@ export const ServiceDetailPanel = ({ service, projectId }: Props) => {
   return (
     <div className="space-y-6 p-6">
       {/* Header */}
-      <div>
+      <motion.div
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.25 }}
+      >
         <div className="flex items-center gap-3">
           <div className={cn('flex h-10 w-10 items-center justify-center rounded-xl', (serviceTypeColor[service.type] || serviceTypeColor.OTHER).bg)}>
             {(() => { const Icon = serviceTypeIcon[service.type] || PuzzlePieceIcon; return <Icon size={20} weight="duotone" className={(serviceTypeColor[service.type] || serviceTypeColor.OTHER).text} />; })()}
@@ -95,7 +100,7 @@ export const ServiceDetailPanel = ({ service, projectId }: Props) => {
         {service.description && (
           <p className="text-muted-foreground mt-2 text-sm">{service.description}</p>
         )}
-      </div>
+      </motion.div>
 
       {/* Server info / SSH / Tech stack */}
       {(service.server_info || service.ssh_command || service.tech_stack.length > 0) && (
@@ -139,7 +144,12 @@ export const ServiceDetailPanel = ({ service, projectId }: Props) => {
       )}
 
       {/* URLs */}
-      <div className="border-border/50 rounded-xl border p-4">
+      <motion.div
+        className="border-border/50 rounded-xl border p-4"
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.1, duration: 0.25 }}
+      >
         <div className="mb-3 flex items-center justify-between">
           <h3 className="text-sm font-semibold">{t`URLs`}</h3>
           <Button variant="ghost" size="sm" className="h-7 gap-1 px-2 text-xs text-muted-foreground hover:text-foreground" onClick={() => setShowEditUrls(true)}>
@@ -183,10 +193,15 @@ export const ServiceDetailPanel = ({ service, projectId }: Props) => {
           serviceId={service.id}
           currentUrls={(urls || {}) as Record<string, string>}
         />
-      </div>
+      </motion.div>
 
       {/* .env — side by side */}
-      <div className="border-border/50 rounded-xl border p-4">
+      <motion.div
+        className="border-border/50 rounded-xl border p-4"
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.15, duration: 0.25 }}
+      >
         <h3 className="mb-3 text-sm font-semibold">{t`.env`}</h3>
         <VaultGate>
           <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
@@ -206,10 +221,15 @@ export const ServiceDetailPanel = ({ service, projectId }: Props) => {
             })}
           </div>
         </VaultGate>
-      </div>
+      </motion.div>
 
       {/* Credentials — side by side */}
-      <div className="border-border/50 rounded-xl border p-4">
+      <motion.div
+        className="border-border/50 rounded-xl border p-4"
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.2, duration: 0.25 }}
+      >
         <h3 className="mb-3 text-sm font-semibold">{t`Credentials`}</h3>
         <VaultGate>
           <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
@@ -229,7 +249,7 @@ export const ServiceDetailPanel = ({ service, projectId }: Props) => {
             })}
           </div>
         </VaultGate>
-      </div>
+      </motion.div>
     </div>
   );
 };
