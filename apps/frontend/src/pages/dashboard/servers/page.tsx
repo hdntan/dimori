@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import { t } from '@lingui/macro';
-import { Copy, Desktop, MagnifyingGlass, PlusIcon, Terminal, Trash } from '@phosphor-icons/react';
+import { CheckCircle, Copy, Desktop, MagnifyingGlass, PlusIcon, Terminal, Trash, Warning } from '@phosphor-icons/react';
 import { motion } from 'framer-motion';
 
 import { Badge } from '@frontend/components/Badge';
@@ -109,6 +109,35 @@ export const ServersPage = () => {
             {t`Add Server`}
           </Button>
         </div>
+
+        {/* Summary stats */}
+        {servers && servers.length > 0 && (
+          <div className="mt-5 grid grid-cols-3 gap-3">
+            <div className="flex items-center gap-3 rounded-lg border border-border/30 px-4 py-3">
+              <CheckCircle size={16} weight="duotone" className="text-emerald-400" />
+              <div>
+                <p className="text-lg font-bold tabular-nums">{servers.filter((s) => s.status === 'ACTIVE').length}</p>
+                <p className="text-[10px] text-muted-foreground/50">{t`Active`}</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-3 rounded-lg border border-border/30 px-4 py-3">
+              <Warning size={16} weight="duotone" className="text-amber-400" />
+              <div>
+                <p className="text-lg font-bold tabular-nums">{servers.filter((s) => isExpiringSoon(s.expiry_date)).length}</p>
+                <p className="text-[10px] text-muted-foreground/50">{t`Expiring Soon`}</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-3 rounded-lg border border-border/30 px-4 py-3">
+              <Desktop size={16} weight="duotone" className="text-primary" />
+              <div>
+                <p className="text-lg font-bold tabular-nums">
+                  ${servers.reduce((sum, s) => sum + (s.monthly_cost ?? 0), 0).toFixed(0)}
+                </p>
+                <p className="text-[10px] text-muted-foreground/50">{t`Monthly Total`}</p>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Provider filter */}
         {servers && servers.length > 1 && (
