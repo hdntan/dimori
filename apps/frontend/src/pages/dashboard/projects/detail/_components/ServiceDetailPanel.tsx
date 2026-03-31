@@ -18,6 +18,7 @@ import {
 } from '@phosphor-icons/react';
 
 import { cn } from '@frontend/lib/utils';
+import { useToastStore } from '@frontend/stores/toast';
 
 import { Badge } from '@frontend/components/Badge';
 import { Button } from '@frontend/components/Button';
@@ -65,12 +66,14 @@ const envColors: Record<string, { dot: string; bg: string }> = {
 export const ServiceDetailPanel = ({ service, projectId }: Props) => {
   const [copied, setCopied] = useState(false);
   const [showEditUrls, setShowEditUrls] = useState(false);
+  const addToast = useToastStore((s) => s.addToast);
 
   const copyToClipboard = useCallback((text: string) => {
     navigator.clipboard.writeText(text);
     setCopied(true);
+    addToast(t`Copied to clipboard`);
     setTimeout(() => setCopied(false), 2000);
-  }, []);
+  }, [addToast]);
 
   const urls = service.urls as Record<string, string> | undefined;
 
@@ -96,7 +99,7 @@ export const ServiceDetailPanel = ({ service, projectId }: Props) => {
 
       {/* Server info / SSH / Tech stack */}
       {(service.server_info || service.ssh_command || service.tech_stack.length > 0) && (
-        <div className="border-border bg-muted/30 space-y-3 rounded-lg border p-4">
+        <div className="border-border/50 bg-muted/20 space-y-3 rounded-xl border p-4">
           {service.server_info && (
             <div className="flex items-center gap-2 text-sm">
               <span className="text-muted-foreground min-w-[52px]">{t`Server:`}</span>
@@ -104,21 +107,19 @@ export const ServiceDetailPanel = ({ service, projectId }: Props) => {
             </div>
           )}
           {service.ssh_command && (
-            <div className="flex items-center gap-2 text-sm">
-              <TerminalIcon size={16} className="text-muted-foreground shrink-0" />
-              <code className="bg-muted flex-1 rounded px-2 py-1.5 font-mono text-xs">
+            <div className="group flex items-center gap-2 text-sm">
+              <TerminalIcon size={14} className="text-emerald-400 shrink-0" />
+              <code className="bg-background/50 border-border/30 flex-1 rounded-lg border px-3 py-2 font-mono text-xs">
                 {service.ssh_command}
               </code>
               <Button
                 variant="ghost"
                 size="icon"
-                className="h-7 w-7 shrink-0"
+                className="h-7 w-7 shrink-0 opacity-0 transition-opacity group-hover:opacity-100"
                 onClick={() => copyToClipboard(service.ssh_command!)}
               >
                 {copied ? (
-                  <span className="text-emerald-500">
-                    <CheckIcon size={14} />
-                  </span>
+                  <CheckIcon size={14} className="text-success" />
                 ) : (
                   <CopyIcon size={14} />
                 )}
@@ -137,12 +138,12 @@ export const ServiceDetailPanel = ({ service, projectId }: Props) => {
         </div>
       )}
 
-      {/* URLs — all environments in one row */}
-      <div>
+      {/* URLs */}
+      <div className="border-border/50 rounded-xl border p-4">
         <div className="mb-3 flex items-center justify-between">
-          <h3 className="text-sm font-medium">{t`URLs`}</h3>
-          <Button variant="ghost" size="sm" className="h-7 gap-1 px-2 text-xs" onClick={() => setShowEditUrls(true)}>
-            <PencilSimpleIcon size={14} />
+          <h3 className="text-sm font-semibold">{t`URLs`}</h3>
+          <Button variant="ghost" size="sm" className="h-7 gap-1 px-2 text-xs text-muted-foreground hover:text-foreground" onClick={() => setShowEditUrls(true)}>
+            <PencilSimpleIcon size={12} />
             {t`Edit`}
           </Button>
         </div>
@@ -185,8 +186,8 @@ export const ServiceDetailPanel = ({ service, projectId }: Props) => {
       </div>
 
       {/* .env — side by side */}
-      <div>
-        <h3 className="mb-3 text-sm font-medium">{t`.env`}</h3>
+      <div className="border-border/50 rounded-xl border p-4">
+        <h3 className="mb-3 text-sm font-semibold">{t`.env`}</h3>
         <VaultGate>
           <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
             {ENVIRONMENTS.map((env) => {
@@ -208,8 +209,8 @@ export const ServiceDetailPanel = ({ service, projectId }: Props) => {
       </div>
 
       {/* Credentials — side by side */}
-      <div>
-        <h3 className="mb-3 text-sm font-medium">{t`Credentials`}</h3>
+      <div className="border-border/50 rounded-xl border p-4">
+        <h3 className="mb-3 text-sm font-semibold">{t`Credentials`}</h3>
         <VaultGate>
           <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
             {ENVIRONMENTS.map((env) => {
