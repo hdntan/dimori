@@ -8,6 +8,7 @@ import { Badge } from '@frontend/components/Badge';
 import { Button } from '@frontend/components/Button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@frontend/components/Dialog';
 import { EmptyState } from '@frontend/components/EmptyState';
+import { cn } from '@frontend/lib/utils';
 import { PageTransition } from '@frontend/components/PageTransition';
 import { useToastStore } from '@frontend/stores/toast';
 import {
@@ -84,14 +85,21 @@ export const TeamPage = () => {
       <div>
         {/* Header */}
         <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-bold">{t`Team`}</h1>
+          <div>
+            <h1 className="text-2xl font-bold">{t`Team`}</h1>
+            {members && (
+              <p className="text-muted-foreground mt-1 text-sm">
+                {members.length} {members.length === 1 ? t`member` : t`members`}
+              </p>
+            )}
+          </div>
           <div className="flex items-center gap-2">
-            <Button variant="outline" onClick={() => setShowBulk(true)}>
-              <UserPlus size={16} className="mr-2" />
+            <Button variant="outline" size="sm" onClick={() => setShowBulk(true)}>
+              <UserPlus size={14} className="mr-1.5" />
               {t`Bulk Add`}
             </Button>
-            <Button onClick={() => setShowAdd(true)}>
-              <PlusIcon size={16} className="mr-2" />
+            <Button size="sm" onClick={() => setShowAdd(true)}>
+              <PlusIcon size={14} className="mr-1.5" />
               {t`Add Member`}
             </Button>
           </div>
@@ -130,80 +138,79 @@ export const TeamPage = () => {
           )}
 
           {!isLoading && !error && members && members.length > 0 && (
-            <div className="border-border rounded-lg border">
-              <table className="w-full">
-                <thead>
-                  <tr className="border-border text-muted-foreground border-b text-left text-sm">
-                    <th className="px-4 py-3 font-medium">{t`Username`}</th>
-                    <th className="px-4 py-3 font-medium">{t`Display Name`}</th>
-                    <th className="px-4 py-3 font-medium">{t`Role`}</th>
-                    <th className="px-4 py-3 font-medium">{t`Status`}</th>
-                    <th className="hidden px-4 py-3 font-medium md:table-cell">{t`Joined`}</th>
-                    <th className="px-4 py-3 font-medium">{t`Actions`}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {members.map((member: WorkspaceMember, index: number) => (
-                    <motion.tr
-                      key={member.userId}
-                      className="border-border hover:bg-muted/50 border-b transition-colors last:border-0"
-                      initial={{ opacity: 0, y: -10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: index * 0.05 }}
-                    >
-                      <td className="px-4 py-3 text-sm font-medium">{member.username}</td>
-                      <td className="text-muted-foreground px-4 py-3 text-sm">
-                        {member.displayName || '-'}
-                      </td>
-                      <td className="px-4 py-3">
-                        <Badge variant={roleVariant(member.role) as any}>{member.role}</Badge>
-                      </td>
-                      <td className="px-4 py-3">
-                        <Badge variant={member.isActive ? 'success' : 'secondary'}>
-                          {member.isActive ? t`Active` : t`Inactive`}
+            <div className="space-y-2">
+              {members.map((member: WorkspaceMember, index: number) => (
+                <motion.div
+                  key={member.userId}
+                  className="border-border/50 group flex items-center gap-4 rounded-xl border px-4 py-3 transition-colors hover:border-border"
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: index * 0.04 }}
+                >
+                  {/* Avatar */}
+                  <div className={cn(
+                    'flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-bold',
+                    member.role === 'OWNER' ? 'bg-primary/10 text-primary' :
+                    member.role === 'ADMIN' ? 'bg-amber-500/10 text-amber-400' :
+                    'bg-muted text-muted-foreground'
+                  )}>
+                    {(member.displayName || member.username)[0].toUpperCase()}
+                  </div>
+
+                  {/* Info */}
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2">
+                      <p className="text-sm font-semibold">{member.displayName || member.username}</p>
+                      <Badge variant={roleVariant(member.role) as any} className="text-[10px] px-1.5 py-0">
+                        {member.role}
+                      </Badge>
+                      {!member.isActive && (
+                        <Badge variant="secondary" className="text-[10px] px-1.5 py-0">
+                          {t`Inactive`}
                         </Badge>
-                      </td>
-                      <td className="text-muted-foreground hidden px-4 py-3 text-sm md:table-cell">
-                        {new Date(member.createdAt).toLocaleDateString()}
-                      </td>
-                      <td className="px-4 py-3">
-                        {member.role !== 'OWNER' && (
-                          <div className="flex items-center gap-1">
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => setEditMember(member)}
-                              title={t`Edit`}
-                            >
-                              <PencilSimple size={16} />
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => handleToggleActive(member)}
-                              title={member.isActive ? t`Deactivate` : t`Activate`}
-                            >
-                              {member.isActive ? (
-                                <ToggleRight size={16} />
-                              ) : (
-                                <ToggleLeft size={16} />
-                              )}
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => setRemovingMember(member)}
-                              title={t`Remove`}
-                            >
-                              <Trash size={16} />
-                            </Button>
-                          </div>
-                        )}
-                      </td>
-                    </motion.tr>
-                  ))}
-                </tbody>
-              </table>
+                      )}
+                    </div>
+                    <p className="text-muted-foreground/60 text-xs">
+                      @{member.username}
+                      <span className="mx-1.5">·</span>
+                      {t`Joined`} {new Date(member.createdAt).toLocaleDateString()}
+                    </p>
+                  </div>
+
+                  {/* Actions */}
+                  {member.role !== 'OWNER' && (
+                    <div className="flex items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8 text-muted-foreground hover:text-foreground"
+                        onClick={() => setEditMember(member)}
+                        title={t`Edit`}
+                      >
+                        <PencilSimple size={14} />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8 text-muted-foreground hover:text-foreground"
+                        onClick={() => handleToggleActive(member)}
+                        title={member.isActive ? t`Deactivate` : t`Activate`}
+                      >
+                        {member.isActive ? <ToggleRight size={14} /> : <ToggleLeft size={14} />}
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8 text-muted-foreground hover:text-error"
+                        onClick={() => setRemovingMember(member)}
+                        title={t`Remove`}
+                      >
+                        <Trash size={14} />
+                      </Button>
+                    </div>
+                  )}
+                </motion.div>
+              ))}
             </div>
           )}
         </div>
