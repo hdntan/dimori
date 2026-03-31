@@ -2,17 +2,28 @@ import { useState } from 'react';
 
 import { t } from '@lingui/macro';
 
+import { Badge } from '@frontend/components/Badge';
 import { Button } from '@frontend/components/Button';
 import { PageTransition } from '@frontend/components/PageTransition';
 import { useApiClient } from '@frontend/lib/api-client';
+import { useAuthStore } from '@frontend/stores/auth';
 import { useToastStore } from '@frontend/stores/toast';
 
 const inputClass =
   'border-border bg-background ring-offset-background placeholder:text-muted-foreground focus-visible:ring-primary flex h-10 w-full rounded-md border px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2';
 
+const roleVariant = (role: string) => {
+  switch (role) {
+    case 'OWNER': return 'primary';
+    case 'ADMIN': return 'warning';
+    default: return 'secondary';
+  }
+};
+
 export const AccountPage = () => {
   const apiClient = useApiClient();
   const addToast = useToastStore((s) => s.addToast);
+  const { user } = useAuthStore();
 
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -56,7 +67,23 @@ export const AccountPage = () => {
     <div className="mx-auto max-w-2xl">
       <h1 className="text-2xl font-bold">{t`Account`}</h1>
 
-      <div className="border-border mt-6 rounded-lg border p-6">
+      {/* User info */}
+      <div className="border-border mt-6 flex items-center gap-4 rounded-lg border p-5">
+        <div className="bg-primary/10 text-primary flex h-12 w-12 items-center justify-center rounded-full text-lg font-bold">
+          {(user?.displayName || user?.username || '?')[0].toUpperCase()}
+        </div>
+        <div className="flex-1">
+          <p className="font-semibold">{user?.displayName || user?.username}</p>
+          <p className="text-muted-foreground text-sm">@{user?.username}</p>
+        </div>
+        {user?.workspaceRole && (
+          <Badge variant={roleVariant(user.workspaceRole) as any}>
+            {user.workspaceRole}
+          </Badge>
+        )}
+      </div>
+
+      <div className="border-border mt-4 rounded-lg border p-6">
         <h2 className="text-lg font-semibold">{t`Change Password`}</h2>
         <p className="text-muted-foreground mt-1 text-sm">{t`Must be at least 8 characters.`}</p>
 
