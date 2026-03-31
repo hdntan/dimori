@@ -11,6 +11,8 @@ export interface SearchResults {
   services: any[];
   members: any[];
   envKeys: any[];
+  servers: any[];
+  domains: any[];
 }
 
 @Injectable()
@@ -25,14 +27,16 @@ export class SearchService {
   ): Promise<SearchResults> {
     const pattern = `%${query}%`;
 
-    const [projects, services, members, envKeys] = await Promise.all([
+    const [projects, services, members, envKeys, servers, domains] = await Promise.all([
       this.searchProjects(token, workspaceId, pattern, filters),
       this.searchServices(token, workspaceId, pattern, filters),
       this.searchMembers(workspaceId, query),
       this.searchEnvKeys(workspaceId, query),
+      this.searchServers(workspaceId, pattern),
+      this.searchDomains(workspaceId, pattern),
     ]);
 
-    return { projects, services, members, envKeys };
+    return { projects, services, members, envKeys, servers, domains };
   }
 
   private async searchProjects(
@@ -175,5 +179,31 @@ export class SearchService {
     }
 
     return envKeys;
+  }
+
+  private async searchServers(workspaceId: string, pattern: string) {
+    const client = this.supabaseService.getServiceRoleClient();
+    const { data, error } = await client
+      .from('servers')
+      .select('id, name, ip_address, provider, status, region')
+      .eq('workspace_id', workspaceId)
+      .or(`name.ilike.${pattern},ip_address.ilike.${pattern},region.ilike.${pattern}`)
+      .limit(20);
+
+    if (error) throw new Error(`Failed to search servers: ${error.message}`);
+    return data ?? [];
+  }
+
+  private async searchDomains(workspaceId: string, pattern: string) {
+    const client = this.supabaseService.getServiceRoleClient();
+    const { data, error } = await client
+      .from('domains')
+      .select('id, domain_name, registrar, ssl_status, dns_provider')
+      .eq('workspace_id', workspaceId)
+      .or(`domain_name.ilike.${pattern},registrar.ilike.${pattern},dns_provider.ilike.${pattern}`)
+      .limit(20);
+
+    if (error) throw new Error(`Failed to search domains: ${error.message}`);
+    return data ?? [];
   }
 }
