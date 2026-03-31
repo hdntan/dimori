@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import { t } from '@lingui/macro';
-import { Copy, Desktop, PlusIcon, Trash } from '@phosphor-icons/react';
+import { Copy, Desktop, MagnifyingGlass, PlusIcon, Trash } from '@phosphor-icons/react';
 import { motion } from 'framer-motion';
 
 import { Badge } from '@frontend/components/Badge';
@@ -51,6 +51,7 @@ export const ServersPage = () => {
 
   const [showAdd, setShowAdd] = useState(false);
   const [providerFilter, setProviderFilter] = useState<string>('ALL');
+  const [searchQuery, setSearchQuery] = useState('');
 
   const handleCopyIp = (ip: string) => {
     navigator.clipboard.writeText(ip);
@@ -111,6 +112,20 @@ export const ServersPage = () => {
           </div>
         )}
 
+        {/* Search */}
+        {servers && servers.length > 3 && (
+          <div className="relative mt-3">
+            <MagnifyingGlass size={14} className="text-muted-foreground/40 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={t`Search servers...`}
+              className="border-border/30 bg-muted/10 placeholder:text-muted-foreground/30 focus-visible:ring-primary h-9 w-full rounded-lg border pl-9 pr-3 text-sm focus-visible:outline-none focus-visible:ring-1"
+            />
+          </div>
+        )}
+
         {/* Content */}
         <div className="mt-4">
           {isLoading && (
@@ -141,6 +156,11 @@ export const ServersPage = () => {
             <div className="space-y-2">
               {servers
                 .filter((s) => providerFilter === 'ALL' || s.provider === providerFilter)
+                .filter((s) => {
+                  if (!searchQuery) return true;
+                  const q = searchQuery.toLowerCase();
+                  return s.name.toLowerCase().includes(q) || s.ip_address.includes(q) || (s.region || '').toLowerCase().includes(q);
+                })
                 .map((server, index) => (
                 <motion.div
                   key={server.id}

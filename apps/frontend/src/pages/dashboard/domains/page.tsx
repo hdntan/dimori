@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import { t } from '@lingui/macro';
-import { Globe, PlusIcon, ShieldCheck, ShieldSlash, Trash } from '@phosphor-icons/react';
+import { Globe, MagnifyingGlass, PlusIcon, ShieldCheck, ShieldSlash, Trash } from '@phosphor-icons/react';
 import { motion } from 'framer-motion';
 
 import { Badge } from '@frontend/components/Badge';
@@ -39,6 +39,7 @@ export const DomainsPage = () => {
 
   const [showAdd, setShowAdd] = useState(false);
   const [sslFilter, setSslFilter] = useState<string>('ALL');
+  const [searchQuery, setSearchQuery] = useState('');
 
   const handleDelete = async (domain: Domain) => {
     if (!workspaceId) return;
@@ -101,6 +102,20 @@ export const DomainsPage = () => {
           </div>
         )}
 
+        {/* Search */}
+        {domains && domains.length > 3 && (
+          <div className="relative mt-3">
+            <MagnifyingGlass size={14} className="text-muted-foreground/40 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={t`Search domains...`}
+              className="border-border/30 bg-muted/10 placeholder:text-muted-foreground/30 focus-visible:ring-primary h-9 w-full rounded-lg border pl-9 pr-3 text-sm focus-visible:outline-none focus-visible:ring-1"
+            />
+          </div>
+        )}
+
         {/* Content */}
         <div className="mt-4">
           {isLoading && (
@@ -131,6 +146,11 @@ export const DomainsPage = () => {
             <div className="space-y-2">
               {domains
                 .filter((d) => sslFilter === 'ALL' || d.ssl_status === sslFilter)
+                .filter((d) => {
+                  if (!searchQuery) return true;
+                  const q = searchQuery.toLowerCase();
+                  return d.domain_name.toLowerCase().includes(q) || (d.registrar || '').toLowerCase().includes(q) || (d.dns_provider || '').toLowerCase().includes(q);
+                })
                 .map((domain, index) => (
                 <motion.div
                   key={domain.id}
