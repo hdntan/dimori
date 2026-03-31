@@ -117,19 +117,19 @@ export const ServiceDetailPanel = ({ service, projectId }: Props) => {
 
       <div className="space-y-5 px-6 pb-6">
 
-      {/* Server info / SSH / Tech stack */}
-      {(service.server_info || service.ssh_command || service.tech_stack.length > 0) && (
-        <div className="border-border/50 bg-muted/20 space-y-3 rounded-xl border p-4">
+      {/* SSH command + Tech stack badges */}
+      {(service.ssh_command || service.tech_stack.length > 0 || service.server_info) && (
+        <div className="space-y-3">
           {service.server_info && (
-            <div className="flex items-center gap-2 text-sm">
-              <span className="text-muted-foreground min-w-[52px]">{t`Server:`}</span>
-              <span className="font-medium">{service.server_info}</span>
+            <div className="flex items-center gap-2 text-xs text-muted-foreground">
+              <span>{t`Server:`}</span>
+              <span className="font-medium text-foreground">{service.server_info}</span>
             </div>
           )}
           {service.ssh_command && (
-            <div className="group flex items-center gap-2 text-sm">
+            <div className="group flex items-center gap-2">
               <TerminalIcon size={14} className="text-emerald-400 shrink-0" />
-              <code className="bg-background/50 border-border/30 flex-1 rounded-lg border px-3 py-2 font-mono text-xs">
+              <code className="bg-muted/40 border-border/30 flex-1 rounded-lg border px-3 py-2 font-mono text-[11px]">
                 {service.ssh_command}
               </code>
               <Button
@@ -147,9 +147,9 @@ export const ServiceDetailPanel = ({ service, projectId }: Props) => {
             </div>
           )}
           {service.tech_stack.length > 0 && (
-            <div className="flex flex-wrap gap-1.5 pt-0.5">
+            <div className="flex flex-wrap gap-1.5">
               {service.tech_stack.map((tech) => (
-                <Badge key={tech} variant="secondary" className="text-xs">
+                <Badge key={tech} variant="secondary" className="text-[10px] px-2 py-0.5">
                   {tech}
                 </Badge>
               ))}
