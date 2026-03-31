@@ -90,55 +90,70 @@ export const AddServerDialog = ({ open, onOpenChange, workspaceId }: Props) => {
         </DialogHeader>
 
         <form onSubmit={handleSubmit}>
-          <div className="max-h-[60vh] overflow-y-auto space-y-3 px-5 py-4">
-            {/* Name + IP */}
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1.5">
-                <label className="text-xs font-medium text-muted-foreground">{t`Server Name`}</label>
-                <input type="text" value={name} onChange={(e) => setName(e.target.value)} required autoFocus className={inputClass} placeholder={t`Production API`} />
+          <div className="max-h-[60vh] overflow-y-auto px-5 py-4">
+            {/* General */}
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/50 mb-2">{t`General`}</p>
+            <div className="space-y-3">
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-medium text-muted-foreground">{t`Server Name`}</label>
+                  <input type="text" value={name} onChange={(e) => setName(e.target.value)} required autoFocus className={inputClass} placeholder={t`Production API`} />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-medium text-muted-foreground">{t`IP Address`}</label>
+                  <input type="text" value={ipAddress} onChange={(e) => setIpAddress(e.target.value)} required className={inputClass} placeholder="192.168.1.1" />
+                </div>
               </div>
-              <div className="space-y-1.5">
-                <label className="text-xs font-medium text-muted-foreground">{t`IP Address`}</label>
-                <input type="text" value={ipAddress} onChange={(e) => setIpAddress(e.target.value)} required className={inputClass} placeholder="192.168.1.1" />
-              </div>
-            </div>
-
-            {/* Provider + Status */}
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1.5">
-                <label className="text-xs font-medium text-muted-foreground">{t`Provider`}</label>
-                <select value={provider} onChange={(e) => setProvider(e.target.value as ServerProvider)} className={inputClass}>
-                  <option value="HOSTINGER">Hostinger</option>
-                  <option value="AWS">AWS</option>
-                  <option value="GOOGLE_CLOUD">Google Cloud</option>
-                  <option value="DIGITAL_OCEAN">DigitalOcean</option>
-                  <option value="LINODE">Linode</option>
-                  <option value="OTHER">{t`Other`}</option>
-                </select>
-              </div>
-              <div className="space-y-1.5">
-                <label className="text-xs font-medium text-muted-foreground">{t`Status`}</label>
-                <select value={status} onChange={(e) => setStatus(e.target.value as ServerStatus)} className={inputClass}>
-                  <option value="ACTIVE">{t`Active`}</option>
-                  <option value="INACTIVE">{t`Inactive`}</option>
-                  <option value="MAINTENANCE">{t`Maintenance`}</option>
-                </select>
-              </div>
-            </div>
-
-            {/* SSH */}
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1.5">
-                <label className="text-xs font-medium text-muted-foreground">{t`SSH User`}</label>
-                <input type="text" value={sshUser} onChange={(e) => setSshUser(e.target.value)} className={inputClass} placeholder="root" />
-              </div>
-              <div className="space-y-1.5">
-                <label className="text-xs font-medium text-muted-foreground">{t`SSH Port`}</label>
-                <input type="number" value={sshPort} onChange={(e) => setSshPort(e.target.value)} className={inputClass} placeholder="22" />
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-medium text-muted-foreground">{t`Provider`}</label>
+                  <select value={provider} onChange={(e) => setProvider(e.target.value as ServerProvider)} className={inputClass}>
+                    <option value="HOSTINGER">Hostinger</option>
+                    <option value="AWS">AWS</option>
+                    <option value="GOOGLE_CLOUD">Google Cloud</option>
+                    <option value="DIGITAL_OCEAN">DigitalOcean</option>
+                    <option value="LINODE">Linode</option>
+                    <option value="OTHER">{t`Other`}</option>
+                  </select>
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-medium text-muted-foreground">{t`Status`}</label>
+                  <select value={status} onChange={(e) => setStatus(e.target.value as ServerStatus)} className={inputClass}>
+                    <option value="ACTIVE">{t`Active`}</option>
+                    <option value="INACTIVE">{t`Inactive`}</option>
+                    <option value="MAINTENANCE">{t`Maintenance`}</option>
+                  </select>
+                </div>
               </div>
             </div>
 
-            {/* Specs */}
+            {/* Connection */}
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/50 mt-5 mb-2">{t`Connection`}</p>
+            <div className="space-y-3">
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-medium text-muted-foreground">{t`SSH User`}</label>
+                  <input type="text" value={sshUser} onChange={(e) => setSshUser(e.target.value)} className={inputClass} placeholder="root" />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-medium text-muted-foreground">{t`SSH Port`}</label>
+                  <input type="number" value={sshPort} onChange={(e) => setSshPort(e.target.value)} className={inputClass} placeholder="22" />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-medium text-muted-foreground">{t`Region`}</label>
+                  <input type="text" value={region} onChange={(e) => setRegion(e.target.value)} className={inputClass} placeholder="us-east-1" />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-medium text-muted-foreground">{t`OS`}</label>
+                  <input type="text" value={os} onChange={(e) => setOs(e.target.value)} className={inputClass} placeholder="Ubuntu 22.04" />
+                </div>
+              </div>
+            </div>
+
+            {/* Hardware */}
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/50 mt-5 mb-2">{t`Hardware`}</p>
             <div className="grid grid-cols-3 gap-3">
               <div className="space-y-1.5">
                 <label className="text-xs font-medium text-muted-foreground">{t`CPU`}</label>
@@ -154,34 +169,23 @@ export const AddServerDialog = ({ open, onOpenChange, workspaceId }: Props) => {
               </div>
             </div>
 
-            {/* Region + OS */}
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1.5">
-                <label className="text-xs font-medium text-muted-foreground">{t`Region`}</label>
-                <input type="text" value={region} onChange={(e) => setRegion(e.target.value)} className={inputClass} placeholder="us-east-1" />
+            {/* Billing */}
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/50 mt-5 mb-2">{t`Billing`}</p>
+            <div className="space-y-3">
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-medium text-muted-foreground">{t`Monthly Cost ($)`}</label>
+                  <input type="number" step="0.01" value={monthlyCost} onChange={(e) => setMonthlyCost(e.target.value)} className={inputClass} placeholder="12.99" />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-medium text-muted-foreground">{t`Expiry Date`}</label>
+                  <input type="date" value={expiryDate} onChange={(e) => setExpiryDate(e.target.value)} className={inputClass} />
+                </div>
               </div>
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-muted-foreground">{t`OS`}</label>
-                <input type="text" value={os} onChange={(e) => setOs(e.target.value)} className={inputClass} placeholder="Ubuntu 22.04" />
+                <label className="text-xs font-medium text-muted-foreground">{t`Notes`}</label>
+                <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} className={inputClass + ' h-auto resize-none'} placeholder={t`Optional notes...`} />
               </div>
-            </div>
-
-            {/* Cost + Expiry */}
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1.5">
-                <label className="text-xs font-medium text-muted-foreground">{t`Monthly Cost ($)`}</label>
-                <input type="number" step="0.01" value={monthlyCost} onChange={(e) => setMonthlyCost(e.target.value)} className={inputClass} placeholder="12.99" />
-              </div>
-              <div className="space-y-1.5">
-                <label className="text-xs font-medium text-muted-foreground">{t`Expiry Date`}</label>
-                <input type="date" value={expiryDate} onChange={(e) => setExpiryDate(e.target.value)} className={inputClass} />
-              </div>
-            </div>
-
-            {/* Notes */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium text-muted-foreground">{t`Notes`}</label>
-              <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} className={inputClass + ' h-auto resize-none'} placeholder={t`Optional notes...`} />
             </div>
           </div>
 
