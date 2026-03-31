@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import { t } from '@lingui/macro';
-import { CaretDown, PencilSimple, PlusIcon, Trash, ToggleLeft, ToggleRight, UsersThree, UserPlus } from '@phosphor-icons/react';
+import { CaretDown, MagnifyingGlass, PencilSimple, PlusIcon, Trash, ToggleLeft, ToggleRight, UsersThree, UserPlus } from '@phosphor-icons/react';
 import { motion } from 'framer-motion';
 
 import { Badge } from '@frontend/components/Badge';
@@ -50,6 +50,7 @@ export const TeamPage = () => {
   const [editMember, setEditMember] = useState<WorkspaceMember | null>(null);
   const [removingMember, setRemovingMember] = useState<WorkspaceMember | null>(null);
   const [roleFilter, setRoleFilter] = useState<string>('ALL');
+  const [searchQuery, setSearchQuery] = useState('');
 
   const removeMember = useRemoveMember();
   const activateMember = useActivateMember();
@@ -153,6 +154,20 @@ export const TeamPage = () => {
           </div>
         )}
 
+        {/* Search */}
+        {members && members.length > 3 && (
+          <div className="relative mt-3">
+            <MagnifyingGlass size={14} className="text-muted-foreground/40 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={t`Search members...`}
+              className="border-border/30 bg-muted/10 placeholder:text-muted-foreground/30 focus-visible:ring-primary h-9 w-full rounded-lg border pl-9 pr-3 text-sm focus-visible:outline-none focus-visible:ring-1"
+            />
+          </div>
+        )}
+
         {/* Content */}
         <div className="mt-4">
           {isLoading && (
@@ -189,6 +204,11 @@ export const TeamPage = () => {
             <div className="space-y-2">
               {members
                 .filter((m) => roleFilter === 'ALL' || m.role === roleFilter)
+                .filter((m) => {
+                  if (!searchQuery) return true;
+                  const q = searchQuery.toLowerCase();
+                  return m.username.toLowerCase().includes(q) || (m.displayName || '').toLowerCase().includes(q);
+                })
                 .map((member: WorkspaceMember, index: number) => (
                 <motion.div
                   key={member.userId}
