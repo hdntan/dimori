@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import { t } from '@lingui/macro';
-import { CheckCircle, Eye, EyeSlash, XCircle } from '@phosphor-icons/react';
+import { Buildings, CheckCircle, Eye, EyeSlash, GearSix, Lock, UserCircle, XCircle } from '@phosphor-icons/react';
 
 import { Badge } from '@frontend/components/Badge';
 import { Button } from '@frontend/components/Button';
@@ -92,28 +92,44 @@ export const SettingsPage = () => {
   return (
     <PageTransition>
       <div className="mx-auto max-w-2xl">
-        <h1 className="text-2xl font-bold">{t`Settings`}</h1>
+        <div>
+          <h1 className="text-2xl font-bold">{t`Settings`}</h1>
+          <p className="text-muted-foreground mt-1 text-sm">{t`Manage your account and workspace preferences`}</p>
+        </div>
 
         {/* Profile card */}
-        <div className="border-border mt-6 flex items-center gap-4 rounded-xl border p-5">
-          <div className="bg-primary/10 text-primary flex h-12 w-12 items-center justify-center rounded-full text-lg font-bold">
-            {(user?.displayName || user?.username || '?')[0].toUpperCase()}
+        <div className="border-border/50 mt-6 rounded-xl border p-5">
+          <div className="flex items-center gap-2 mb-4">
+            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10">
+              <UserCircle size={14} weight="duotone" className="text-primary" />
+            </div>
+            <h2 className="text-sm font-semibold">{t`Profile`}</h2>
           </div>
-          <div className="flex-1">
-            <p className="font-semibold">{user?.displayName || user?.username}</p>
-            <p className="text-muted-foreground text-sm">@{user?.username}</p>
+          <div className="flex items-center gap-4">
+            <div className="bg-primary/10 text-primary flex h-12 w-12 items-center justify-center rounded-full text-lg font-bold">
+              {(user?.displayName || user?.username || '?')[0].toUpperCase()}
+            </div>
+            <div className="flex-1">
+              <p className="font-semibold">{user?.displayName || user?.username}</p>
+              <p className="text-muted-foreground text-sm">@{user?.username}</p>
+            </div>
+            {user?.workspaceRole && (
+              <Badge variant={roleVariant(user.workspaceRole) as any}>
+                {user.workspaceRole}
+              </Badge>
+            )}
           </div>
-          {user?.workspaceRole && (
-            <Badge variant={roleVariant(user.workspaceRole) as any}>
-              {user.workspaceRole}
-            </Badge>
-          )}
         </div>
 
         {/* Workspace Settings — OWNER only */}
         {isOwner && (
-          <div className="border-border mt-4 rounded-xl border p-6">
-            <h2 className="text-lg font-semibold">{t`Workspace`}</h2>
+          <div className="border-border/50 mt-4 rounded-xl border p-6">
+            <div className="flex items-center gap-2 mb-4">
+              <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-500/10">
+                <Buildings size={14} weight="duotone" className="text-amber-500" />
+              </div>
+              <h2 className="text-sm font-semibold">{t`Workspace`}</h2>
+            </div>
             <form onSubmit={handleSaveWorkspace} className="mt-4 space-y-4">
               <div className="space-y-2">
                 <label className="text-xs font-medium text-muted-foreground">{t`Workspace Name`}</label>
@@ -146,9 +162,16 @@ export const SettingsPage = () => {
         )}
 
         {/* Change Password — all roles */}
-        <div className="border-border mt-4 rounded-xl border p-6">
-          <h2 className="text-lg font-semibold">{t`Change Password`}</h2>
-          <p className="text-muted-foreground mt-1 text-sm">{t`Must include uppercase, lowercase, number, and special character.`}</p>
+        <div className="border-border/50 mt-4 rounded-xl border p-6">
+          <div className="flex items-center gap-2">
+            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-500/10">
+              <Lock size={14} weight="duotone" className="text-emerald-500" />
+            </div>
+            <div>
+              <h2 className="text-sm font-semibold">{t`Change Password`}</h2>
+              <p className="text-muted-foreground text-xs">{t`Must include uppercase, lowercase, number, and special character.`}</p>
+            </div>
+          </div>
 
           <form onSubmit={handleChangePassword} className="mt-4 space-y-4">
             <div className="space-y-2">
