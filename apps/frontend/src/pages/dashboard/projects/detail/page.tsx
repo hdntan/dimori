@@ -112,12 +112,12 @@ export const ProjectDetailPage = () => {
       {/* Master-detail split */}
       <div className="flex flex-1 overflow-hidden">
         {/* Service list panel (left) */}
-        <div className="border-border w-[280px] shrink-0 border-r">
-          <div className="border-border flex items-center justify-between border-b px-4 py-3">
+        <div className="border-border bg-muted/10 w-[280px] shrink-0 border-r">
+          <div className="border-border/50 flex items-center justify-between px-4 py-2.5">
             <div className="flex items-center gap-2">
-              <span className="text-muted-foreground text-sm font-medium">{t`Services`}</span>
+              <span className="text-muted-foreground text-xs font-semibold uppercase tracking-wider">{t`Services`}</span>
               {services && services.length > 0 && (
-                <span className="bg-muted text-muted-foreground rounded-full px-1.5 py-0.5 text-[10px] font-medium tabular-nums">
+                <span className="bg-primary/10 text-primary rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums">
                   {services.length}
                 </span>
               )}
@@ -125,32 +125,33 @@ export const ProjectDetailPage = () => {
             <Button
               variant="ghost"
               size="icon"
-              className="h-7 w-7"
+              className="h-7 w-7 text-muted-foreground hover:text-foreground"
               onClick={() => setShowCreateService(true)}
             >
-              <PlusIcon size={16} />
+              <PlusIcon size={14} />
             </Button>
           </div>
 
-          <ScrollArea className="h-[calc(100vh-180px)]">
+          <ScrollArea className="h-[calc(100vh-155px)]">
             {servicesLoading && (
-              <div className="space-y-2 p-3">
+              <div className="space-y-1 p-2">
                 {Array.from({ length: 4 }).map((_, i) => (
-                  <div key={i} className="bg-muted h-12 animate-pulse rounded-md" />
+                  <div key={i} className="bg-muted/50 h-14 animate-pulse rounded-lg" />
                 ))}
               </div>
             )}
 
             {!servicesLoading && (!services || services.length === 0) && (
-              <div className="flex flex-col items-center justify-center px-4 py-12 text-center">
-                <p className="text-muted-foreground text-sm">{t`No services yet`}</p>
+              <div className="flex flex-col items-center justify-center px-4 py-16 text-center">
+                <FolderSimple size={28} weight="duotone" className="text-muted-foreground/30 mb-3" />
+                <p className="text-muted-foreground/60 text-xs">{t`No services yet`}</p>
                 <Button
-                  variant="outline"
+                  variant="ghost"
                   size="sm"
-                  className="mt-3"
+                  className="mt-3 gap-1 text-xs"
                   onClick={() => setShowCreateService(true)}
                 >
-                  <PlusIcon size={14} className="mr-1" />
+                  <PlusIcon size={12} />
                   {t`Add Service`}
                 </Button>
               </div>
