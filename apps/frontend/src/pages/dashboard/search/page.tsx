@@ -80,9 +80,20 @@ export function SearchPage() {
   return (
     <PageTransition>
       <div className="mx-auto max-w-3xl space-y-6">
-        <h1 className="font-display text-2xl font-bold tracking-tight">
-          <Trans>Search</Trans>
-        </h1>
+        <div className="flex items-center justify-between">
+          <h1 className="font-display text-2xl font-bold tracking-tight">
+            <Trans>Search</Trans>
+          </h1>
+          {query.length >= 2 && !isLoading && data && totalResults > 0 && (
+            <motion.span
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              className="text-muted-foreground text-sm"
+            >
+              {totalResults} {totalResults === 1 ? t`result` : t`results`}
+            </motion.span>
+          )}
+        </div>
 
         {/* Search input */}
         <div className="relative">
