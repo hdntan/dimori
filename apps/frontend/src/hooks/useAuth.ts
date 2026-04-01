@@ -34,7 +34,8 @@ export function useAuth() {
       // Best-effort — server clears cookies, proceed with local cleanup
     }
     storeLogout();
-    window.location.href = '/auth/login';
+    // AuthGuard sees isAuthenticated=false and redirects to /auth/login automatically
+    // No window.location.href — that causes a full page reload
   };
 
   return { user, isAuthenticated, isLoading, login, register, logout };
