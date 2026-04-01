@@ -340,7 +340,7 @@ export const TimesheetPage = () => {
         {/* Header */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-xl sm:text-2xl font-bold">{t`Timesheet`}</h1>
+            <h1 className="text-2xl font-bold">{t`Timesheet`}</h1>
             <p className="text-muted-foreground mt-0.5 text-sm">
               {isAdmin ? t`Monitor team working hours` : t`Track your working hours`}
             </p>

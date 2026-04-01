@@ -83,7 +83,7 @@ export function SearchPage() {
     <PageTransition>
       <div className="mx-auto max-w-3xl space-y-6 pb-8">
         <div className="flex items-center justify-between">
-          <h1 className="font-display text-2xl font-bold tracking-tight">
+          <h1 className="text-2xl font-bold">
             <Trans>Search</Trans>
           </h1>
           {query.length >= 2 && !isLoading && data && totalResults > 0 && (

@@ -133,7 +133,7 @@ export function DashboardHomePage() {
       <div className="pb-8">
         {/* Welcome header */}
         <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>
-          <h1 className="font-display text-xl sm:text-2xl font-bold">
+          <h1 className="text-2xl font-bold">
             {t`Welcome back, ${displayName}`}
           </h1>
           <p className="text-muted-foreground mt-1 text-sm">
