@@ -325,7 +325,9 @@ export const TimesheetPage = () => {
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h1 className="text-xl sm:text-2xl font-bold">{t`Timesheet`}</h1>
-            <p className="text-muted-foreground mt-0.5 text-sm">{t`Track your working hours`}</p>
+            <p className="text-muted-foreground mt-0.5 text-sm">
+              {isAdmin ? t`Monitor team working hours` : t`Track your working hours`}
+            </p>
           </div>
           <div className="flex items-center gap-2">
             {!isAdmin && !isClockedIn && (
@@ -369,50 +371,97 @@ export const TimesheetPage = () => {
           </div>
         </div>
 
-        {/* Summary Cards */}
-        <div className="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div className={cn(
-            'rounded-xl border p-4 transition-colors',
-            isClockedIn ? 'border-emerald-500/30 bg-emerald-500/[0.08]' : 'border-border'
-          )}>
-            <div className="flex items-center gap-2 mb-2">
-              <div className={cn('flex h-6 w-6 items-center justify-center rounded-md', isClockedIn ? 'bg-emerald-500/20' : 'bg-primary/10')}>
-                <Clock size={12} weight="bold" className={isClockedIn ? 'text-emerald-400' : 'text-primary'} />
+        {/* Summary Cards — different for admin vs member */}
+        {isAdmin ? (
+          /* ADMIN: Team-level stats */
+          <div className="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div className="rounded-xl border border-border p-4">
+              <div className="flex items-center gap-2 mb-2">
+                <div className="flex h-6 w-6 items-center justify-center rounded-md bg-emerald-500/10">
+                  <User size={12} weight="bold" className="text-emerald-400" />
+                </div>
+                <span className="text-xs font-semibold text-muted-foreground">{t`Working Now`}</span>
               </div>
-              <span className="text-xs font-semibold text-muted-foreground">{t`Today`}</span>
+              <p className="font-display text-2xl font-bold tabular-nums">
+                {memberSummaries?.filter((m) => m.isWorking).length ?? 0}
+              </p>
             </div>
-            <p className="font-display text-2xl font-bold tabular-nums">{formatMinutes(clockStatus?.todayMinutes ?? 0)}</p>
-          </div>
-          <div className="rounded-xl border border-border p-4">
-            <div className="flex items-center gap-2 mb-2">
-              <div className="flex h-6 w-6 items-center justify-center rounded-md bg-blue-500/10">
-                <Timer size={12} weight="bold" className="text-blue-400" />
+            <div className="rounded-xl border border-border p-4">
+              <div className="flex items-center gap-2 mb-2">
+                <div className="flex h-6 w-6 items-center justify-center rounded-md bg-blue-500/10">
+                  <Timer size={12} weight="bold" className="text-blue-400" />
+                </div>
+                <span className="text-xs font-semibold text-muted-foreground">{t`Team Total`}</span>
               </div>
-              <span className="text-xs font-semibold text-muted-foreground">
-                {period === 'week' ? t`This Week` : t`This Month`}
-              </span>
+              <p className="font-display text-2xl font-bold tabular-nums">{formatMinutes(totalMinutes)}</p>
             </div>
-            <p className="font-display text-2xl font-bold tabular-nums">{formatMinutes(totalMinutes)}</p>
-          </div>
-          <div className="rounded-xl border border-border p-4">
-            <div className="flex items-center gap-2 mb-2">
-              <div className="flex h-6 w-6 items-center justify-center rounded-md bg-amber-500/10">
-                <TrendUp size={12} weight="bold" className="text-amber-400" />
+            <div className="rounded-xl border border-border p-4">
+              <div className="flex items-center gap-2 mb-2">
+                <div className="flex h-6 w-6 items-center justify-center rounded-md bg-amber-500/10">
+                  <TrendUp size={12} weight="bold" className="text-amber-400" />
+                </div>
+                <span className="text-xs font-semibold text-muted-foreground">{t`Avg / Member`}</span>
               </div>
-              <span className="text-xs font-semibold text-muted-foreground">{t`Avg / Day`}</span>
+              <p className="font-display text-2xl font-bold tabular-nums">
+                {formatMinutes(memberSummaries && memberSummaries.length > 0 ? Math.round(totalMinutes / memberSummaries.length) : 0)}
+              </p>
             </div>
-            <p className="font-display text-2xl font-bold tabular-nums">{formatMinutes(avgMinutesPerDay)}</p>
-          </div>
-          <div className="rounded-xl border border-border p-4">
-            <div className="flex items-center gap-2 mb-2">
-              <div className="flex h-6 w-6 items-center justify-center rounded-md bg-violet-500/10">
-                <CalendarBlank size={12} weight="bold" className="text-violet-400" />
+            <div className="rounded-xl border border-border p-4">
+              <div className="flex items-center gap-2 mb-2">
+                <div className="flex h-6 w-6 items-center justify-center rounded-md bg-violet-500/10">
+                  <CalendarBlank size={12} weight="bold" className="text-violet-400" />
+                </div>
+                <span className="text-xs font-semibold text-muted-foreground">{t`Members`}</span>
               </div>
-              <span className="text-xs font-semibold text-muted-foreground">{t`Days Worked`}</span>
+              <p className="font-display text-2xl font-bold tabular-nums">{members?.length ?? 0}</p>
             </div>
-            <p className="font-display text-2xl font-bold tabular-nums">{uniqueDays}</p>
           </div>
-        </div>
+        ) : (
+          /* MEMBER: Personal stats */
+          <div className="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div className={cn(
+              'rounded-xl border p-4 transition-colors',
+              isClockedIn ? 'border-emerald-500/30 bg-emerald-500/[0.08]' : 'border-border'
+            )}>
+              <div className="flex items-center gap-2 mb-2">
+                <div className={cn('flex h-6 w-6 items-center justify-center rounded-md', isClockedIn ? 'bg-emerald-500/20' : 'bg-primary/10')}>
+                  <Clock size={12} weight="bold" className={isClockedIn ? 'text-emerald-400' : 'text-primary'} />
+                </div>
+                <span className="text-xs font-semibold text-muted-foreground">{t`Today`}</span>
+              </div>
+              <p className="font-display text-2xl font-bold tabular-nums">{formatMinutes(clockStatus?.todayMinutes ?? 0)}</p>
+            </div>
+            <div className="rounded-xl border border-border p-4">
+              <div className="flex items-center gap-2 mb-2">
+                <div className="flex h-6 w-6 items-center justify-center rounded-md bg-blue-500/10">
+                  <Timer size={12} weight="bold" className="text-blue-400" />
+                </div>
+                <span className="text-xs font-semibold text-muted-foreground">
+                  {period === 'week' ? t`This Week` : t`This Month`}
+                </span>
+              </div>
+              <p className="font-display text-2xl font-bold tabular-nums">{formatMinutes(totalMinutes)}</p>
+            </div>
+            <div className="rounded-xl border border-border p-4">
+              <div className="flex items-center gap-2 mb-2">
+                <div className="flex h-6 w-6 items-center justify-center rounded-md bg-amber-500/10">
+                  <TrendUp size={12} weight="bold" className="text-amber-400" />
+                </div>
+                <span className="text-xs font-semibold text-muted-foreground">{t`Avg / Day`}</span>
+              </div>
+              <p className="font-display text-2xl font-bold tabular-nums">{formatMinutes(avgMinutesPerDay)}</p>
+            </div>
+            <div className="rounded-xl border border-border p-4">
+              <div className="flex items-center gap-2 mb-2">
+                <div className="flex h-6 w-6 items-center justify-center rounded-md bg-violet-500/10">
+                  <CalendarBlank size={12} weight="bold" className="text-violet-400" />
+                </div>
+                <span className="text-xs font-semibold text-muted-foreground">{t`Days Worked`}</span>
+              </div>
+              <p className="font-display text-2xl font-bold tabular-nums">{uniqueDays}</p>
+            </div>
+          </div>
+        )}
 
         {/* Team Overview — admin only, when viewing all members */}
         {isAdmin && memberSummaries && viewUserId === 'all' && memberSummaries.length > 0 && (
@@ -557,7 +606,8 @@ export const TimesheetPage = () => {
             </div>
           )}
 
-          {isAdmin && members && (
+          {/* Admin member select — only when viewing specific member (as alternative to breadcrumb) */}
+          {isAdmin && viewUserId !== 'all' && members && (
             <select
               value={viewUserId}
               onChange={(e) => setViewUserId(e.target.value)}
