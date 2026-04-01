@@ -272,9 +272,9 @@ export const TimesheetPage = () => {
   return (
     <PageTransition>
       <div className="pb-8">
-        {/* Active Timer Banner */}
+        {/* Active Timer Banner — members only */}
         <AnimatePresence>
-          {isClockedIn && clockStatus?.currentEntry && (
+          {!isAdmin && isClockedIn && clockStatus?.currentEntry && (
             <motion.div
               initial={{ opacity: 0, y: -20, height: 0 }}
               animate={{ opacity: 1, y: 0, height: 'auto' }}
@@ -316,7 +316,7 @@ export const TimesheetPage = () => {
             <p className="text-muted-foreground mt-0.5 text-sm">{t`Track your working hours`}</p>
           </div>
           <div className="flex items-center gap-2">
-            {!isClockedIn && (
+            {!isAdmin && !isClockedIn && (
               <Button size="sm" onClick={handleClockToggle} disabled={clockIn.isPending || gpsLoading} className="gap-1.5">
                 <Play size={12} weight="fill" />
                 {gpsLoading ? t`Getting location...` : clockIn.isPending ? '...' : t`Clock In`}
@@ -496,8 +496,8 @@ export const TimesheetPage = () => {
                     ? t`You're currently clocked in. Clock out to see your entry.`
                     : t`Click "Clock In" to start tracking your time.`
               }
-              actionLabel={!isClockedIn && weekOffset === 0 ? t`Clock In` : undefined}
-              onAction={!isClockedIn && weekOffset === 0 ? handleClockToggle : undefined}
+              actionLabel={!isAdmin && !isClockedIn && weekOffset === 0 ? t`Clock In` : undefined}
+              onAction={!isAdmin && !isClockedIn && weekOffset === 0 ? handleClockToggle : undefined}
             />
           )}
 
