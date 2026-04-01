@@ -1,12 +1,14 @@
 import { t } from '@lingui/macro';
-import { BriefcaseIcon, ClockCounterClockwise, Desktop, GearIcon, Globe, MagnifyingGlass, UsersThree } from '@phosphor-icons/react';
+import { BriefcaseIcon, Clock, ClockCounterClockwise, Desktop, GearIcon, Globe, MagnifyingGlass, Timer, UsersThree } from '@phosphor-icons/react';
 import { motion } from 'framer-motion';
 import { Link, useLocation } from 'react-router';
 
 import { Copyright } from '@frontend/components/Copyright';
 import { Separator } from '@frontend/components/Separator';
 import { useAuth } from '@frontend/hooks/useAuth';
+import { useClockIn, useClockOut, useClockStatus, formatMinutes } from '@frontend/hooks/useTimeTracking';
 import { cn } from '@frontend/lib/utils';
+import { useAuthStore } from '@frontend/stores/auth';
 
 type Props = {
   setOpen?: (open: boolean) => void;
@@ -17,6 +19,7 @@ const navItems = [
   { path: '/dashboard/projects', label: () => t`Projects`, icon: BriefcaseIcon, shortcut: '⇧P', roles: null as string[] | null },
   { path: '/dashboard/servers', label: () => t`Servers`, icon: Desktop, shortcut: '⇧V', roles: null as string[] | null },
   { path: '/dashboard/domains', label: () => t`Domains`, icon: Globe, shortcut: '⇧D', roles: null as string[] | null },
+  { path: '/dashboard/timesheet', label: () => t`Timesheet`, icon: Timer, shortcut: '⇧K', roles: null as string[] | null },
   { path: '/dashboard/team', label: () => t`Team`, icon: UsersThree, shortcut: '⇧T', roles: ['OWNER', 'ADMIN'] },
   { path: '/dashboard/activity', label: () => t`Activity`, icon: ClockCounterClockwise, shortcut: '⇧L', roles: ['OWNER', 'ADMIN'] },
   { path: '/dashboard/settings', label: () => t`Settings`, icon: GearIcon, shortcut: '⇧S', roles: null as string[] | null },
@@ -25,6 +28,21 @@ const navItems = [
 export const Sidebar = ({ setOpen }: Props) => {
   const location = useLocation();
   const { user, logout } = useAuth();
+  const workspaceId = useAuthStore((s) => s.user?.workspaceId);
+  const { data: clockStatus } = useClockStatus(workspaceId);
+  const clockIn = useClockIn();
+  const clockOut = useClockOut();
+
+  const isClockedIn = !!clockStatus?.currentEntry;
+
+  const handleClockToggle = async () => {
+    if (!workspaceId) return;
+    if (isClockedIn) {
+      await clockOut.mutateAsync({ workspaceId });
+    } else {
+      await clockIn.mutateAsync({ workspaceId });
+    }
+  };
 
   return (
     <div className="border-border bg-background flex h-full w-full flex-col border-r p-4">
@@ -77,11 +95,56 @@ export const Sidebar = ({ setOpen }: Props) => {
       </nav>
 
       <div className="mt-auto space-y-3">
+        {/* Clock In/Out Widget */}
+        <div className="rounded-lg border border-border/50 p-3">
+          <button
+            type="button"
+            onClick={handleClockToggle}
+            disabled={clockIn.isPending || clockOut.isPending}
+            className={cn(
+              'flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium transition-all',
+              isClockedIn
+                ? 'bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20'
+                : 'bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground'
+            )}
+          >
+            <div className="relative">
+              <Clock size={16} weight={isClockedIn ? 'duotone' : 'regular'} />
+              {isClockedIn && (
+                <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+              )}
+            </div>
+            <span className="flex-1 text-left">
+              {clockIn.isPending || clockOut.isPending
+                ? '...'
+                : isClockedIn
+                  ? t`Clock Out`
+                  : t`Clock In`}
+            </span>
+            {isClockedIn && clockStatus?.currentEntry && (
+              <span className="text-[10px] font-normal text-emerald-400/60">
+                {new Date(clockStatus.currentEntry.clock_in).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+              </span>
+            )}
+          </button>
+          <div className="mt-1.5 flex items-center justify-between px-3">
+            <span className="text-[10px] text-muted-foreground/40">{t`Today`}</span>
+            <span className="text-[10px] font-medium tabular-nums text-muted-foreground/60">
+              {formatMinutes(clockStatus?.todayMinutes ?? 0)}
+            </span>
+          </div>
+        </div>
+
         <Separator />
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="bg-primary/10 text-primary flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold">
-              {(user?.displayName || user?.username || '?')[0].toUpperCase()}
+            <div className="relative">
+              <div className="bg-primary/10 text-primary flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold">
+                {(user?.displayName || user?.username || '?')[0].toUpperCase()}
+              </div>
+              {isClockedIn && (
+                <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-background bg-emerald-400" />
+              )}
             </div>
             <span className="text-sm font-medium">{user?.displayName || user?.username}</span>
           </div>
