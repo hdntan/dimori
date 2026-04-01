@@ -110,20 +110,20 @@ export const TimesheetPage = () => {
               exit={{ opacity: 0, y: -20, height: 0 }}
               className="mb-5"
             >
-              <div className="flex items-center gap-4 rounded-xl bg-emerald-500/[0.08] ring-1 ring-emerald-500/20 px-4 sm:px-5 py-3.5">
-                <div className="relative">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-500/20">
-                    <span className="h-2.5 w-2.5 rounded-full bg-emerald-400 animate-pulse" />
-                  </div>
+              <div className="flex items-center gap-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 sm:px-5 py-4">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-500/20 shrink-0">
+                  <span className="h-3 w-3 rounded-full bg-emerald-400 animate-pulse shadow-lg shadow-emerald-400/30" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-semibold text-emerald-300">{t`Currently working`}</p>
-                  <p className="text-xs text-emerald-400/60 mt-0.5">
-                    {t`Since`} {dayjs(clockStatus.currentEntry.clock_in).format('HH:mm')}
-                    <span className="mx-1.5">·</span>
-                    <span className="font-mono font-semibold text-emerald-400/80">
-                      {formatMinutes(clockStatus.todayMinutes)} {t`today`}
+                  <p className="text-sm font-bold text-emerald-300">{t`Currently working`}</p>
+                  <p className="text-xs text-emerald-400/80 mt-0.5">
+                    {t`Since`}{' '}
+                    <span className="font-mono font-semibold">{dayjs(clockStatus.currentEntry.clock_in).format('HH:mm')}</span>
+                    <span className="mx-2 text-emerald-400/30">|</span>
+                    <span className="font-mono font-bold text-emerald-300">
+                      {formatMinutes(clockStatus.todayMinutes)}
                     </span>
+                    <span className="ml-1">{t`today`}</span>
                   </p>
                 </div>
                 <Button
@@ -201,57 +201,77 @@ export const TimesheetPage = () => {
         </div>
 
         {/* Summary Cards */}
-        <div className="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <div className="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-3">
+          {/* Today — primary card, stands out */}
           <div className={cn(
-            'rounded-xl p-3.5 transition-colors',
-            isClockedIn ? 'bg-emerald-500/[0.06] ring-1 ring-emerald-500/15' : 'bg-muted/30'
+            'rounded-xl border p-4 transition-colors',
+            isClockedIn
+              ? 'border-emerald-500/30 bg-emerald-500/[0.08]'
+              : 'border-border'
           )}>
-            <div className="flex items-center gap-2 mb-1.5">
-              <Clock size={13} weight="duotone" className={isClockedIn ? 'text-emerald-400' : 'text-muted-foreground/50'} />
-              <span className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground/50">{t`Today`}</span>
+            <div className="flex items-center gap-2 mb-2">
+              <div className={cn(
+                'flex h-6 w-6 items-center justify-center rounded-md',
+                isClockedIn ? 'bg-emerald-500/20' : 'bg-primary/10'
+              )}>
+                <Clock size={12} weight="bold" className={isClockedIn ? 'text-emerald-400' : 'text-primary'} />
+              </div>
+              <span className="text-xs font-semibold text-muted-foreground">{t`Today`}</span>
             </div>
-            <p className="font-mono text-lg font-bold tabular-nums">{formatMinutes(clockStatus?.todayMinutes ?? 0)}</p>
+            <p className="font-display text-2xl font-bold tabular-nums">{formatMinutes(clockStatus?.todayMinutes ?? 0)}</p>
           </div>
-          <div className="rounded-xl bg-muted/30 p-3.5">
-            <div className="flex items-center gap-2 mb-1.5">
-              <Timer size={13} weight="duotone" className="text-primary/60" />
-              <span className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground/50">
-                {period === 'week' ? t`Week` : t`Month`}
+
+          {/* Week/Month total */}
+          <div className="rounded-xl border border-border p-4">
+            <div className="flex items-center gap-2 mb-2">
+              <div className="flex h-6 w-6 items-center justify-center rounded-md bg-blue-500/10">
+                <Timer size={12} weight="bold" className="text-blue-400" />
+              </div>
+              <span className="text-xs font-semibold text-muted-foreground">
+                {period === 'week' ? t`This Week` : t`This Month`}
               </span>
             </div>
-            <p className="font-mono text-lg font-bold tabular-nums">{formatMinutes(totalMinutes)}</p>
+            <p className="font-display text-2xl font-bold tabular-nums">{formatMinutes(totalMinutes)}</p>
           </div>
-          <div className="rounded-xl bg-muted/30 p-3.5">
-            <div className="flex items-center gap-2 mb-1.5">
-              <TrendUp size={13} weight="duotone" className="text-amber-400/60" />
-              <span className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground/50">{t`Avg/Day`}</span>
+
+          {/* Average per day */}
+          <div className="rounded-xl border border-border p-4">
+            <div className="flex items-center gap-2 mb-2">
+              <div className="flex h-6 w-6 items-center justify-center rounded-md bg-amber-500/10">
+                <TrendUp size={12} weight="bold" className="text-amber-400" />
+              </div>
+              <span className="text-xs font-semibold text-muted-foreground">{t`Avg / Day`}</span>
             </div>
-            <p className="font-mono text-lg font-bold tabular-nums">{formatMinutes(avgMinutesPerDay)}</p>
+            <p className="font-display text-2xl font-bold tabular-nums">{formatMinutes(avgMinutesPerDay)}</p>
           </div>
-          <div className="rounded-xl bg-muted/30 p-3.5">
-            <div className="flex items-center gap-2 mb-1.5">
-              <CalendarBlank size={13} weight="duotone" className="text-violet-400/60" />
-              <span className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground/50">{t`Days`}</span>
+
+          {/* Days worked */}
+          <div className="rounded-xl border border-border p-4">
+            <div className="flex items-center gap-2 mb-2">
+              <div className="flex h-6 w-6 items-center justify-center rounded-md bg-violet-500/10">
+                <CalendarBlank size={12} weight="bold" className="text-violet-400" />
+              </div>
+              <span className="text-xs font-semibold text-muted-foreground">{t`Days Worked`}</span>
             </div>
-            <p className="font-mono text-lg font-bold tabular-nums">{uniqueDays}</p>
+            <p className="font-display text-2xl font-bold tabular-nums">{uniqueDays}</p>
           </div>
         </div>
 
         {/* Filters */}
-        <div className="mt-4 flex flex-wrap items-center gap-2">
-          <div className="flex rounded-lg bg-muted/30 p-0.5">
+        <div className="mt-5 flex flex-wrap items-center gap-3">
+          <div className="flex rounded-lg border border-border p-0.5">
             {([
-              { key: 'week' as Period, label: () => t`Week` },
-              { key: 'month' as Period, label: () => t`Month` },
+              { key: 'week' as Period, label: () => t`This Week` },
+              { key: 'month' as Period, label: () => t`This Month` },
             ]).map((p) => (
               <button
                 key={p.key}
                 type="button"
                 onClick={() => setPeriod(p.key)}
                 className={cn(
-                  'rounded-md px-3 py-1.5 text-xs font-medium transition-all',
+                  'rounded-md px-3.5 py-1.5 text-xs font-semibold transition-all',
                   period === p.key
-                    ? 'bg-background text-foreground shadow-sm'
+                    ? 'bg-primary text-primary-foreground shadow-sm'
                     : 'text-muted-foreground hover:text-foreground'
                 )}
               >
@@ -264,7 +284,7 @@ export const TimesheetPage = () => {
             <select
               value={viewUserId || ''}
               onChange={(e) => setViewUserId(e.target.value || undefined)}
-              className="h-8 rounded-lg border border-border/30 bg-transparent px-2.5 text-xs text-muted-foreground"
+              className="h-8 rounded-lg border border-border bg-background px-3 text-xs font-medium"
             >
               <option value="">{t`My entries`}</option>
               <option value="all">{t`All members`}</option>
@@ -305,87 +325,82 @@ export const TimesheetPage = () => {
                 const isCurrentDay = dayjs(date).isToday();
                 return (
                   <div key={date}>
-                    {/* Date header — Toggl-style sticky */}
-                    <div className="flex items-center gap-3 mb-2 sticky top-0 z-10 bg-background/80 backdrop-blur-sm py-1 -mx-1 px-1">
+                    {/* Date header */}
+                    <div className="flex items-center gap-3 mb-2.5 sticky top-0 z-10 bg-background py-1.5">
                       <div className={cn(
-                        'flex h-8 w-8 items-center justify-center rounded-lg text-xs font-bold',
-                        isCurrentDay ? 'bg-primary/10 text-primary' : 'bg-muted/50 text-muted-foreground'
+                        'flex h-9 w-9 items-center justify-center rounded-lg text-sm font-bold',
+                        isCurrentDay ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'
                       )}>
                         {dayjs(date).format('DD')}
                       </div>
                       <div className="flex-1">
-                        <span className="text-xs font-semibold">
+                        <p className="text-sm font-semibold">
                           {dayjs(date).format('dddd')}
-                        </span>
-                        <span className="text-[10px] text-muted-foreground/50 ml-1.5">
-                          {dayjs(date).format('MMM D')}
-                        </span>
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          {dayjs(date).format('MMMM D, YYYY')}
+                        </p>
                       </div>
-                      <span className="font-mono text-xs font-semibold tabular-nums text-muted-foreground/70">
-                        {formatMinutes(dayTotal)}
-                      </span>
+                      <div className="text-right">
+                        <p className="font-mono text-sm font-bold tabular-nums">
+                          {formatMinutes(dayTotal)}
+                        </p>
+                        <p className="text-[10px] text-muted-foreground">{dayEntries.length} {dayEntries.length === 1 ? t`entry` : t`entries`}</p>
+                      </div>
                     </div>
 
                     {/* Entries */}
-                    <div className="space-y-1">
+                    <div className="space-y-1.5">
                       {dayEntries.map((entry, index) => {
                         const isActive = !entry.clock_out;
                         return (
                           <motion.div
                             key={entry.id}
                             className={cn(
-                              'flex items-center gap-3 rounded-lg px-3 py-2.5',
+                              'flex items-center gap-3 rounded-lg border px-4 py-3',
                               isActive
-                                ? 'bg-emerald-500/[0.06] ring-1 ring-emerald-500/15'
-                                : 'hover:bg-muted/30 transition-colors'
+                                ? 'border-emerald-500/30 bg-emerald-500/[0.06]'
+                                : 'border-border/50 hover:border-border transition-colors'
                             )}
-                            initial={{ opacity: 0, x: -8 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            transition={{ delay: index * 0.03 }}
+                            initial={{ opacity: 0, y: 4 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: index * 0.04 }}
                           >
-                            {/* Time bar visualization */}
-                            <div className="flex flex-col items-center gap-0.5">
-                              <span className={cn(
-                                'h-1.5 w-1.5 rounded-full',
-                                isActive ? 'bg-emerald-400 animate-pulse' : 'bg-muted-foreground/20'
-                              )} />
-                              <div className={cn(
-                                'w-px flex-1 min-h-[16px]',
-                                isActive ? 'bg-emerald-400/30' : 'bg-border/50'
-                              )} />
-                              <span className="h-1.5 w-1.5 rounded-full bg-muted-foreground/10" />
-                            </div>
+                            {/* Status indicator */}
+                            <span className={cn(
+                              'h-2.5 w-2.5 rounded-full shrink-0',
+                              isActive ? 'bg-emerald-400 animate-pulse shadow-sm shadow-emerald-400/50' : 'bg-slate-500/20'
+                            )} />
 
                             {/* Time range */}
                             <div className="min-w-0 flex-1">
-                              <div className="flex items-center gap-1.5">
-                                <span className="font-mono text-xs font-medium tabular-nums">
+                              <div className="flex items-baseline gap-2">
+                                <span className="font-mono text-sm font-semibold tabular-nums">
                                   {dayjs(entry.clock_in).format('HH:mm')}
                                 </span>
-                                <span className="text-muted-foreground/30 text-xs">→</span>
+                                <span className="text-muted-foreground text-sm">—</span>
                                 {entry.clock_out ? (
-                                  <span className="font-mono text-xs font-medium tabular-nums">
+                                  <span className="font-mono text-sm font-semibold tabular-nums">
                                     {dayjs(entry.clock_out).format('HH:mm')}
                                   </span>
                                 ) : (
-                                  <span className="font-mono text-xs font-semibold text-emerald-400">{t`now`}</span>
+                                  <span className="text-sm font-semibold text-emerald-400">{t`now`}</span>
                                 )}
                               </div>
-                              {/* Member name in all-members view */}
                               {viewUserId === 'all' && (
-                                <p className="text-[10px] text-muted-foreground/40 mt-0.5">
+                                <p className="text-xs text-muted-foreground mt-0.5">
                                   {getMemberName(entry.user_id)}
                                 </p>
                               )}
                             </div>
 
-                            {/* Duration */}
+                            {/* Duration — large and clear */}
                             {entry.duration_minutes != null ? (
-                              <span className="font-mono text-xs font-semibold tabular-nums text-muted-foreground">
+                              <span className="font-mono text-sm font-bold tabular-nums">
                                 {formatMinutes(entry.duration_minutes)}
                               </span>
                             ) : (
-                              <Badge variant="success" className="text-[10px] px-1.5 py-0 font-mono">{t`Live`}</Badge>
+                              <Badge variant="success" className="text-[10px] px-2 py-0.5 font-semibold">{t`Live`}</Badge>
                             )}
                           </motion.div>
                         );
