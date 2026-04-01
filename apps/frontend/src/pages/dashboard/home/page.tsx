@@ -131,7 +131,7 @@ export function DashboardHomePage() {
           variants={staggerContainer}
           initial="hidden"
           animate="show"
-          className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5"
+          className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-5"
         >
           <StatCard
             icon={FolderSimple}

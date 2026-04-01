@@ -78,7 +78,7 @@ export const AddDomainDialog = ({ open, onOpenChange, workspaceId }: Props) => {
             {/* Domain Info */}
             <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/50 mb-2">{t`Domain Info`}</p>
             <div className="space-y-3">
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <label className="text-xs font-medium text-muted-foreground">{t`Domain Name`}</label>
                   <input type="text" value={domainName} onChange={(e) => setDomainName(e.target.value)} required autoFocus className={inputClass} placeholder="example.com" />
@@ -93,7 +93,7 @@ export const AddDomainDialog = ({ open, onOpenChange, workspaceId }: Props) => {
             {/* Infrastructure */}
             <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/50 mt-5 mb-2">{t`Infrastructure`}</p>
             <div className="space-y-3">
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <label className="text-xs font-medium text-muted-foreground">{t`Linked Server`}</label>
                   <select value={serverId} onChange={(e) => setServerId(e.target.value)} className={inputClass}>
@@ -113,7 +113,7 @@ export const AddDomainDialog = ({ open, onOpenChange, workspaceId }: Props) => {
             {/* Security & Expiry */}
             <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/50 mt-5 mb-2">{t`Security & Expiry`}</p>
             <div className="space-y-3">
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <label className="text-xs font-medium text-muted-foreground">{t`SSL Status`}</label>
                   <select value={sslStatus} onChange={(e) => setSslStatus(e.target.value as SslStatus)} className={inputClass}>

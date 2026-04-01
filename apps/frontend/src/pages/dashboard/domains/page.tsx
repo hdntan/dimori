@@ -74,14 +74,14 @@ export const DomainsPage = () => {
     <PageTransition>
       <div>
         {/* Header */}
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h1 className="text-2xl font-bold">{t`Domains`}</h1>
             <p className="text-muted-foreground mt-1 text-sm">
               {domains ? `${domains.length} ${domains.length === 1 ? t`domain` : t`domains`}` : t`Manage DNS and SSL certificates`}
             </p>
           </div>
-          <Button size="sm" className="gap-1.5" onClick={() => setShowAdd(true)}>
+          <Button size="sm" className="gap-1.5 w-fit" onClick={() => setShowAdd(true)}>
             <PlusIcon size={14} />
             {t`Add Domain`}
           </Button>
@@ -89,7 +89,7 @@ export const DomainsPage = () => {
 
         {/* Summary stats */}
         {domains && domains.length > 0 && (
-          <div className="mt-5 grid grid-cols-3 gap-3">
+          <div className="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="flex items-center gap-3 rounded-lg border border-border/30 px-4 py-3">
               <ShieldCheck size={16} weight="duotone" className="text-emerald-400" />
               <div>
@@ -116,7 +116,7 @@ export const DomainsPage = () => {
 
         {/* SSL filter */}
         {domains && domains.length > 1 && (
-          <div className="mt-4 flex gap-1.5">
+          <div className="mt-4 flex flex-wrap gap-1.5">
             {(['ALL', 'ACTIVE', 'EXPIRED', 'NONE'] as const).map((s) => {
               const count = s === 'ALL' ? domains.length : domains.filter((d) => d.ssl_status === s).length;
               if (s !== 'ALL' && count === 0) return null;
@@ -277,7 +277,7 @@ export const DomainsPage = () => {
                   )}
 
                   {/* Actions */}
-                  <div className="flex items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100">
+                  <div className="flex items-center gap-0.5 sm:opacity-0 sm:transition-opacity sm:group-hover:opacity-100">
                     <Button
                       variant="ghost"
                       size="icon"

@@ -84,7 +84,7 @@ export const TeamPage = () => {
     <PageTransition>
       <div>
         {/* Header */}
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h1 className="text-2xl font-bold">{t`Team`}</h1>
             {members && (
@@ -93,7 +93,7 @@ export const TeamPage = () => {
               </p>
             )}
           </div>
-          <Button size="sm" className="gap-1.5" onClick={() => setShowAdd(true)}>
+          <Button size="sm" className="gap-1.5 w-fit" onClick={() => setShowAdd(true)}>
             <PlusIcon size={14} />
             {t`Add Member`}
           </Button>
@@ -101,7 +101,7 @@ export const TeamPage = () => {
 
         {/* Role filter */}
         {members && members.length > 1 && (
-          <div className="mt-4 flex gap-1.5">
+          <div className="mt-4 flex flex-wrap gap-1.5">
             {['ALL', 'OWNER', 'ADMIN', 'MEMBER'].map((r) => {
               const count = r === 'ALL' ? members.length : members.filter((m) => m.role === r).length;
               if (r !== 'ALL' && count === 0) return null;
@@ -233,7 +233,7 @@ export const TeamPage = () => {
 
                   {/* Actions */}
                   {member.role !== 'OWNER' && (
-                    <div className="flex items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100">
+                    <div className="flex items-center gap-0.5 sm:opacity-0 sm:transition-opacity sm:group-hover:opacity-100">
                       <Button
                         variant="ghost"
                         size="icon"

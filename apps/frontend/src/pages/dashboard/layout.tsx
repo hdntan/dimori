@@ -92,7 +92,7 @@ export const DashboardLayout = () => {
       </motion.div>
 
       {/* Main content */}
-      <main className="mx-6 my-4 lg:mx-8 lg:pl-[280px]">
+      <main className="mx-4 my-4 sm:mx-6 lg:mx-8 lg:pl-[280px]">
         <Outlet />
       </main>
     </div>

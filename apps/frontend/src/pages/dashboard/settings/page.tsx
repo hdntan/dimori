@@ -149,7 +149,7 @@ export const SettingsPage = () => {
               <h2 className="text-sm font-semibold">{t`Workspace`}</h2>
             </div>
             <form onSubmit={handleSaveWorkspace} className="space-y-4">
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <label className="text-xs font-medium text-muted-foreground">{t`Workspace Name`}</label>
                   <input
@@ -233,7 +233,7 @@ export const SettingsPage = () => {
                 </button>
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1.5">
                 <label className="text-xs font-medium text-muted-foreground">{t`New Password`}</label>
                 <div className="relative">

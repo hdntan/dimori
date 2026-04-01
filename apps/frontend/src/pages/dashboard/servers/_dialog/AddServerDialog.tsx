@@ -94,7 +94,7 @@ export const AddServerDialog = ({ open, onOpenChange, workspaceId }: Props) => {
             {/* General */}
             <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/50 mb-2">{t`General`}</p>
             <div className="space-y-3">
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <label className="text-xs font-medium text-muted-foreground">{t`Server Name`}</label>
                   <input type="text" value={name} onChange={(e) => setName(e.target.value)} required autoFocus className={inputClass} placeholder={t`Production API`} />
@@ -104,7 +104,7 @@ export const AddServerDialog = ({ open, onOpenChange, workspaceId }: Props) => {
                   <input type="text" value={ipAddress} onChange={(e) => setIpAddress(e.target.value)} required className={inputClass} placeholder="192.168.1.1" />
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <label className="text-xs font-medium text-muted-foreground">{t`Provider`}</label>
                   <select value={provider} onChange={(e) => setProvider(e.target.value as ServerProvider)} className={inputClass}>
@@ -130,7 +130,7 @@ export const AddServerDialog = ({ open, onOpenChange, workspaceId }: Props) => {
             {/* Connection */}
             <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/50 mt-5 mb-2">{t`Connection`}</p>
             <div className="space-y-3">
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <label className="text-xs font-medium text-muted-foreground">{t`SSH User`}</label>
                   <input type="text" value={sshUser} onChange={(e) => setSshUser(e.target.value)} className={inputClass} placeholder="root" />
@@ -140,7 +140,7 @@ export const AddServerDialog = ({ open, onOpenChange, workspaceId }: Props) => {
                   <input type="number" value={sshPort} onChange={(e) => setSshPort(e.target.value)} className={inputClass} placeholder="22" />
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <label className="text-xs font-medium text-muted-foreground">{t`Region`}</label>
                   <input type="text" value={region} onChange={(e) => setRegion(e.target.value)} className={inputClass} placeholder="us-east-1" />
@@ -154,7 +154,7 @@ export const AddServerDialog = ({ open, onOpenChange, workspaceId }: Props) => {
 
             {/* Hardware */}
             <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/50 mt-5 mb-2">{t`Hardware`}</p>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="space-y-1.5">
                 <label className="text-xs font-medium text-muted-foreground">{t`CPU`}</label>
                 <input type="text" value={cpu} onChange={(e) => setCpu(e.target.value)} className={inputClass} placeholder="2 vCPU" />
@@ -172,7 +172,7 @@ export const AddServerDialog = ({ open, onOpenChange, workspaceId }: Props) => {
             {/* Billing */}
             <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/50 mt-5 mb-2">{t`Billing`}</p>
             <div className="space-y-3">
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <label className="text-xs font-medium text-muted-foreground">{t`Monthly Cost ($)`}</label>
                   <input type="number" step="0.01" value={monthlyCost} onChange={(e) => setMonthlyCost(e.target.value)} className={inputClass} placeholder="12.99" />

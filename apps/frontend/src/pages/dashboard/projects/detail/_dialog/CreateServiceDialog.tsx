@@ -162,7 +162,7 @@ export const CreateServiceDialog = ({ open, onOpenChange, projectId }: Props) =>
           {/* Service Type Grid */}
           <div className="space-y-2">
             <label className="text-sm font-medium">{t`Type`}</label>
-            <div className="grid grid-cols-4 gap-2">
+            <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
               {SERVICE_TYPES.map((st) => {
                 const isSelected = type === st.value;
                 return (

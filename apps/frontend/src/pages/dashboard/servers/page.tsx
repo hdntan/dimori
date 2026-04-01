@@ -97,14 +97,14 @@ export const ServersPage = () => {
     <PageTransition>
       <div>
         {/* Header */}
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h1 className="text-2xl font-bold">{t`Servers`}</h1>
             <p className="text-muted-foreground mt-1 text-sm">
               {servers ? `${servers.length} ${servers.length === 1 ? t`server` : t`servers`}` : t`Manage your infrastructure`}
             </p>
           </div>
-          <Button size="sm" className="gap-1.5" onClick={() => setShowAdd(true)}>
+          <Button size="sm" className="gap-1.5 w-fit" onClick={() => setShowAdd(true)}>
             <PlusIcon size={14} />
             {t`Add Server`}
           </Button>
@@ -112,7 +112,7 @@ export const ServersPage = () => {
 
         {/* Summary stats */}
         {servers && servers.length > 0 && (
-          <div className="mt-5 grid grid-cols-3 gap-3">
+          <div className="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="flex items-center gap-3 rounded-lg border border-border/30 px-4 py-3">
               <CheckCircle size={16} weight="duotone" className="text-emerald-400" />
               <div>
@@ -141,7 +141,7 @@ export const ServersPage = () => {
 
         {/* Provider filter */}
         {servers && servers.length > 1 && (
-          <div className="mt-4 flex gap-1.5">
+          <div className="mt-4 flex flex-wrap gap-1.5">
             {['ALL', ...Object.keys(providerLabel).filter((p) => servers.some((s) => s.provider === p))].map((p) => {
               const count = p === 'ALL' ? servers.length : servers.filter((s) => s.provider === p).length;
               return (
@@ -304,7 +304,7 @@ export const ServersPage = () => {
                   </div>
 
                   {/* Actions */}
-                  <div className="flex items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100">
+                  <div className="flex items-center gap-0.5 sm:opacity-0 sm:transition-opacity sm:group-hover:opacity-100">
                     {server.ssh_user && (
                       <Button
                         variant="ghost"
