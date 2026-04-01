@@ -143,7 +143,7 @@ export const TimesheetPage = () => {
 
   // Per-member summary (admin only)
   const memberSummaries = isAdmin && members && entries
-    ? members.map((m) => {
+    ? members.filter((m) => m.role === 'MEMBER').map((m) => {
         const memberEntries = entries.filter((e) => e.user_id === m.userId);
         const totalMins = memberEntries.reduce((sum, e) => sum + (e.duration_minutes ?? 0), 0);
         const activeDays = new Set(memberEntries.map((e) => dayjs(e.clock_in).format('YYYY-MM-DD'))).size;
