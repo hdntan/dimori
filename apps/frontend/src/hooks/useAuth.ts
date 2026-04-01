@@ -13,16 +13,17 @@ export function useAuth() {
   const login = async (username: string, password: string) => {
     const result = await authService.login({ username, password });
     if (result.error) throw result.error;
-    const { accessToken, refreshToken, user: profile } = (result.data as any).data;
-    setAuth(accessToken, refreshToken, profile);
+    // Backend sets HTTP-only cookies; we just store the user in memory
+    const profile = (result.data as any).data.user;
+    setAuth(profile);
     return profile;
   };
 
   const register = async (username: string, password: string, displayName?: string) => {
     const result = await authService.register({ username, password, displayName });
     if (result.error) throw result.error;
-    const { accessToken, refreshToken, user: profile } = (result.data as any).data;
-    setAuth(accessToken, refreshToken, profile);
+    const profile = (result.data as any).data.user;
+    setAuth(profile);
     return profile;
   };
 
@@ -30,7 +31,7 @@ export function useAuth() {
     try {
       await authService.logoutServer();
     } catch {
-      // Best-effort — proceed with local cleanup even if server call fails
+      // Best-effort — server clears cookies, proceed with local cleanup
     }
     storeLogout();
     window.location.href = '/auth/login';

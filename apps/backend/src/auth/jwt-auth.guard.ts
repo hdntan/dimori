@@ -23,13 +23,19 @@ export class JwtAuthGuard implements CanActivate {
     }
 
     const request = context.switchToHttp().getRequest();
-    const authHeader = request.headers['authorization'];
 
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      throw new UnauthorizedException('Missing or invalid authorization header');
+    // Read token from HTTP-only cookie first, fallback to Authorization header
+    let token = request.cookies?.access_token;
+    if (!token) {
+      const authHeader = request.headers['authorization'];
+      if (authHeader && authHeader.startsWith('Bearer ')) {
+        token = authHeader.substring(7);
+      }
     }
 
-    const token = authHeader.substring(7);
+    if (!token) {
+      throw new UnauthorizedException('Missing or invalid authorization');
+    }
     const jwtSecret = this.configService.get<string>('JWT_SECRET');
 
     if (!jwtSecret) {

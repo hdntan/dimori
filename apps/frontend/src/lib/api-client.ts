@@ -15,7 +15,7 @@ export class ApiError extends Error {
     this.name = 'ApiError';
     this.statusCode = statusCode;
     this.details = details;
-    Object.setPrototypeOf(this, ApiError.prototype); // Fix instanceof checks
+    Object.setPrototypeOf(this, ApiError.prototype);
   }
 }
 
@@ -28,42 +28,27 @@ export interface ApiResponse<T = any> {
   message?: string;
 }
 
-/**
- * HTTP client configuration
- */
-
 interface RequestConfig extends RequestInit {
   params?: Record<string, string | number | boolean>;
 }
 
 /**
- * Creates an authenticated API client that automatically injects Clerk tokens
+ * HTTP client — tokens are managed via HTTP-only cookies (no manual injection).
+ * Browser sends cookies automatically with credentials: 'include'.
  */
 export class ApiClient {
   private baseUrl: string;
-  private getToken: () => Promise<string | null>;
-  private onRefreshNeeded: (() => Promise<boolean>) | null;
   private isRefreshing = false;
   private refreshPromise: Promise<boolean> | null = null;
 
-  constructor(
-    baseUrl: string,
-    getToken: () => Promise<string | null>,
-    onRefreshNeeded?: () => Promise<boolean>
-  ) {
-    this.baseUrl = baseUrl.replace(/\/$/, ''); // Remove trailing slash
-    this.getToken = getToken;
-    this.onRefreshNeeded = onRefreshNeeded ?? null;
+  constructor(baseUrl: string) {
+    this.baseUrl = baseUrl.replace(/\/$/, '');
   }
 
-  /**
-   * Makes an authenticated HTTP request to the backend
-   */
   private async request<T>(endpoint: string, config: RequestConfig = {}, _isRetry = false): Promise<ApiResponse<T>> {
     try {
       const { params, headers: customHeaders, ...restConfig } = config;
 
-      // Build URL with query parameters
       let url = `${this.baseUrl}${endpoint}`;
       if (params) {
         const searchParams = new URLSearchParams();
@@ -73,34 +58,26 @@ export class ApiClient {
         url += `?${searchParams.toString()}`;
       }
 
-      // Get Clerk authentication token
-      const token = await this.getToken();
-
-      // Prepare headers
       const headers = new Headers(customHeaders);
       headers.set('Content-Type', 'application/json');
-      if (token) {
-        headers.set('Authorization', `Bearer ${token}`);
-      }
 
-      // Make the request
+      // Browser sends cookies automatically
       const response = await fetch(url, {
         ...restConfig,
         headers,
+        credentials: 'include',
       });
 
-      // Parse response
       const data = await response.json();
 
-      // Handle 401 — attempt token refresh and retry once (no infinite loops)
-      if (response.status === 401 && !_isRetry && this.onRefreshNeeded && !endpoint.includes('/auth/refresh')) {
+      // Handle 401 — attempt cookie-based refresh and retry once
+      if (response.status === 401 && !_isRetry && !endpoint.includes('/auth/refresh')) {
         const refreshed = await this.deduplicatedRefresh();
         if (refreshed) {
           return this.request<T>(endpoint, config, true);
         }
       }
 
-      // Handle HTTP errors
       if (!response.ok) {
         return {
           data: null,
@@ -127,22 +104,16 @@ export class ApiClient {
             ? error
             : new ApiError(
                 error instanceof Error ? error.message : 'Unknown error occurred',
-                0 // Network error
+                0
               ),
       };
     }
   }
 
-  /**
-   * Makes a GET request
-   */
   async get<T>(endpoint: string, config?: RequestConfig): Promise<ApiResponse<T>> {
     return this.request<T>(endpoint, { ...config, method: 'GET' });
   }
 
-  /**
-   * Makes a POST request
-   */
   async post<T>(endpoint: string, body?: any, config?: RequestConfig): Promise<ApiResponse<T>> {
     return this.request<T>(endpoint, {
       ...config,
@@ -151,9 +122,6 @@ export class ApiClient {
     });
   }
 
-  /**
-   * Makes a PUT request
-   */
   async put<T>(endpoint: string, body?: any, config?: RequestConfig): Promise<ApiResponse<T>> {
     return this.request<T>(endpoint, {
       ...config,
@@ -162,9 +130,6 @@ export class ApiClient {
     });
   }
 
-  /**
-   * Makes a PATCH request
-   */
   async patch<T>(endpoint: string, body?: any, config?: RequestConfig): Promise<ApiResponse<T>> {
     return this.request<T>(endpoint, {
       ...config,
@@ -173,64 +138,52 @@ export class ApiClient {
     });
   }
 
-  /**
-   * Makes a DELETE request
-   */
   async delete<T>(endpoint: string, config?: RequestConfig): Promise<ApiResponse<T>> {
     return this.request<T>(endpoint, { ...config, method: 'DELETE' });
   }
 
   /**
-   * Deduplicates concurrent refresh attempts — only one refresh request at a time
+   * Refresh via cookie — POST /auth/refresh sends the refresh_token cookie automatically.
+   * On success, backend sets new cookies. On failure, logout.
    */
   private async deduplicatedRefresh(): Promise<boolean> {
     if (this.isRefreshing && this.refreshPromise) {
       return this.refreshPromise;
     }
     this.isRefreshing = true;
-    this.refreshPromise = this.onRefreshNeeded!().finally(() => {
+    this.refreshPromise = this.doRefresh().finally(() => {
       this.isRefreshing = false;
       this.refreshPromise = null;
     });
     return this.refreshPromise;
   }
+
+  private async doRefresh(): Promise<boolean> {
+    try {
+      const response = await fetch(`${this.baseUrl}/auth/refresh`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+      });
+      if (!response.ok) {
+        useAuthStore.getState().logout();
+        window.location.href = '/auth/login';
+        return false;
+      }
+      // Backend set new cookies — update user in store
+      const result = await response.json();
+      if (result.data?.user) {
+        useAuthStore.getState().setAuth(result.data.user);
+      }
+      return true;
+    } catch {
+      useAuthStore.getState().logout();
+      window.location.href = '/auth/login';
+      return false;
+    }
+  }
 }
 
 export function useApiClient() {
-  return useMemo(() => {
-    return new ApiClient(
-      API_BASE_URL,
-      () => {
-        const token = localStorage.getItem('auth-token');
-        return Promise.resolve(token);
-      },
-      async () => {
-        const refreshToken = localStorage.getItem('refresh-token');
-        if (!refreshToken) {
-          useAuthStore.getState().logout();
-          return false;
-        }
-        try {
-          const response = await fetch(`${API_BASE_URL}/auth/refresh`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ refreshToken }),
-          });
-          if (!response.ok) {
-            useAuthStore.getState().logout();
-            window.location.href = '/auth/login';
-            return false;
-          }
-          const result = await response.json();
-          const { accessToken, refreshToken: newRefresh, user } = result.data;
-          useAuthStore.getState().setAuth(accessToken, newRefresh, user);
-          return true;
-        } catch {
-          useAuthStore.getState().logout();
-          window.location.href = '/auth/login';
-          return false;
-        }
-      }
-    );
-  }, []);
+  return useMemo(() => new ApiClient(API_BASE_URL), []);
 }

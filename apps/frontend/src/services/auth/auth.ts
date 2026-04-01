@@ -33,11 +33,10 @@ export async function changePassword(
   return apiClient.post('/auth/change-password', data);
 }
 
-export async function refreshToken(
-  apiClient: ApiClient,
-  data: { refreshToken: string }
-): Promise<ApiResponse<{ data: AuthResponse }>> {
-  return apiClient.post('/auth/refresh', data);
+export async function refreshSession(
+  apiClient: ApiClient
+): Promise<ApiResponse<{ data: { user: User } }>> {
+  return apiClient.post('/auth/refresh');
 }
 
 export async function logoutServer(apiClient: ApiClient): Promise<ApiResponse<unknown>> {

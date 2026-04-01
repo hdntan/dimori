@@ -11,7 +11,7 @@ export function createAuthService(apiClient: ApiClient) {
     updateProfile: (data: { displayName?: string }) => authApi.updateProfile(apiClient, data),
     changePassword: (data: { currentPassword: string; newPassword: string }) =>
       authApi.changePassword(apiClient, data),
-    refreshToken: (data: { refreshToken: string }) => authApi.refreshToken(apiClient, data),
+    refreshSession: () => authApi.refreshSession(apiClient),
     logoutServer: () => authApi.logoutServer(apiClient),
   };
 }
