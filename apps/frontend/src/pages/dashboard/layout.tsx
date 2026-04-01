@@ -58,6 +58,9 @@ export const DashboardLayout = () => {
         case 'D':
           navigate('/dashboard/domains');
           break;
+        case 'K':
+          navigate('/dashboard/timesheet');
+          break;
       }
     };
 
