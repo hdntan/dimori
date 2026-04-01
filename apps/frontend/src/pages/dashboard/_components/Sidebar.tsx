@@ -109,59 +109,61 @@ export const Sidebar = ({ setOpen }: Props) => {
       </nav>
 
       <div className="mt-auto space-y-3">
-        {/* Clock In/Out Widget */}
-        <div className={cn(
-          'rounded-xl p-3 transition-all duration-300',
-          isClockedIn
-            ? 'bg-emerald-500/[0.06] ring-1 ring-emerald-500/20'
-            : 'bg-muted/30'
-        )}>
-          {/* Status + Timer */}
-          <div className="flex items-center gap-2 px-1 mb-2">
-            <span className={cn(
-              'h-1.5 w-1.5 rounded-full',
-              isClockedIn ? 'bg-emerald-400 animate-pulse' : 'bg-muted-foreground/20'
-            )} />
-            <span className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground/50">
-              {isClockedIn ? t`Working` : t`Off Clock`}
-            </span>
-            <span className="ml-auto font-mono text-xs font-semibold tabular-nums text-muted-foreground/70">
-              {formatMinutes(clockStatus?.todayMinutes ?? 0)}
-            </span>
-          </div>
-
-          {/* Clock-in time (when active) */}
-          {isClockedIn && clockStatus?.currentEntry && (
-            <div className="flex items-center gap-1.5 px-1 mb-2.5">
-              <span className="text-[10px] text-emerald-400/50">{t`Since`}</span>
-              <span className="font-mono text-[11px] font-medium text-emerald-400/80">
-                {new Date(clockStatus.currentEntry.clock_in).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+        {/* Clock In/Out Widget — only for non-admin members */}
+        {user?.workspaceRole !== 'OWNER' && user?.workspaceRole !== 'ADMIN' && (
+          <div className={cn(
+            'rounded-xl p-3 transition-all duration-300',
+            isClockedIn
+              ? 'bg-emerald-500/[0.06] ring-1 ring-emerald-500/20'
+              : 'bg-muted/30'
+          )}>
+            {/* Status + Timer */}
+            <div className="flex items-center gap-2 px-1 mb-2">
+              <span className={cn(
+                'h-1.5 w-1.5 rounded-full',
+                isClockedIn ? 'bg-emerald-400 animate-pulse' : 'bg-muted-foreground/20'
+              )} />
+              <span className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground/50">
+                {isClockedIn ? t`Working` : t`Off Clock`}
+              </span>
+              <span className="ml-auto font-mono text-xs font-semibold tabular-nums text-muted-foreground/70">
+                {formatMinutes(clockStatus?.todayMinutes ?? 0)}
               </span>
             </div>
-          )}
 
-          {/* Toggle button */}
-          <button
-            type="button"
-            onClick={handleClockToggle}
-            disabled={clockIn.isPending || clockOut.isPending || gpsLoading}
-            className={cn(
-              'flex w-full items-center justify-center gap-2 rounded-lg py-2 text-xs font-semibold transition-all duration-200',
-              isClockedIn
-                ? 'bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30 active:scale-[0.98]'
-                : 'bg-primary/10 text-primary hover:bg-primary/20 active:scale-[0.98]'
+            {/* Clock-in time (when active) */}
+            {isClockedIn && clockStatus?.currentEntry && (
+              <div className="flex items-center gap-1.5 px-1 mb-2.5">
+                <span className="text-[10px] text-emerald-400/50">{t`Since`}</span>
+                <span className="font-mono text-[11px] font-medium text-emerald-400/80">
+                  {new Date(clockStatus.currentEntry.clock_in).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                </span>
+              </div>
             )}
-          >
-            <Clock size={14} weight="bold" />
-            {gpsLoading
-              ? t`Getting location...`
-              : clockIn.isPending || clockOut.isPending
-                ? '...'
-                : isClockedIn
-                  ? t`Clock Out`
-                  : t`Clock In`}
-          </button>
-        </div>
+
+            {/* Toggle button */}
+            <button
+              type="button"
+              onClick={handleClockToggle}
+              disabled={clockIn.isPending || clockOut.isPending || gpsLoading}
+              className={cn(
+                'flex w-full items-center justify-center gap-2 rounded-lg py-2 text-xs font-semibold transition-all duration-200',
+                isClockedIn
+                  ? 'bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30 active:scale-[0.98]'
+                  : 'bg-primary/10 text-primary hover:bg-primary/20 active:scale-[0.98]'
+              )}
+            >
+              <Clock size={14} weight="bold" />
+              {gpsLoading
+                ? t`Getting location...`
+                : clockIn.isPending || clockOut.isPending
+                  ? '...'
+                  : isClockedIn
+                    ? t`Clock Out`
+                    : t`Clock In`}
+            </button>
+          </div>
+        )}
 
         <Separator />
         <div className="flex items-center justify-between">
@@ -170,7 +172,7 @@ export const Sidebar = ({ setOpen }: Props) => {
               <div className="bg-primary/10 text-primary flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold">
                 {(user?.displayName || user?.username || '?')[0].toUpperCase()}
               </div>
-              {isClockedIn && (
+              {isClockedIn && user?.workspaceRole !== 'OWNER' && user?.workspaceRole !== 'ADMIN' && (
                 <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-background bg-emerald-400" />
               )}
             </div>
