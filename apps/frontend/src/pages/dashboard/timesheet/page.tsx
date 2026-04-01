@@ -128,7 +128,15 @@ export const TimesheetPage = () => {
     groupedByWeek.get(weekKey)!.push(date);
   });
 
-  const totalMinutes = entries?.reduce((sum, e) => sum + (e.duration_minutes ?? 0), 0) ?? 0;
+  // Include elapsed time for active (not yet clocked out) entries
+  const totalMinutes = entries?.reduce((sum, e) => {
+    if (e.duration_minutes != null) return sum + e.duration_minutes;
+    if (!e.clock_out) {
+      // Currently active — compute elapsed
+      return sum + Math.max(Math.round((Date.now() - new Date(e.clock_in).getTime()) / 60000), 0);
+    }
+    return sum;
+  }, 0) ?? 0;
   const uniqueDays = groupedByDate.size;
   const avgMinutesPerDay = uniqueDays > 0 ? Math.round(totalMinutes / uniqueDays) : 0;
 
@@ -139,13 +147,21 @@ export const TimesheetPage = () => {
   };
 
   const getDayMinutes = (dayEntries: TimeEntry[]) =>
-    dayEntries.reduce((sum, e) => sum + (e.duration_minutes ?? 0), 0);
+    dayEntries.reduce((sum, e) => {
+      if (e.duration_minutes != null) return sum + e.duration_minutes;
+      if (!e.clock_out) return sum + Math.max(Math.round((Date.now() - new Date(e.clock_in).getTime()) / 60000), 0);
+      return sum;
+    }, 0);
 
   // Per-member summary (admin only)
   const memberSummaries = isAdmin && members && entries
     ? members.filter((m) => m.role === 'MEMBER').map((m) => {
         const memberEntries = entries.filter((e) => e.user_id === m.userId);
-        const totalMins = memberEntries.reduce((sum, e) => sum + (e.duration_minutes ?? 0), 0);
+        const totalMins = memberEntries.reduce((sum, e) => {
+          if (e.duration_minutes != null) return sum + e.duration_minutes;
+          if (!e.clock_out) return sum + Math.max(Math.round((Date.now() - new Date(e.clock_in).getTime()) / 60000), 0);
+          return sum;
+        }, 0);
         const activeDays = new Set(memberEntries.map((e) => dayjs(e.clock_in).format('YYYY-MM-DD'))).size;
         const isWorking = memberEntries.some((e) => !e.clock_out);
         const lastEntry = memberEntries[0]; // already sorted desc
@@ -422,7 +438,11 @@ export const TimesheetPage = () => {
             {(() => {
               const selectedMember = memberSummaries?.find((m) => m.userId === viewUserId);
               const memberEntries = entries?.filter((e) => e.user_id === viewUserId) ?? [];
-              const memberTotal = memberEntries.reduce((sum, e) => sum + (e.duration_minutes ?? 0), 0);
+              const memberTotal = memberEntries.reduce((sum, e) => {
+                if (e.duration_minutes != null) return sum + e.duration_minutes;
+                if (!e.clock_out) return sum + Math.max(Math.round((Date.now() - new Date(e.clock_in).getTime()) / 60000), 0);
+                return sum;
+              }, 0);
               const memberDays = new Set(memberEntries.map((e) => dayjs(e.clock_in).format('YYYY-MM-DD'))).size;
               const memberAvg = memberDays > 0 ? Math.round(memberTotal / memberDays) : 0;
               return (
