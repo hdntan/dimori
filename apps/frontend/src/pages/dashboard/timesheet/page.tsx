@@ -526,69 +526,112 @@ export const TimesheetPage = () => {
         )}
 
         {/* Team Overview — admin only, when viewing all members */}
-        {isAdmin && memberSummaries && viewUserId === 'all' && memberSummaries.length > 0 && (
+        {isAdmin && memberSummaries && viewUserId === 'all' && (
           <div className="mt-5">
-            <h2 className="text-sm font-semibold mb-3">{t`Team Overview`}</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-              {memberSummaries.map((m) => {
-                const fillPct = Math.min((m.totalMins / (TARGET_HOURS_PER_DAY * 60 * (m.activeDays || 1))) * 100, 100);
-                return (
-                  <button
-                    key={m.userId}
-                    type="button"
-                    onClick={() => setViewUserId(m.userId)}
-                    className={cn(
-                      'flex items-center gap-3 rounded-lg border px-3.5 py-3 text-left transition-all hover:border-primary/30 hover:shadow-sm',
-                      m.isWorking ? 'border-emerald-500/30 bg-emerald-500/[0.04]' : 'border-border/50'
-                    )}
-                  >
-                    {/* Avatar */}
-                    <div className="relative shrink-0">
-                      <div className={cn(
-                        'flex h-9 w-9 items-center justify-center rounded-full text-xs font-bold',
-                        m.isWorking ? 'bg-emerald-500/15 text-emerald-400' : 'bg-muted text-muted-foreground'
-                      )}>
-                        {(m.displayName || m.username)[0].toUpperCase()}
-                      </div>
-                      {m.isWorking && (
-                        <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-background bg-emerald-400 animate-pulse" />
-                      )}
-                    </div>
+            {/* Header with working/off filter */}
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="text-sm font-semibold">
+                {t`Team`}
+                <span className="ml-2 text-muted-foreground font-normal">
+                  {memberSummaries.length} {t`members`}
+                </span>
+              </h2>
+              <div className="flex items-center gap-1.5">
+                <span className={cn(
+                  'h-2 w-2 rounded-full bg-emerald-400',
+                  memberSummaries.some((m) => m.isWorking) ? 'animate-pulse' : 'opacity-30'
+                )} />
+                <span className="text-xs text-muted-foreground">
+                  {memberSummaries.filter((m) => m.isWorking).length} {t`working`}
+                </span>
+              </div>
+            </div>
 
-                    {/* Info */}
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2">
-                        <p className="text-sm font-semibold truncate">{m.displayName || m.username}</p>
+            {memberSummaries.length === 0 ? (
+              <div className="rounded-lg border border-border/50 p-8 text-center">
+                <User size={24} className="text-muted-foreground/30 mx-auto mb-2" />
+                <p className="text-xs text-muted-foreground">{t`No team members yet`}</p>
+              </div>
+            ) : (
+              /* Table-style list — scales well for 10+ members */
+              <div className="rounded-xl border border-border overflow-hidden">
+                {/* Table header */}
+                <div className="flex items-center gap-3 px-4 py-2 bg-muted/30 border-b border-border/50 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  <span className="w-10" />
+                  <span className="flex-1">{t`Member`}</span>
+                  <span className="w-16 text-right hidden sm:block">{t`Hours`}</span>
+                  <span className="w-12 text-right hidden sm:block">{t`Days`}</span>
+                  <span className="w-20 text-right">{t`Status`}</span>
+                </div>
+                {/* Rows */}
+                {memberSummaries.map((m, index) => {
+                  const fillPct = Math.min((m.totalMins / (TARGET_HOURS_PER_DAY * 60 * Math.max(m.activeDays, 1))) * 100, 100);
+                  return (
+                    <motion.button
+                      key={m.userId}
+                      type="button"
+                      onClick={() => setViewUserId(m.userId)}
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      transition={{ delay: index * 0.03 }}
+                      className={cn(
+                        'flex w-full items-center gap-3 px-4 py-3 text-left transition-all hover:bg-muted/30',
+                        index < memberSummaries.length - 1 && 'border-b border-border/30'
+                      )}
+                    >
+                      {/* Avatar */}
+                      <div className="relative shrink-0">
+                        <div className={cn(
+                          'flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold',
+                          m.isWorking ? 'bg-emerald-500/15 text-emerald-400' : 'bg-muted text-muted-foreground'
+                        )}>
+                          {(m.displayName || m.username)[0].toUpperCase()}
+                        </div>
                         {m.isWorking && (
-                          <span className="text-[9px] font-semibold text-emerald-400 uppercase">{t`Working`}</span>
+                          <span className="absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full border-[1.5px] border-background bg-emerald-400" />
                         )}
                       </div>
-                      {/* Hours bar */}
-                      <div className="mt-1 flex items-center gap-2">
-                        <div className="h-1.5 flex-1 max-w-[80px] rounded-full bg-muted/50 overflow-hidden">
+
+                      {/* Name + hours bar */}
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-semibold truncate">{m.displayName || m.username}</p>
+                        <div className="mt-1 h-1 w-full max-w-[100px] rounded-full bg-muted/50 overflow-hidden">
                           <div
                             className={cn(
                               'h-full rounded-full transition-all',
                               fillPct >= 100 ? 'bg-emerald-400' : fillPct >= 50 ? 'bg-primary' : 'bg-amber-400'
                             )}
-                            style={{ width: `${fillPct}%` }}
+                            style={{ width: `${Math.max(fillPct, 2)}%` }}
                           />
                         </div>
-                        <span className="font-mono text-[10px] font-semibold tabular-nums text-muted-foreground">
-                          {formatMinutes(m.totalMins)}
-                        </span>
                       </div>
-                    </div>
 
-                    {/* Days count */}
-                    <div className="text-right shrink-0">
-                      <p className="text-xs font-bold tabular-nums">{m.activeDays}</p>
-                      <p className="text-[9px] text-muted-foreground">{t`days`}</p>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
+                      {/* Hours */}
+                      <span className="w-16 text-right font-mono text-xs font-bold tabular-nums hidden sm:block">
+                        {formatMinutes(m.totalMins)}
+                      </span>
+
+                      {/* Days */}
+                      <span className="w-12 text-right text-xs font-medium tabular-nums text-muted-foreground hidden sm:block">
+                        {m.activeDays}d
+                      </span>
+
+                      {/* Status */}
+                      <div className="w-20 flex justify-end">
+                        {m.isWorking ? (
+                          <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-md">
+                            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                            {t`Working`}
+                          </span>
+                        ) : (
+                          <span className="text-[10px] font-medium text-muted-foreground/50">{t`Off`}</span>
+                        )}
+                      </div>
+                    </motion.button>
+                  );
+                })}
+              </div>
+            )}
           </div>
         )}
 
