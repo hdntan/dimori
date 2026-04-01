@@ -4,12 +4,14 @@ import relativeTime from 'dayjs/plugin/relativeTime';
 import { motion } from 'framer-motion';
 import {
   BriefcaseIcon,
+  Clock,
   Desktop,
   FolderSimple,
   Globe,
   Lightning,
   PencilSimple,
   PlusIcon,
+  Timer,
   Trash,
   UsersThree,
 } from '@phosphor-icons/react';
@@ -19,6 +21,7 @@ import { Button } from '@frontend/components/Button';
 import { EmptyState } from '@frontend/components/EmptyState';
 import { PageTransition } from '@frontend/components/PageTransition';
 import { useWorkspaceActivity } from '@frontend/hooks/useActivity';
+import { useClockStatus, formatMinutes } from '@frontend/hooks/useTimeTracking';
 import { useProjects } from '@frontend/hooks/useProjects';
 import { useDomains } from '@frontend/hooks/useDomains';
 import { useServers } from '@frontend/hooks/useServers';
@@ -101,6 +104,7 @@ export function DashboardHomePage() {
   const { data: members } = useWorkspaceMembers(workspaceId);
   const { data: servers } = useServers(workspaceId);
   const { data: domains } = useDomains(workspaceId);
+  const { data: clockStatus } = useClockStatus(workspaceId);
   const { data: activity, isLoading: activityLoading } = useWorkspaceActivity(workspaceId, {
     limit: 10,
   });
@@ -255,6 +259,19 @@ export function DashboardHomePage() {
               >
                 <FolderSimple size={16} weight="duotone" className="text-blue-400" />
                 {t`Create Project`}
+              </Button>
+              <Button
+                variant="ghost"
+                className="w-full justify-start gap-2.5 h-10 text-sm text-muted-foreground hover:text-foreground"
+                onClick={() => navigate('/dashboard/timesheet')}
+              >
+                <Timer size={16} weight="duotone" className="text-rose-400" />
+                {t`Timesheet`}
+                {clockStatus?.todayMinutes ? (
+                  <span className="ml-auto text-[10px] tabular-nums text-muted-foreground/40">
+                    {formatMinutes(clockStatus.todayMinutes)}
+                  </span>
+                ) : null}
               </Button>
               <Button
                 variant="ghost"
