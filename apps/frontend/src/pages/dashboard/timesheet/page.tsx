@@ -60,6 +60,16 @@ export const TimesheetPage = () => {
 
   const isClockedIn = !!clockStatus?.currentEntry;
 
+  if (!workspaceId) {
+    return (
+      <div className="flex flex-col items-center justify-center py-20 text-center">
+        <Timer size={48} weight="duotone" className="text-muted-foreground mb-4" />
+        <h3 className="text-lg font-medium">{t`No workspace`}</h3>
+        <p className="text-muted-foreground mt-1 text-sm">{t`Create a workspace first to track time.`}</p>
+      </div>
+    );
+  }
+
   const handleClockToggle = async () => {
     if (!workspaceId) return;
     try {
