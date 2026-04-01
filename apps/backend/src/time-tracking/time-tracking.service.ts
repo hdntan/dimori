@@ -1,3 +1,4 @@
+import { OfficeLocationsService } from '@backend/office-locations/office-locations.service';
 import { SupabaseService } from '@backend/supabase/supabase.service';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 
@@ -8,13 +9,19 @@ export interface TimeEntry {
   clock_in: string;
   clock_out: string | null;
   duration_minutes: number | null;
+  clock_in_lat: number | null;
+  clock_in_lng: number | null;
+  clock_in_location_name: string | null;
   notes: string | null;
   created_at: string;
 }
 
 @Injectable()
 export class TimeTrackingService {
-  constructor(private readonly supabaseService: SupabaseService) {}
+  constructor(
+    private readonly supabaseService: SupabaseService,
+    private readonly officeLocationsService: OfficeLocationsService,
+  ) {}
 
   async getStatus(workspaceId: string, userId: string): Promise<TimeEntry | null> {
     const client = this.supabaseService.getServiceRoleClient();
@@ -31,11 +38,25 @@ export class TimeTrackingService {
     return data || null;
   }
 
-  async clockIn(workspaceId: string, userId: string, notes?: string): Promise<TimeEntry> {
+  async clockIn(
+    workspaceId: string,
+    userId: string,
+    latitude: number,
+    longitude: number,
+    notes?: string
+  ): Promise<TimeEntry> {
     // Check not already clocked in
     const existing = await this.getStatus(workspaceId, userId);
     if (existing) {
       throw new BadRequestException('Already clocked in. Clock out first.');
+    }
+
+    // Verify location against office locations
+    const locationCheck = await this.officeLocationsService.verifyLocation(workspaceId, latitude, longitude);
+    if (!locationCheck.matched) {
+      throw new BadRequestException(
+        `You are ${locationCheck.distanceMeters}m from the nearest office (${locationCheck.locationName}). You must be within the allowed radius to clock in.`
+      );
     }
 
     const client = this.supabaseService.getServiceRoleClient();
@@ -44,6 +65,9 @@ export class TimeTrackingService {
       .insert({
         workspace_id: workspaceId,
         user_id: userId,
+        clock_in_lat: latitude,
+        clock_in_lng: longitude,
+        clock_in_location_name: locationCheck.locationName,
         notes: notes || null,
       })
       .select()

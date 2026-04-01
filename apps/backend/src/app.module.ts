@@ -5,6 +5,7 @@ import { AuthModule } from '@backend/auth/auth.module';
 import { DomainsModule } from '@backend/domains/domains.module';
 import { JwtAuthGuard } from '@backend/auth/jwt-auth.guard';
 import { HealthModule } from '@backend/health/health.module';
+import { OfficeLocationsModule } from '@backend/office-locations/office-locations.module';
 import { ProjectServicesModule } from '@backend/project-services/project-services.module';
 import { ProjectsModule } from '@backend/projects/projects.module';
 import { SearchModule } from '@backend/search/search.module';
@@ -38,6 +39,7 @@ import { APP_GUARD, Reflector } from '@nestjs/core';
     DomainsModule,
     TechStacksModule,
     TimeTrackingModule,
+    OfficeLocationsModule,
   ],
   controllers: [AppController],
   providers: [
