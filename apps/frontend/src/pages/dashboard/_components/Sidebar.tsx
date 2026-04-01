@@ -96,43 +96,55 @@ export const Sidebar = ({ setOpen }: Props) => {
 
       <div className="mt-auto space-y-3">
         {/* Clock In/Out Widget */}
-        <div className="rounded-lg border border-border/50 p-3">
+        <div className={cn(
+          'rounded-xl p-3 transition-all duration-300',
+          isClockedIn
+            ? 'bg-emerald-500/[0.06] ring-1 ring-emerald-500/20'
+            : 'bg-muted/30'
+        )}>
+          {/* Status + Timer */}
+          <div className="flex items-center gap-2 px-1 mb-2">
+            <span className={cn(
+              'h-1.5 w-1.5 rounded-full',
+              isClockedIn ? 'bg-emerald-400 animate-pulse' : 'bg-muted-foreground/20'
+            )} />
+            <span className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground/50">
+              {isClockedIn ? t`Working` : t`Off Clock`}
+            </span>
+            <span className="ml-auto font-mono text-xs font-semibold tabular-nums text-muted-foreground/70">
+              {formatMinutes(clockStatus?.todayMinutes ?? 0)}
+            </span>
+          </div>
+
+          {/* Clock-in time (when active) */}
+          {isClockedIn && clockStatus?.currentEntry && (
+            <div className="flex items-center gap-1.5 px-1 mb-2.5">
+              <span className="text-[10px] text-emerald-400/50">{t`Since`}</span>
+              <span className="font-mono text-[11px] font-medium text-emerald-400/80">
+                {new Date(clockStatus.currentEntry.clock_in).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+              </span>
+            </div>
+          )}
+
+          {/* Toggle button */}
           <button
             type="button"
             onClick={handleClockToggle}
             disabled={clockIn.isPending || clockOut.isPending}
             className={cn(
-              'flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium transition-all',
+              'flex w-full items-center justify-center gap-2 rounded-lg py-2 text-xs font-semibold transition-all duration-200',
               isClockedIn
-                ? 'bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20'
-                : 'bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground'
+                ? 'bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30 active:scale-[0.98]'
+                : 'bg-primary/10 text-primary hover:bg-primary/20 active:scale-[0.98]'
             )}
           >
-            <div className="relative">
-              <Clock size={16} weight={isClockedIn ? 'duotone' : 'regular'} />
-              {isClockedIn && (
-                <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-              )}
-            </div>
-            <span className="flex-1 text-left">
-              {clockIn.isPending || clockOut.isPending
-                ? '...'
-                : isClockedIn
-                  ? t`Clock Out`
-                  : t`Clock In`}
-            </span>
-            {isClockedIn && clockStatus?.currentEntry && (
-              <span className="text-[10px] font-normal text-emerald-400/60">
-                {new Date(clockStatus.currentEntry.clock_in).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-              </span>
-            )}
+            <Clock size={14} weight="bold" />
+            {clockIn.isPending || clockOut.isPending
+              ? '...'
+              : isClockedIn
+                ? t`Clock Out`
+                : t`Clock In`}
           </button>
-          <div className="mt-1.5 flex items-center justify-between px-3">
-            <span className="text-[10px] text-muted-foreground/40">{t`Today`}</span>
-            <span className="text-[10px] font-medium tabular-nums text-muted-foreground/60">
-              {formatMinutes(clockStatus?.todayMinutes ?? 0)}
-            </span>
-          </div>
         </div>
 
         <Separator />
