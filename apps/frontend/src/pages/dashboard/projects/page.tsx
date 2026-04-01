@@ -105,7 +105,14 @@ export const ProjectsPage = () => {
     <div className="pb-8">
       {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="text-2xl font-bold">{t`Projects`}</h1>
+        <div>
+          <h1 className="text-2xl font-bold">{t`Projects`}</h1>
+          {projects && (
+            <p className="text-muted-foreground mt-1 text-sm">
+              {projects.length} {projects.length === 1 ? t`project` : t`projects`}
+            </p>
+          )}
+        </div>
         <div className="flex items-center gap-2">
           {/* View toggle */}
           <div className="relative flex rounded-lg border border-border bg-muted/40 p-0.5">
