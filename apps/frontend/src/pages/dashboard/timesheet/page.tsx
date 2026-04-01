@@ -1,12 +1,16 @@
 import { useState } from 'react';
 
 import { t } from '@lingui/macro';
-import { CalendarBlank, CaretDown, Clock, Download, Play, Stop, Timer, TrendUp } from '@phosphor-icons/react';
+import { CalendarBlank, CaretDown, CaretLeft, CaretRight, Clock, Download, Play, Stop, Timer, TrendUp } from '@phosphor-icons/react';
 import dayjs from 'dayjs';
 import isToday from 'dayjs/plugin/isToday';
+import isoWeek from 'dayjs/plugin/isoWeek';
+import weekOfYear from 'dayjs/plugin/weekOfYear';
 import { AnimatePresence, motion } from 'framer-motion';
 
 dayjs.extend(isToday);
+dayjs.extend(isoWeek);
+dayjs.extend(weekOfYear);
 
 import { Badge } from '@frontend/components/Badge';
 import { Button } from '@frontend/components/Button';
@@ -18,14 +22,11 @@ import { getExportUrl } from '@frontend/services/time-tracking';
 import { cn } from '@frontend/lib/utils';
 import { useAuthStore } from '@frontend/stores/auth';
 import { useToastStore } from '@frontend/stores/toast';
+import type { TimeEntry } from '@frontend/types/time-tracking';
 
 type Period = 'week' | 'month';
 
-function getDateRange(period: Period): { from: string; to: string } {
-  const now = dayjs();
-  const start = period === 'week' ? now.startOf('week') : now.startOf('month');
-  return { from: start.toISOString(), to: now.endOf('day').toISOString() };
-}
+const TARGET_HOURS_PER_DAY = 8;
 
 export const TimesheetPage = () => {
   const { user } = useAuthStore();
@@ -34,18 +35,32 @@ export const TimesheetPage = () => {
   const addToast = useToastStore((s) => s.addToast);
 
   const [period, setPeriod] = useState<Period>('week');
+  const [weekOffset, setWeekOffset] = useState(0); // 0 = current, -1 = last week, etc.
   const [viewUserId, setViewUserId] = useState<string | undefined>(undefined);
   const [showExport, setShowExport] = useState(false);
+  const [collapsedDays, setCollapsedDays] = useState<Set<string>>(new Set());
 
   const { data: clockStatus } = useClockStatus(workspaceId);
   const clockIn = useClockIn();
   const clockOut = useClockOut();
   const { data: members } = useWorkspaceMembers(isAdmin ? workspaceId : undefined);
 
-  const dateRange = getDateRange(period);
+  // Compute date range
+  const now = dayjs();
+  let rangeStart: dayjs.Dayjs;
+  let rangeEnd: dayjs.Dayjs;
+  if (period === 'week') {
+    rangeStart = now.add(weekOffset, 'week').startOf('isoWeek');
+    rangeEnd = now.add(weekOffset, 'week').endOf('isoWeek');
+    if (rangeEnd.isAfter(now)) rangeEnd = now.endOf('day');
+  } else {
+    rangeStart = now.startOf('month');
+    rangeEnd = now.endOf('day');
+  }
+
   const { data: entries, isLoading } = useTimeEntries(workspaceId, {
-    from: dateRange.from,
-    to: dateRange.to,
+    from: rangeStart.toISOString(),
+    to: rangeEnd.toISOString(),
     userId: isAdmin && viewUserId === 'all' ? 'all' : undefined,
   });
 
@@ -80,16 +95,33 @@ export const TimesheetPage = () => {
     setShowExport(false);
   };
 
+  const toggleDayCollapse = (date: string) => {
+    setCollapsedDays((prev) => {
+      const next = new Set(prev);
+      if (next.has(date)) next.delete(date);
+      else next.add(date);
+      return next;
+    });
+  };
+
   // Group entries by date
-  const groupedEntries = new Map<string, typeof entries>();
+  const groupedByDate = new Map<string, TimeEntry[]>();
   entries?.forEach((entry) => {
     const date = dayjs(entry.clock_in).format('YYYY-MM-DD');
-    if (!groupedEntries.has(date)) groupedEntries.set(date, []);
-    groupedEntries.get(date)!.push(entry);
+    if (!groupedByDate.has(date)) groupedByDate.set(date, []);
+    groupedByDate.get(date)!.push(entry);
+  });
+
+  // Group dates by week (for month view)
+  const groupedByWeek = new Map<string, string[]>();
+  [...groupedByDate.keys()].forEach((date) => {
+    const weekKey = `W${dayjs(date).isoWeek()}`;
+    if (!groupedByWeek.has(weekKey)) groupedByWeek.set(weekKey, []);
+    groupedByWeek.get(weekKey)!.push(date);
   });
 
   const totalMinutes = entries?.reduce((sum, e) => sum + (e.duration_minutes ?? 0), 0) ?? 0;
-  const uniqueDays = groupedEntries.size;
+  const uniqueDays = groupedByDate.size;
   const avgMinutesPerDay = uniqueDays > 0 ? Math.round(totalMinutes / uniqueDays) : 0;
 
   const getMemberName = (userId: string) => {
@@ -98,10 +130,138 @@ export const TimesheetPage = () => {
     return m?.displayName || m?.username || userId.slice(0, 8);
   };
 
+  const getDayMinutes = (dayEntries: TimeEntry[]) =>
+    dayEntries.reduce((sum, e) => sum + (e.duration_minutes ?? 0), 0);
+
+  // Week label for navigation
+  const weekLabel = period === 'week'
+    ? weekOffset === 0
+      ? t`This Week`
+      : weekOffset === -1
+        ? t`Last Week`
+        : `${rangeStart.format('MMM D')} – ${rangeEnd.format('MMM D')}`
+    : '';
+
+  // Render a single day section
+  const renderDay = (date: string, dayEntries: TimeEntry[]) => {
+    const isCurrentDay = dayjs(date).isToday();
+    const dayTotal = getDayMinutes(dayEntries);
+    const isCollapsed = collapsedDays.has(date);
+    const fillPct = Math.min((dayTotal / (TARGET_HOURS_PER_DAY * 60)) * 100, 100);
+
+    return (
+      <div key={date}>
+        {/* Day header — clickable to collapse */}
+        <button
+          type="button"
+          onClick={() => toggleDayCollapse(date)}
+          className="flex w-full items-center gap-3 mb-1.5 py-2 group text-left"
+        >
+          <div className={cn(
+            'flex h-9 w-9 items-center justify-center rounded-lg text-sm font-bold shrink-0',
+            isCurrentDay ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'
+          )}>
+            {dayjs(date).format('DD')}
+          </div>
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-2">
+              <span className="text-sm font-semibold">{dayjs(date).format('dddd')}</span>
+              <span className="text-xs text-muted-foreground">{dayjs(date).format('MMM D')}</span>
+            </div>
+            {/* Hours bar */}
+            <div className="mt-1 h-1.5 w-full max-w-[120px] rounded-full bg-muted/50 overflow-hidden">
+              <div
+                className={cn(
+                  'h-full rounded-full transition-all',
+                  fillPct >= 100 ? 'bg-emerald-400' : fillPct >= 50 ? 'bg-primary' : 'bg-amber-400'
+                )}
+                style={{ width: `${fillPct}%` }}
+              />
+            </div>
+          </div>
+          <div className="text-right shrink-0">
+            <p className="font-mono text-sm font-bold tabular-nums">{formatMinutes(dayTotal)}</p>
+            <p className="text-[10px] text-muted-foreground">
+              {dayEntries.length} {dayEntries.length === 1 ? t`entry` : t`entries`}
+            </p>
+          </div>
+          <CaretDown
+            size={14}
+            className={cn(
+              'text-muted-foreground/40 transition-transform shrink-0',
+              isCollapsed ? '-rotate-90' : ''
+            )}
+          />
+        </button>
+
+        {/* Entries — collapsible */}
+        <AnimatePresence initial={false}>
+          {!isCollapsed && (
+            <motion.div
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: 'auto', opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="overflow-hidden"
+            >
+              <div className="space-y-1.5 pl-12 pb-3">
+                {dayEntries.map((entry, index) => {
+                  const isActive = !entry.clock_out;
+                  return (
+                    <motion.div
+                      key={entry.id}
+                      className={cn(
+                        'flex items-center gap-3 rounded-lg border px-4 py-2.5',
+                        isActive
+                          ? 'border-emerald-500/30 bg-emerald-500/[0.06]'
+                          : 'border-border/50'
+                      )}
+                      initial={{ opacity: 0, y: 4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: index * 0.03 }}
+                    >
+                      <span className={cn(
+                        'h-2 w-2 rounded-full shrink-0',
+                        isActive ? 'bg-emerald-400 animate-pulse shadow-sm shadow-emerald-400/50' : 'bg-slate-500/20'
+                      )} />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-baseline gap-2">
+                          <span className="font-mono text-sm font-semibold tabular-nums">
+                            {dayjs(entry.clock_in).format('HH:mm')}
+                          </span>
+                          <span className="text-muted-foreground text-xs">—</span>
+                          {entry.clock_out ? (
+                            <span className="font-mono text-sm font-semibold tabular-nums">
+                              {dayjs(entry.clock_out).format('HH:mm')}
+                            </span>
+                          ) : (
+                            <span className="text-sm font-semibold text-emerald-400">{t`now`}</span>
+                          )}
+                        </div>
+                        {viewUserId === 'all' && (
+                          <p className="text-xs text-muted-foreground mt-0.5">{getMemberName(entry.user_id)}</p>
+                        )}
+                      </div>
+                      {entry.duration_minutes != null ? (
+                        <span className="font-mono text-sm font-bold tabular-nums">{formatMinutes(entry.duration_minutes)}</span>
+                      ) : (
+                        <Badge variant="success" className="text-[10px] px-2 py-0.5 font-semibold">{t`Live`}</Badge>
+                      )}
+                    </motion.div>
+                  );
+                })}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    );
+  };
+
   return (
     <PageTransition>
       <div className="pb-8">
-        {/* Active Timer Banner — only when clocked in (Toggl-inspired) */}
+        {/* Active Timer Banner */}
         <AnimatePresence>
           {isClockedIn && clockStatus?.currentEntry && (
             <motion.div
@@ -120,9 +280,7 @@ export const TimesheetPage = () => {
                     {t`Since`}{' '}
                     <span className="font-mono font-semibold">{dayjs(clockStatus.currentEntry.clock_in).format('HH:mm')}</span>
                     <span className="mx-2 text-emerald-400/30">|</span>
-                    <span className="font-mono font-bold text-emerald-300">
-                      {formatMinutes(clockStatus.todayMinutes)}
-                    </span>
+                    <span className="font-mono font-bold text-emerald-300">{formatMinutes(clockStatus.todayMinutes)}</span>
                     <span className="ml-1">{t`today`}</span>
                   </p>
                 </div>
@@ -147,27 +305,15 @@ export const TimesheetPage = () => {
             <p className="text-muted-foreground mt-0.5 text-sm">{t`Track your working hours`}</p>
           </div>
           <div className="flex items-center gap-2">
-            {/* Clock In (only when NOT clocked in) */}
             {!isClockedIn && (
-              <Button
-                size="sm"
-                onClick={handleClockToggle}
-                disabled={clockIn.isPending}
-                className="gap-1.5"
-              >
+              <Button size="sm" onClick={handleClockToggle} disabled={clockIn.isPending} className="gap-1.5">
                 <Play size={12} weight="fill" />
                 {clockIn.isPending ? '...' : t`Clock In`}
               </Button>
             )}
-            {/* Export dropdown (admin) */}
             {isAdmin && (
               <div className="relative">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="gap-1.5 text-xs"
-                  onClick={() => setShowExport(!showExport)}
-                >
+                <Button variant="outline" size="sm" className="gap-1.5 text-xs" onClick={() => setShowExport(!showExport)}>
                   <Download size={12} />
                   {t`Export`}
                   <CaretDown size={10} className="opacity-50" />
@@ -187,9 +333,9 @@ export const TimesheetPage = () => {
                         key={opt.key}
                         type="button"
                         onClick={() => handleExport(opt.key)}
-                        className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-xs text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+                        className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-xs hover:bg-muted transition-colors"
                       >
-                        <Download size={12} />
+                        <Download size={12} className="text-muted-foreground" />
                         {opt.label()}
                       </button>
                     ))}
@@ -202,26 +348,18 @@ export const TimesheetPage = () => {
 
         {/* Summary Cards */}
         <div className="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-3">
-          {/* Today — primary card, stands out */}
           <div className={cn(
             'rounded-xl border p-4 transition-colors',
-            isClockedIn
-              ? 'border-emerald-500/30 bg-emerald-500/[0.08]'
-              : 'border-border'
+            isClockedIn ? 'border-emerald-500/30 bg-emerald-500/[0.08]' : 'border-border'
           )}>
             <div className="flex items-center gap-2 mb-2">
-              <div className={cn(
-                'flex h-6 w-6 items-center justify-center rounded-md',
-                isClockedIn ? 'bg-emerald-500/20' : 'bg-primary/10'
-              )}>
+              <div className={cn('flex h-6 w-6 items-center justify-center rounded-md', isClockedIn ? 'bg-emerald-500/20' : 'bg-primary/10')}>
                 <Clock size={12} weight="bold" className={isClockedIn ? 'text-emerald-400' : 'text-primary'} />
               </div>
               <span className="text-xs font-semibold text-muted-foreground">{t`Today`}</span>
             </div>
             <p className="font-display text-2xl font-bold tabular-nums">{formatMinutes(clockStatus?.todayMinutes ?? 0)}</p>
           </div>
-
-          {/* Week/Month total */}
           <div className="rounded-xl border border-border p-4">
             <div className="flex items-center gap-2 mb-2">
               <div className="flex h-6 w-6 items-center justify-center rounded-md bg-blue-500/10">
@@ -233,8 +371,6 @@ export const TimesheetPage = () => {
             </div>
             <p className="font-display text-2xl font-bold tabular-nums">{formatMinutes(totalMinutes)}</p>
           </div>
-
-          {/* Average per day */}
           <div className="rounded-xl border border-border p-4">
             <div className="flex items-center gap-2 mb-2">
               <div className="flex h-6 w-6 items-center justify-center rounded-md bg-amber-500/10">
@@ -244,8 +380,6 @@ export const TimesheetPage = () => {
             </div>
             <p className="font-display text-2xl font-bold tabular-nums">{formatMinutes(avgMinutesPerDay)}</p>
           </div>
-
-          {/* Days worked */}
           <div className="rounded-xl border border-border p-4">
             <div className="flex items-center gap-2 mb-2">
               <div className="flex h-6 w-6 items-center justify-center rounded-md bg-violet-500/10">
@@ -257,17 +391,17 @@ export const TimesheetPage = () => {
           </div>
         </div>
 
-        {/* Filters */}
+        {/* Filters + Week Navigation */}
         <div className="mt-5 flex flex-wrap items-center gap-3">
           <div className="flex rounded-lg border border-border p-0.5">
             {([
-              { key: 'week' as Period, label: () => t`This Week` },
-              { key: 'month' as Period, label: () => t`This Month` },
+              { key: 'week' as Period, label: () => t`Week` },
+              { key: 'month' as Period, label: () => t`Month` },
             ]).map((p) => (
               <button
                 key={p.key}
                 type="button"
-                onClick={() => setPeriod(p.key)}
+                onClick={() => { setPeriod(p.key); setWeekOffset(0); }}
                 className={cn(
                   'rounded-md px-3.5 py-1.5 text-xs font-semibold transition-all',
                   period === p.key
@@ -279,6 +413,37 @@ export const TimesheetPage = () => {
               </button>
             ))}
           </div>
+
+          {/* Week navigation — only in week view */}
+          {period === 'week' && (
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => setWeekOffset((o) => o - 1)}
+                className="flex h-7 w-7 items-center justify-center rounded-md border border-border text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+              >
+                <CaretLeft size={14} />
+              </button>
+              <span className="px-2 text-xs font-semibold min-w-[100px] text-center">{weekLabel}</span>
+              <button
+                type="button"
+                onClick={() => setWeekOffset((o) => Math.min(o + 1, 0))}
+                disabled={weekOffset >= 0}
+                className="flex h-7 w-7 items-center justify-center rounded-md border border-border text-muted-foreground hover:text-foreground hover:bg-muted transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+              >
+                <CaretRight size={14} />
+              </button>
+              {weekOffset !== 0 && (
+                <button
+                  type="button"
+                  onClick={() => setWeekOffset(0)}
+                  className="ml-1 text-[10px] font-medium text-primary hover:underline"
+                >
+                  {t`Today`}
+                </button>
+              )}
+            </div>
+          )}
 
           {isAdmin && members && members.length > 1 && (
             <select
@@ -295,14 +460,15 @@ export const TimesheetPage = () => {
         {/* Entries */}
         <div className="mt-5">
           {isLoading && (
-            <div className="space-y-4">
-              {Array.from({ length: 3 }).map((_, i) => (
-                <div key={i}>
-                  <div className="h-3 w-24 animate-pulse rounded bg-muted mb-2" />
-                  <div className="space-y-1.5">
-                    <div className="h-11 animate-pulse rounded-lg bg-muted/50" />
-                    <div className="h-11 animate-pulse rounded-lg bg-muted/50" />
+            <div className="space-y-3">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <div key={i} className="flex items-center gap-3 py-2">
+                  <div className="h-9 w-9 animate-pulse rounded-lg bg-muted" />
+                  <div className="flex-1 space-y-1">
+                    <div className="h-4 w-24 animate-pulse rounded bg-muted" />
+                    <div className="h-1.5 w-20 animate-pulse rounded-full bg-muted" />
                   </div>
+                  <div className="h-5 w-12 animate-pulse rounded bg-muted" />
                 </div>
               ))}
             </div>
@@ -312,103 +478,43 @@ export const TimesheetPage = () => {
             <EmptyState
               icon={Timer}
               title={t`No time entries`}
-              description={isClockedIn ? t`You're currently clocked in. Clock out to see your entry.` : t`Click "Clock In" to start tracking your time.`}
-              actionLabel={!isClockedIn ? t`Clock In` : undefined}
-              onAction={!isClockedIn ? handleClockToggle : undefined}
+              description={
+                weekOffset !== 0
+                  ? t`No entries for this week.`
+                  : isClockedIn
+                    ? t`You're currently clocked in. Clock out to see your entry.`
+                    : t`Click "Clock In" to start tracking your time.`
+              }
+              actionLabel={!isClockedIn && weekOffset === 0 ? t`Clock In` : undefined}
+              onAction={!isClockedIn && weekOffset === 0 ? handleClockToggle : undefined}
             />
           )}
 
           {!isLoading && entries && entries.length > 0 && (
-            <div className="space-y-5">
-              {[...groupedEntries.entries()].map(([date, dayEntries = []]) => {
-                const dayTotal = dayEntries.reduce((sum, e) => sum + (e.duration_minutes ?? 0), 0);
-                const isCurrentDay = dayjs(date).isToday();
-                return (
-                  <div key={date}>
-                    {/* Date header */}
-                    <div className="flex items-center gap-3 mb-2.5 sticky top-0 z-10 bg-background py-1.5">
-                      <div className={cn(
-                        'flex h-9 w-9 items-center justify-center rounded-lg text-sm font-bold',
-                        isCurrentDay ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'
-                      )}>
-                        {dayjs(date).format('DD')}
+            <div className="space-y-1">
+              {period === 'month' ? (
+                // Month view: group by week with week separators
+                [...groupedByWeek.entries()].map(([weekKey, dates]) => {
+                  const weekEntries = dates.flatMap((d) => groupedByDate.get(d) || []);
+                  const weekTotal = weekEntries.reduce((sum, e) => sum + (e.duration_minutes ?? 0), 0);
+                  return (
+                    <div key={weekKey} className="mb-4">
+                      {/* Week separator */}
+                      <div className="flex items-center gap-3 mb-3 mt-2">
+                        <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">{weekKey}</span>
+                        <div className="flex-1 h-px bg-border" />
+                        <span className="font-mono text-xs font-bold tabular-nums">{formatMinutes(weekTotal)}</span>
                       </div>
-                      <div className="flex-1">
-                        <p className="text-sm font-semibold">
-                          {dayjs(date).format('dddd')}
-                        </p>
-                        <p className="text-xs text-muted-foreground">
-                          {dayjs(date).format('MMMM D, YYYY')}
-                        </p>
-                      </div>
-                      <div className="text-right">
-                        <p className="font-mono text-sm font-bold tabular-nums">
-                          {formatMinutes(dayTotal)}
-                        </p>
-                        <p className="text-[10px] text-muted-foreground">{dayEntries.length} {dayEntries.length === 1 ? t`entry` : t`entries`}</p>
-                      </div>
+                      {dates.sort().reverse().map((date) => renderDay(date, groupedByDate.get(date) || []))}
                     </div>
-
-                    {/* Entries */}
-                    <div className="space-y-1.5">
-                      {dayEntries.map((entry, index) => {
-                        const isActive = !entry.clock_out;
-                        return (
-                          <motion.div
-                            key={entry.id}
-                            className={cn(
-                              'flex items-center gap-3 rounded-lg border px-4 py-3',
-                              isActive
-                                ? 'border-emerald-500/30 bg-emerald-500/[0.06]'
-                                : 'border-border/50 hover:border-border transition-colors'
-                            )}
-                            initial={{ opacity: 0, y: 4 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: index * 0.04 }}
-                          >
-                            {/* Status indicator */}
-                            <span className={cn(
-                              'h-2.5 w-2.5 rounded-full shrink-0',
-                              isActive ? 'bg-emerald-400 animate-pulse shadow-sm shadow-emerald-400/50' : 'bg-slate-500/20'
-                            )} />
-
-                            {/* Time range */}
-                            <div className="min-w-0 flex-1">
-                              <div className="flex items-baseline gap-2">
-                                <span className="font-mono text-sm font-semibold tabular-nums">
-                                  {dayjs(entry.clock_in).format('HH:mm')}
-                                </span>
-                                <span className="text-muted-foreground text-sm">—</span>
-                                {entry.clock_out ? (
-                                  <span className="font-mono text-sm font-semibold tabular-nums">
-                                    {dayjs(entry.clock_out).format('HH:mm')}
-                                  </span>
-                                ) : (
-                                  <span className="text-sm font-semibold text-emerald-400">{t`now`}</span>
-                                )}
-                              </div>
-                              {viewUserId === 'all' && (
-                                <p className="text-xs text-muted-foreground mt-0.5">
-                                  {getMemberName(entry.user_id)}
-                                </p>
-                              )}
-                            </div>
-
-                            {/* Duration — large and clear */}
-                            {entry.duration_minutes != null ? (
-                              <span className="font-mono text-sm font-bold tabular-nums">
-                                {formatMinutes(entry.duration_minutes)}
-                              </span>
-                            ) : (
-                              <Badge variant="success" className="text-[10px] px-2 py-0.5 font-semibold">{t`Live`}</Badge>
-                            )}
-                          </motion.div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                );
-              })}
+                  );
+                })
+              ) : (
+                // Week view: flat list of days
+                [...groupedByDate.entries()]
+                  .sort(([a], [b]) => b.localeCompare(a))
+                  .map(([date, dayEntries]) => renderDay(date, dayEntries))
+              )}
             </div>
           )}
         </div>
