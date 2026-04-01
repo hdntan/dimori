@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { t } from '@lingui/macro';
 import { Eye, EyeSlash, WarningCircle } from '@phosphor-icons/react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { useNavigate } from 'react-router';
 import { Button } from '@frontend/components/Button';
 import { useAuth } from '@frontend/hooks/useAuth';
 
@@ -11,6 +12,7 @@ const inputClass =
 
 export const LoginPage = () => {
   const { login } = useAuth();
+  const navigate = useNavigate();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -24,7 +26,7 @@ export const LoginPage = () => {
 
     try {
       await login(username, password);
-      window.location.href = '/dashboard';
+      navigate('/dashboard', { replace: true });
     } catch (err: any) {
       setError(err?.message || t`Invalid username or password`);
     } finally {

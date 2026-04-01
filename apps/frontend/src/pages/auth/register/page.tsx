@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { t } from '@lingui/macro';
 import { CheckCircle, Eye, EyeSlash, WarningCircle, XCircle } from '@phosphor-icons/react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 
 import { Button } from '@frontend/components/Button';
 import { useAuth } from '@frontend/hooks/useAuth';
@@ -15,6 +15,7 @@ const inputClass =
 
 export const RegisterPage = () => {
   const { register } = useAuth();
+  const navigate = useNavigate();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -52,7 +53,7 @@ export const RegisterPage = () => {
 
     try {
       await register(username, password, displayName || undefined);
-      window.location.href = '/dashboard';
+      navigate('/dashboard', { replace: true });
     } catch (err: any) {
       setError(err?.message || t`Registration failed`);
     } finally {
