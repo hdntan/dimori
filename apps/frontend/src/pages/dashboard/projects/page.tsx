@@ -104,7 +104,7 @@ export const ProjectsPage = () => {
     <PageTransition>
     <div>
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="text-2xl font-bold">{t`Projects`}</h1>
         <div className="flex items-center gap-2">
           {/* View toggle */}
@@ -156,7 +156,7 @@ export const ProjectsPage = () => {
 
       {/* Status filter tabs — only shown in table view */}
       {viewMode === 'table' && (
-        <div className="mt-4 flex gap-2">
+        <div className="mt-4 flex flex-wrap gap-2">
           {statusTabs.map((tab) => (
             <Button
               key={tab}

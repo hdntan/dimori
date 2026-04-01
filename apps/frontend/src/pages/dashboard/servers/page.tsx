@@ -242,17 +242,17 @@ export const ServersPage = () => {
                   {/* Info */}
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
-                      <p className="text-sm font-semibold truncate">{server.name}</p>
-                      <Badge variant={statusVariant(server.status) as any} className="text-[10px] px-1.5 py-0">
+                      <p className="text-sm font-semibold truncate min-w-0">{server.name}</p>
+                      <Badge variant={statusVariant(server.status) as any} className="text-[10px] px-1.5 py-0 shrink-0">
                         {server.status}
                       </Badge>
                       {isExpiringSoon(server.expiry_date) && (
-                        <Badge variant="warning" className="text-[10px] px-1.5 py-0">
+                        <Badge variant="warning" className="text-[10px] px-1.5 py-0 shrink-0 hidden sm:inline-flex">
                           {t`Expiring Soon`}
                         </Badge>
                       )}
                     </div>
-                    <div className="text-muted-foreground/50 mt-0.5 flex items-center gap-2 text-xs">
+                    <div className="text-muted-foreground/50 mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs">
                       <span className="font-mono">{server.ip_address}</span>
                       <span className="mx-0.5">·</span>
                       <span>{providerLabel[server.provider]}</span>

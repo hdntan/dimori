@@ -56,9 +56,9 @@ export const HeroSection = () => (
     <Decoration.Grid />
     <Decoration.Gradient />
 
-    <div className="mx-auto max-w-7xl px-6 md:pt-[72px] lg:flex lg:h-screen lg:items-center lg:px-12">
+    <div className="mx-auto max-w-7xl px-4 sm:px-6 md:pt-[72px] lg:flex lg:h-screen lg:items-center lg:px-12">
       <motion.div
-        className="mx-auto mt-32 max-w-3xl shrink-0 lg:mx-0 lg:mt-0 lg:max-w-xl lg:pt-8"
+        className="mx-auto mt-16 sm:mt-24 md:mt-32 max-w-3xl shrink-0 lg:mx-0 lg:mt-0 lg:max-w-xl lg:pt-8"
         viewport={{ once: true }}
         initial={{ opacity: 0, x: -100 }}
         whileInView={{ opacity: 1, x: 0 }}
@@ -69,12 +69,12 @@ export const HeroSection = () => (
 
         <div className="mt-10 space-y-2">
           <h6 className="font-display text-base font-bold tracking-wide text-primary">{t`Dimori`}</h6>
-          <h1 className="font-display text-4xl font-black tracking-tight sm:text-6xl">
+          <h1 className="font-display text-3xl font-black tracking-tight sm:text-4xl md:text-6xl">
             {t`Project Management for Outsourcing Teams`}
           </h1>
         </div>
 
-        <p className="prose prose-base dark:prose-invert mt-6 text-lg leading-8">
+        <p className="prose prose-base dark:prose-invert mt-4 sm:mt-6 text-base sm:text-lg leading-7 sm:leading-8">
           {t`Manage all your project services, credentials, SSH commands, and environment variables in one secure dashboard. Encrypted vault keeps your secrets safe.`}
         </p>
 

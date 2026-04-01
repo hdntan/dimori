@@ -53,18 +53,19 @@ function StatCard({
   return (
     <motion.div
       variants={fadeUp}
-      className="border-border rounded-xl border p-5 transition-all duration-200 hover:border-primary/20 hover:shadow-md hover:shadow-primary/5"
+      className="border-border rounded-xl border p-3 sm:p-5 transition-all duration-200 hover:border-primary/20 hover:shadow-md hover:shadow-primary/5"
       whileHover={{ y: -2 }}
     >
-      <div className="flex items-start gap-4">
-        <div className="bg-primary/10 flex h-10 w-10 items-center justify-center rounded-lg">
-          <Icon size={20} weight="duotone" className="text-primary" />
+      <div className="flex items-start gap-3 sm:gap-4">
+        <div className="bg-primary/10 flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-lg shrink-0">
+          <Icon size={16} weight="duotone" className="text-primary sm:hidden" />
+          <Icon size={20} weight="duotone" className="text-primary hidden sm:block" />
         </div>
-        <div>
-          <p className="font-display text-2xl font-bold tabular-nums">{value}</p>
-          <p className="text-muted-foreground text-sm">{label}</p>
+        <div className="min-w-0">
+          <p className="font-display text-xl sm:text-2xl font-bold tabular-nums">{value}</p>
+          <p className="text-muted-foreground text-xs sm:text-sm">{label}</p>
           {detail && (
-            <p className="text-muted-foreground/60 mt-1 text-xs">{detail}</p>
+            <p className="text-muted-foreground/60 mt-1 text-xs truncate">{detail}</p>
           )}
         </div>
       </div>

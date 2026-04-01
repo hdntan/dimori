@@ -34,9 +34,9 @@ export const ProjectDetailPage = () => {
       <div className="space-y-4 p-6">
         <div className="bg-muted h-8 w-48 animate-pulse rounded" />
         <div className="bg-muted h-4 w-96 animate-pulse rounded" />
-        <div className="mt-8 flex gap-4">
-          <div className="bg-muted h-[60vh] w-[280px] animate-pulse rounded-lg" />
-          <div className="bg-muted h-[60vh] flex-1 animate-pulse rounded-lg" />
+        <div className="mt-8 flex flex-col gap-4 md:flex-row">
+          <div className="bg-muted h-[40vh] w-full animate-pulse rounded-lg md:h-[60vh] md:w-[280px]" />
+          <div className="bg-muted h-[40vh] flex-1 animate-pulse rounded-lg md:h-[60vh]" />
         </div>
       </div>
     );
@@ -56,7 +56,7 @@ export const ProjectDetailPage = () => {
   return (
     <div className="flex h-screen flex-col">
       {/* Header */}
-      <div className="border-border flex items-center gap-4 border-b bg-gradient-to-b from-transparent to-muted/10 px-6 py-3">
+      <div className="border-border flex flex-wrap items-center gap-3 border-b bg-gradient-to-b from-transparent to-muted/10 px-4 py-3 sm:gap-4 sm:px-6">
         <Button asChild variant="ghost" size="icon">
           <Link to="/dashboard/projects">
             <ArrowLeftIcon size={20} />
@@ -109,8 +109,12 @@ export const ProjectDetailPage = () => {
 
       {/* Master-detail split */}
       <div className="flex flex-1 overflow-hidden">
-        {/* Service list panel (left) */}
-        <div className="border-border bg-muted/10 w-[280px] shrink-0 border-r">
+        {/* Service list panel (left) — full width on mobile, fixed on md+ */}
+        <div className={cn(
+          'border-border bg-muted/10 shrink-0 border-r',
+          'w-full md:w-[280px]',
+          selectedServiceId ? 'hidden md:block' : 'block'
+        )}>
           <div className="border-border/50 flex items-center justify-between px-4 py-2.5">
             <div className="flex items-center gap-2">
               <span className="text-muted-foreground text-xs font-semibold uppercase tracking-wider">{t`Services`}</span>
@@ -166,8 +170,11 @@ export const ProjectDetailPage = () => {
           </ScrollArea>
         </div>
 
-        {/* Service detail panel (right) */}
-        <div className="flex flex-1 flex-col overflow-x-hidden overflow-y-auto">
+        {/* Service detail panel (right) — full width on mobile when selected */}
+        <div className={cn(
+          'flex flex-1 flex-col overflow-x-hidden overflow-y-auto',
+          selectedServiceId ? 'block' : 'hidden md:flex'
+        )}>
           <AnimatePresence mode="wait">
             {selectedService ? (
               <motion.div
@@ -178,6 +185,13 @@ export const ProjectDetailPage = () => {
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.22, ease: 'easeOut' }}
               >
+                {/* Mobile back to service list */}
+                <div className="flex items-center gap-2 border-b border-border/50 px-4 py-2 md:hidden">
+                  <Button variant="ghost" size="sm" className="gap-1 text-xs" onClick={() => setSelectedServiceId(null)}>
+                    <ArrowLeftIcon size={14} />
+                    {t`Services`}
+                  </Button>
+                </div>
                 <ServiceDetailPanel service={selectedService} projectId={id!} />
               </motion.div>
             ) : (

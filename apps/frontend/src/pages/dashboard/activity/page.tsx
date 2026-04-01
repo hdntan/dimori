@@ -119,7 +119,7 @@ export function ActivityPage() {
       {/* Filter bar */}
       <div className="mt-4 flex flex-wrap items-center gap-3">
         {/* Time presets */}
-        <div className="flex gap-1 rounded-lg bg-muted/30 p-1">
+        <div className="flex flex-wrap gap-1 rounded-lg bg-muted/30 p-1">
           {timePresets.map((tp) => (
             <button
               key={tp.key}
