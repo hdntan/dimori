@@ -1,5 +1,5 @@
 import type { ApiClient, ApiResponse } from '@frontend/lib/api-client';
-import type { ClockStatus, TimeEntry } from '@frontend/types/time-tracking';
+import type { ClockStatus, OfficeLocation, TimeEntry } from '@frontend/types/time-tracking';
 
 export async function getClockStatus(
   apiClient: ApiClient,
@@ -11,9 +11,35 @@ export async function getClockStatus(
 export async function clockIn(
   apiClient: ApiClient,
   workspaceId: string,
+  latitude: number,
+  longitude: number,
   notes?: string
 ): Promise<ApiResponse<{ data: TimeEntry }>> {
-  return apiClient.post(`/workspaces/${workspaceId}/time-tracking/clock-in`, { notes });
+  return apiClient.post(`/workspaces/${workspaceId}/time-tracking/clock-in`, { latitude, longitude, notes });
+}
+
+// Office locations
+export async function getOfficeLocations(
+  apiClient: ApiClient,
+  workspaceId: string
+): Promise<ApiResponse<{ data: OfficeLocation[] }>> {
+  return apiClient.get(`/workspaces/${workspaceId}/office-locations`);
+}
+
+export async function createOfficeLocation(
+  apiClient: ApiClient,
+  workspaceId: string,
+  data: { name: string; latitude: number; longitude: number; radiusMeters?: number }
+): Promise<ApiResponse<{ data: OfficeLocation }>> {
+  return apiClient.post(`/workspaces/${workspaceId}/office-locations`, data);
+}
+
+export async function deleteOfficeLocation(
+  apiClient: ApiClient,
+  workspaceId: string,
+  locationId: string
+): Promise<ApiResponse<unknown>> {
+  return apiClient.delete(`/workspaces/${workspaceId}/office-locations/${locationId}`);
 }
 
 export async function clockOut(

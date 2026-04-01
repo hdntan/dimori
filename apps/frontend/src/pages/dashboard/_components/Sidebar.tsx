@@ -1,3 +1,5 @@
+import { useState } from 'react';
+
 import { t } from '@lingui/macro';
 import { BriefcaseIcon, Clock, ClockCounterClockwise, Desktop, GearIcon, Globe, MagnifyingGlass, Timer, UsersThree } from '@phosphor-icons/react';
 import { motion } from 'framer-motion';
@@ -6,7 +8,8 @@ import { Link, useLocation } from 'react-router';
 import { Copyright } from '@frontend/components/Copyright';
 import { Separator } from '@frontend/components/Separator';
 import { useAuth } from '@frontend/hooks/useAuth';
-import { useClockIn, useClockOut, useClockStatus, formatMinutes } from '@frontend/hooks/useTimeTracking';
+import { useClockIn, useClockOut, useClockStatus, formatMinutes, getCurrentPosition } from '@frontend/hooks/useTimeTracking';
+import { useToastStore } from '@frontend/stores/toast';
 import { cn } from '@frontend/lib/utils';
 import { useAuthStore } from '@frontend/stores/auth';
 
@@ -32,6 +35,8 @@ export const Sidebar = ({ setOpen }: Props) => {
   const { data: clockStatus } = useClockStatus(workspaceId);
   const clockIn = useClockIn();
   const clockOut = useClockOut();
+  const addToast = useToastStore((s) => s.addToast);
+  const [gpsLoading, setGpsLoading] = useState(false);
 
   const isClockedIn = !!clockStatus?.currentEntry;
 
@@ -40,7 +45,16 @@ export const Sidebar = ({ setOpen }: Props) => {
     if (isClockedIn) {
       await clockOut.mutateAsync({ workspaceId });
     } else {
-      await clockIn.mutateAsync({ workspaceId });
+      // Get GPS before clock-in
+      setGpsLoading(true);
+      try {
+        const pos = await getCurrentPosition();
+        await clockIn.mutateAsync({ workspaceId, latitude: pos.latitude, longitude: pos.longitude });
+      } catch (err: any) {
+        addToast(err?.message || 'Clock in failed', 'error');
+      } finally {
+        setGpsLoading(false);
+      }
     }
   };
 
@@ -130,7 +144,7 @@ export const Sidebar = ({ setOpen }: Props) => {
           <button
             type="button"
             onClick={handleClockToggle}
-            disabled={clockIn.isPending || clockOut.isPending}
+            disabled={clockIn.isPending || clockOut.isPending || gpsLoading}
             className={cn(
               'flex w-full items-center justify-center gap-2 rounded-lg py-2 text-xs font-semibold transition-all duration-200',
               isClockedIn
@@ -139,11 +153,13 @@ export const Sidebar = ({ setOpen }: Props) => {
             )}
           >
             <Clock size={14} weight="bold" />
-            {clockIn.isPending || clockOut.isPending
-              ? '...'
-              : isClockedIn
-                ? t`Clock Out`
-                : t`Clock In`}
+            {gpsLoading
+              ? t`Getting location...`
+              : clockIn.isPending || clockOut.isPending
+                ? '...'
+                : isClockedIn
+                  ? t`Clock Out`
+                  : t`Clock In`}
           </button>
         </div>
 

@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useApiClient } from '@frontend/lib/api-client';
 import * as timeApi from '@frontend/services/time-tracking';
-import type { ClockStatus, TimeEntry } from '@frontend/types/time-tracking';
+import type { ClockStatus, OfficeLocation, TimeEntry } from '@frontend/types/time-tracking';
 
 export const timeTrackingKeys = {
   all: ['time-tracking'] as const,
@@ -32,8 +32,8 @@ export function useClockIn() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (data: { workspaceId: string; notes?: string }) => {
-      const result = await timeApi.clockIn(apiClient, data.workspaceId, data.notes);
+    mutationFn: async (data: { workspaceId: string; latitude: number; longitude: number; notes?: string }) => {
+      const result = await timeApi.clockIn(apiClient, data.workspaceId, data.latitude, data.longitude, data.notes);
       if (result.error) throw result.error;
       return (result.data as any)?.data as TimeEntry;
     },
@@ -83,4 +83,90 @@ export function formatMinutes(minutes: number): string {
   const h = Math.floor(minutes / 60);
   const m = minutes % 60;
   return h > 0 ? `${h}h ${m}m` : `${m}m`;
+}
+
+// Office locations
+export const officeLocationKeys = {
+  all: ['office-locations'] as const,
+  list: (workspaceId: string) => [...officeLocationKeys.all, 'list', workspaceId] as const,
+};
+
+export function useOfficeLocations(workspaceId: string | undefined) {
+  const apiClient = useApiClient();
+  return useQuery({
+    queryKey: officeLocationKeys.list(workspaceId || ''),
+    queryFn: async () => {
+      const result = await timeApi.getOfficeLocations(apiClient, workspaceId!);
+      if (result.error) throw result.error;
+      return (result.data as any)?.data as OfficeLocation[];
+    },
+    enabled: !!workspaceId,
+    staleTime: 60_000,
+  });
+}
+
+export function useCreateOfficeLocation() {
+  const apiClient = useApiClient();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (data: { workspaceId: string; name: string; latitude: number; longitude: number; radiusMeters?: number }) => {
+      const { workspaceId, ...rest } = data;
+      const result = await timeApi.createOfficeLocation(apiClient, workspaceId, rest);
+      if (result.error) throw result.error;
+      return (result.data as any)?.data as OfficeLocation;
+    },
+    onSuccess: (_data, variables) => {
+      queryClient.invalidateQueries({ queryKey: officeLocationKeys.list(variables.workspaceId) });
+    },
+  });
+}
+
+export function useDeleteOfficeLocation() {
+  const apiClient = useApiClient();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (data: { workspaceId: string; locationId: string }) => {
+      const result = await timeApi.deleteOfficeLocation(apiClient, data.workspaceId, data.locationId);
+      if (result.error) throw result.error;
+    },
+    onSuccess: (_data, variables) => {
+      queryClient.invalidateQueries({ queryKey: officeLocationKeys.list(variables.workspaceId) });
+    },
+  });
+}
+
+/**
+ * Get current GPS position. Returns a promise with coordinates.
+ */
+export function getCurrentPosition(): Promise<{ latitude: number; longitude: number }> {
+  return new Promise((resolve, reject) => {
+    if (!navigator.geolocation) {
+      reject(new Error('Geolocation is not supported by this browser.'));
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        resolve({
+          latitude: position.coords.latitude,
+          longitude: position.coords.longitude,
+        });
+      },
+      (error) => {
+        switch (error.code) {
+          case error.PERMISSION_DENIED:
+            reject(new Error('Location permission denied. Please enable location access in your browser settings.'));
+            break;
+          case error.POSITION_UNAVAILABLE:
+            reject(new Error('Location unavailable. Please try again.'));
+            break;
+          case error.TIMEOUT:
+            reject(new Error('Location request timed out. Please try again.'));
+            break;
+          default:
+            reject(new Error('Failed to get location.'));
+        }
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+    );
+  });
 }

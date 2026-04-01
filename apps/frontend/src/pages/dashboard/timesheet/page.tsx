@@ -16,7 +16,7 @@ import { Badge } from '@frontend/components/Badge';
 import { Button } from '@frontend/components/Button';
 import { EmptyState } from '@frontend/components/EmptyState';
 import { PageTransition } from '@frontend/components/PageTransition';
-import { useClockIn, useClockOut, useClockStatus, useTimeEntries, formatMinutes } from '@frontend/hooks/useTimeTracking';
+import { useClockIn, useClockOut, useClockStatus, useTimeEntries, formatMinutes, getCurrentPosition } from '@frontend/hooks/useTimeTracking';
 import { useWorkspaceMembers } from '@frontend/hooks/useWorkspace';
 import { getExportUrl } from '@frontend/services/time-tracking';
 import { cn } from '@frontend/lib/utils';
@@ -76,17 +76,25 @@ export const TimesheetPage = () => {
     );
   }
 
+  const [gpsLoading, setGpsLoading] = useState(false);
+
   const handleClockToggle = async () => {
     try {
       if (isClockedIn) {
         await clockOut.mutateAsync({ workspaceId });
         addToast(t`Clocked out`);
       } else {
-        await clockIn.mutateAsync({ workspaceId });
-        addToast(t`Clocked in`);
+        setGpsLoading(true);
+        try {
+          const pos = await getCurrentPosition();
+          await clockIn.mutateAsync({ workspaceId, latitude: pos.latitude, longitude: pos.longitude });
+          addToast(t`Clocked in`);
+        } finally {
+          setGpsLoading(false);
+        }
       }
-    } catch {
-      addToast(t`Failed`, 'error');
+    } catch (err: any) {
+      addToast(err?.message || t`Failed`, 'error');
     }
   };
 
@@ -306,9 +314,9 @@ export const TimesheetPage = () => {
           </div>
           <div className="flex items-center gap-2">
             {!isClockedIn && (
-              <Button size="sm" onClick={handleClockToggle} disabled={clockIn.isPending} className="gap-1.5">
+              <Button size="sm" onClick={handleClockToggle} disabled={clockIn.isPending || gpsLoading} className="gap-1.5">
                 <Play size={12} weight="fill" />
-                {clockIn.isPending ? '...' : t`Clock In`}
+                {gpsLoading ? t`Getting location...` : clockIn.isPending ? '...' : t`Clock In`}
               </Button>
             )}
             {isAdmin && (
