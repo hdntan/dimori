@@ -372,7 +372,7 @@ export const TimesheetPage = () => {
         </div>
 
         {/* Summary Cards — different for admin vs member */}
-        {isAdmin ? (
+        {isAdmin && viewUserId === 'all' ? (
           /* ADMIN: Team-level stats */
           <div className="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="rounded-xl border border-border p-4">
@@ -413,8 +413,70 @@ export const TimesheetPage = () => {
                 </div>
                 <span className="text-xs font-semibold text-muted-foreground">{t`Members`}</span>
               </div>
-              <p className="font-display text-2xl font-bold tabular-nums">{members?.length ?? 0}</p>
+              <p className="font-display text-2xl font-bold tabular-nums">{memberSummaries?.length ?? 0}</p>
             </div>
+          </div>
+        ) : isAdmin && viewUserId !== 'all' ? (
+          /* ADMIN viewing specific member: show that member's stats */
+          <div className="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-3">
+            {(() => {
+              const selectedMember = memberSummaries?.find((m) => m.userId === viewUserId);
+              const memberEntries = entries?.filter((e) => e.user_id === viewUserId) ?? [];
+              const memberTotal = memberEntries.reduce((sum, e) => sum + (e.duration_minutes ?? 0), 0);
+              const memberDays = new Set(memberEntries.map((e) => dayjs(e.clock_in).format('YYYY-MM-DD'))).size;
+              const memberAvg = memberDays > 0 ? Math.round(memberTotal / memberDays) : 0;
+              return (
+                <>
+                  <div className={cn(
+                    'rounded-xl border p-4',
+                    selectedMember?.isWorking ? 'border-emerald-500/30 bg-emerald-500/[0.08]' : 'border-border'
+                  )}>
+                    <div className="flex items-center gap-2 mb-2">
+                      <div className={cn('flex h-6 w-6 items-center justify-center rounded-md', selectedMember?.isWorking ? 'bg-emerald-500/20' : 'bg-primary/10')}>
+                        <Clock size={12} weight="bold" className={selectedMember?.isWorking ? 'text-emerald-400' : 'text-primary'} />
+                      </div>
+                      <span className="text-xs font-semibold text-muted-foreground">{t`Status`}</span>
+                    </div>
+                    <p className="font-display text-lg font-bold">
+                      {selectedMember?.isWorking ? (
+                        <span className="text-emerald-400">{t`Working`}</span>
+                      ) : (
+                        <span className="text-muted-foreground">{t`Off`}</span>
+                      )}
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-border p-4">
+                    <div className="flex items-center gap-2 mb-2">
+                      <div className="flex h-6 w-6 items-center justify-center rounded-md bg-blue-500/10">
+                        <Timer size={12} weight="bold" className="text-blue-400" />
+                      </div>
+                      <span className="text-xs font-semibold text-muted-foreground">
+                        {period === 'week' ? t`This Week` : t`This Month`}
+                      </span>
+                    </div>
+                    <p className="font-display text-2xl font-bold tabular-nums">{formatMinutes(memberTotal)}</p>
+                  </div>
+                  <div className="rounded-xl border border-border p-4">
+                    <div className="flex items-center gap-2 mb-2">
+                      <div className="flex h-6 w-6 items-center justify-center rounded-md bg-amber-500/10">
+                        <TrendUp size={12} weight="bold" className="text-amber-400" />
+                      </div>
+                      <span className="text-xs font-semibold text-muted-foreground">{t`Avg / Day`}</span>
+                    </div>
+                    <p className="font-display text-2xl font-bold tabular-nums">{formatMinutes(memberAvg)}</p>
+                  </div>
+                  <div className="rounded-xl border border-border p-4">
+                    <div className="flex items-center gap-2 mb-2">
+                      <div className="flex h-6 w-6 items-center justify-center rounded-md bg-violet-500/10">
+                        <CalendarBlank size={12} weight="bold" className="text-violet-400" />
+                      </div>
+                      <span className="text-xs font-semibold text-muted-foreground">{t`Days Worked`}</span>
+                    </div>
+                    <p className="font-display text-2xl font-bold tabular-nums">{memberDays}</p>
+                  </div>
+                </>
+              );
+            })()}
           </div>
         ) : (
           /* MEMBER: Personal stats */
@@ -531,26 +593,56 @@ export const TimesheetPage = () => {
         )}
 
         {/* Selected member header — when viewing specific member */}
-        {isAdmin && viewUserId !== 'all' && members && (
-          <div className="mt-5 flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => setViewUserId('all')}
-              className="text-xs font-medium text-primary hover:underline"
+        {isAdmin && viewUserId !== 'all' && members && (() => {
+          const selectedMember = members.find((m) => m.userId === viewUserId);
+          const memberData = memberSummaries?.find((m) => m.userId === viewUserId);
+          if (!selectedMember) return null;
+          return (
+            <motion.div
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="mt-5 flex items-center gap-4 rounded-xl border border-border/50 p-4"
             >
-              {t`All Members`}
-            </button>
-            <span className="text-muted-foreground/30">/</span>
-            <div className="flex items-center gap-2">
-              <User size={14} className="text-muted-foreground" />
-              <span className="text-sm font-semibold">
-                {members.find((m) => m.userId === viewUserId)?.displayName ||
-                 members.find((m) => m.userId === viewUserId)?.username ||
-                 viewUserId}
-              </span>
-            </div>
-          </div>
-        )}
+              <button
+                type="button"
+                onClick={() => setViewUserId('all')}
+                className="flex h-8 w-8 items-center justify-center rounded-lg border border-border text-muted-foreground hover:text-foreground hover:bg-muted transition-colors shrink-0"
+              >
+                <CaretLeft size={16} />
+              </button>
+              <div className="relative shrink-0">
+                <div className={cn(
+                  'flex h-10 w-10 items-center justify-center rounded-full text-sm font-bold',
+                  memberData?.isWorking ? 'bg-emerald-500/15 text-emerald-400' : 'bg-muted text-muted-foreground'
+                )}>
+                  {(selectedMember.displayName || selectedMember.username)[0].toUpperCase()}
+                </div>
+                {memberData?.isWorking && (
+                  <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-background bg-emerald-400 animate-pulse" />
+                )}
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-bold truncate">{selectedMember.displayName || selectedMember.username}</p>
+                <p className="text-xs text-muted-foreground">@{selectedMember.username}</p>
+              </div>
+              {memberData?.isWorking && (
+                <span className="text-[10px] font-semibold text-emerald-400 bg-emerald-500/10 px-2 py-1 rounded-md">{t`Working`}</span>
+              )}
+              {/* Quick switch to other members */}
+              <select
+                value={viewUserId}
+                onChange={(e) => setViewUserId(e.target.value)}
+                className="h-8 rounded-lg border border-border bg-background px-2 text-xs font-medium hidden sm:block"
+              >
+                {memberSummaries?.map((m) => (
+                  <option key={m.userId} value={m.userId}>
+                    {m.displayName || m.username}
+                  </option>
+                ))}
+              </select>
+            </motion.div>
+          );
+        })()}
 
         {/* Filters + Week Navigation */}
         <div className="mt-5 flex flex-wrap items-center gap-3">
@@ -606,21 +698,6 @@ export const TimesheetPage = () => {
             </div>
           )}
 
-          {/* Admin member select — only when viewing specific member (as alternative to breadcrumb) */}
-          {isAdmin && viewUserId !== 'all' && members && (
-            <select
-              value={viewUserId}
-              onChange={(e) => setViewUserId(e.target.value)}
-              className="h-8 rounded-lg border border-border bg-background px-3 text-xs font-medium"
-            >
-              <option value="all">{t`All Members`}</option>
-              {members.map((m) => (
-                <option key={m.userId} value={m.userId}>
-                  {m.displayName || m.username}
-                </option>
-              ))}
-            </select>
-          )}
         </div>
 
         {/* Entries */}
