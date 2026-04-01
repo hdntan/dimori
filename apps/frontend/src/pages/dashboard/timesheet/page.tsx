@@ -36,7 +36,7 @@ export const TimesheetPage = () => {
 
   const [period, setPeriod] = useState<Period>('week');
   const [weekOffset, setWeekOffset] = useState(0); // 0 = current, -1 = last week, etc.
-  const [viewUserId, setViewUserId] = useState<string | undefined>(undefined);
+  const [viewUserId, setViewUserId] = useState<string>('all');
   const [showExport, setShowExport] = useState(false);
   const [collapsedDays, setCollapsedDays] = useState<Set<string>>(new Set());
 
@@ -61,7 +61,7 @@ export const TimesheetPage = () => {
   const { data: entries, isLoading } = useTimeEntries(workspaceId, {
     from: rangeStart.toISOString(),
     to: rangeEnd.toISOString(),
-    userId: isAdmin && viewUserId === 'all' ? 'all' : undefined,
+    userId: isAdmin ? viewUserId : undefined,
   });
 
   const isClockedIn = !!clockStatus?.currentEntry;
@@ -249,7 +249,7 @@ export const TimesheetPage = () => {
                         {entry.clock_in_location_name && (
                           <span className="text-[10px] text-muted-foreground/60 ml-2">{entry.clock_in_location_name}</span>
                         )}
-                        {viewUserId === 'all' && (
+                        {isAdmin && viewUserId === 'all' && (
                           <p className="text-xs text-muted-foreground mt-0.5">{getMemberName(entry.user_id)}</p>
                         )}
                       </div>
@@ -456,14 +456,18 @@ export const TimesheetPage = () => {
             </div>
           )}
 
-          {isAdmin && members && members.length > 1 && (
+          {isAdmin && members && (
             <select
-              value={viewUserId || ''}
-              onChange={(e) => setViewUserId(e.target.value || undefined)}
+              value={viewUserId}
+              onChange={(e) => setViewUserId(e.target.value)}
               className="h-8 rounded-lg border border-border bg-background px-3 text-xs font-medium"
             >
-              <option value="">{t`My entries`}</option>
-              <option value="all">{t`All members`}</option>
+              <option value="all">{t`All Members`}</option>
+              {members.map((m) => (
+                <option key={m.userId} value={m.userId}>
+                  {m.displayName || m.username}
+                </option>
+              ))}
             </select>
           )}
         </div>

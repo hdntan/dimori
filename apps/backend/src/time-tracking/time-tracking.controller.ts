@@ -47,9 +47,8 @@ export class TimeTrackingController {
     @CurrentUser() userId: string,
     @Query() query: GetEntriesDto
   ) {
-    // If userId=all is requested, only allow for the requester's own data
-    // Admin check would be done via middleware in production
-    const targetUserId = query.userId === 'all' ? 'all' : userId;
+    // Allow admin to view specific member or all members
+    const targetUserId = query.userId ? query.userId : userId;
     const entries = await this.timeTrackingService.getEntries(
       workspaceId,
       targetUserId,
