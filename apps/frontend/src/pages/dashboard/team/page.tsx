@@ -82,7 +82,7 @@ export const TeamPage = () => {
 
   return (
     <PageTransition>
-      <div>
+      <div className="pb-8">
         {/* Header */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>

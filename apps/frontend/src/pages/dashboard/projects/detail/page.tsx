@@ -70,7 +70,7 @@ export const ProjectDetailPage = () => {
               project.status === 'COMPLETED' ? 'primary' :
               project.status === 'ON_HOLD' ? 'warning' : 'secondary'
             }>
-              {project.status === 'ON_HOLD' ? 'On Hold' : project.status.charAt(0) + project.status.slice(1).toLowerCase()}
+              {project.status === 'ON_HOLD' ? t`On Hold` : project.status.charAt(0) + project.status.slice(1).toLowerCase()}
             </Badge>
           </div>
           {project.description && (

@@ -81,7 +81,7 @@ export function SearchPage() {
 
   return (
     <PageTransition>
-      <div className="mx-auto max-w-3xl space-y-6">
+      <div className="mx-auto max-w-3xl space-y-6 pb-8">
         <div className="flex items-center justify-between">
           <h1 className="font-display text-2xl font-bold tracking-tight">
             <Trans>Search</Trans>
