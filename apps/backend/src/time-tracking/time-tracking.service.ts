@@ -1,0 +1,173 @@
+import { SupabaseService } from '@backend/supabase/supabase.service';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+
+export interface TimeEntry {
+  id: string;
+  workspace_id: string;
+  user_id: string;
+  clock_in: string;
+  clock_out: string | null;
+  duration_minutes: number | null;
+  notes: string | null;
+  created_at: string;
+}
+
+@Injectable()
+export class TimeTrackingService {
+  constructor(private readonly supabaseService: SupabaseService) {}
+
+  async getStatus(workspaceId: string, userId: string): Promise<TimeEntry | null> {
+    const client = this.supabaseService.getServiceRoleClient();
+    const { data } = await client
+      .from('time_entries')
+      .select('*')
+      .eq('workspace_id', workspaceId)
+      .eq('user_id', userId)
+      .is('clock_out', null)
+      .order('clock_in', { ascending: false })
+      .limit(1)
+      .single();
+
+    return data || null;
+  }
+
+  async clockIn(workspaceId: string, userId: string, notes?: string): Promise<TimeEntry> {
+    // Check not already clocked in
+    const existing = await this.getStatus(workspaceId, userId);
+    if (existing) {
+      throw new BadRequestException('Already clocked in. Clock out first.');
+    }
+
+    const client = this.supabaseService.getServiceRoleClient();
+    const { data, error } = await client
+      .from('time_entries')
+      .insert({
+        workspace_id: workspaceId,
+        user_id: userId,
+        notes: notes || null,
+      })
+      .select()
+      .single();
+
+    if (error) throw new Error(`Failed to clock in: ${error.message}`);
+    return data;
+  }
+
+  async clockOut(workspaceId: string, userId: string): Promise<TimeEntry> {
+    const existing = await this.getStatus(workspaceId, userId);
+    if (!existing) {
+      throw new BadRequestException('Not clocked in.');
+    }
+
+    const now = new Date();
+    const clockInTime = new Date(existing.clock_in);
+    const durationMinutes = Math.round((now.getTime() - clockInTime.getTime()) / 60000);
+
+    const client = this.supabaseService.getServiceRoleClient();
+    const { data, error } = await client
+      .from('time_entries')
+      .update({
+        clock_out: now.toISOString(),
+        duration_minutes: durationMinutes,
+      })
+      .eq('id', existing.id)
+      .select()
+      .single();
+
+    if (error) throw new Error(`Failed to clock out: ${error.message}`);
+    return data;
+  }
+
+  async getEntries(
+    workspaceId: string,
+    userId: string | 'all',
+    from?: string,
+    to?: string
+  ): Promise<TimeEntry[]> {
+    const client = this.supabaseService.getServiceRoleClient();
+
+    let query = client
+      .from('time_entries')
+      .select('*')
+      .eq('workspace_id', workspaceId)
+      .order('clock_in', { ascending: false });
+
+    if (userId !== 'all') {
+      query = query.eq('user_id', userId);
+    }
+    if (from) {
+      query = query.gte('clock_in', from);
+    }
+    if (to) {
+      query = query.lte('clock_in', to);
+    }
+
+    const { data, error } = await query.limit(500);
+    if (error) throw new Error(`Failed to fetch time entries: ${error.message}`);
+    return data || [];
+  }
+
+  async getTodayTotal(workspaceId: string, userId: string): Promise<number> {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const entries = await this.getEntries(
+      workspaceId,
+      userId,
+      today.toISOString()
+    );
+
+    let totalMinutes = 0;
+    for (const entry of entries) {
+      if (entry.duration_minutes) {
+        totalMinutes += entry.duration_minutes;
+      } else if (!entry.clock_out) {
+        // Currently clocked in — count time so far
+        const elapsed = Math.round((Date.now() - new Date(entry.clock_in).getTime()) / 60000);
+        totalMinutes += elapsed;
+      }
+    }
+    return totalMinutes;
+  }
+
+  async getExportData(
+    workspaceId: string,
+    period: string
+  ): Promise<{ entries: TimeEntry[]; members: { userId: string; username: string; displayName: string | null }[] }> {
+    const now = new Date();
+    let from: Date;
+
+    switch (period) {
+      case '6month':
+        from = new Date(now.getFullYear(), now.getMonth() - 6, 1);
+        break;
+      case 'year':
+        from = new Date(now.getFullYear() - 1, now.getMonth(), 1);
+        break;
+      case 'month':
+      default:
+        from = new Date(now.getFullYear(), now.getMonth(), 1);
+        break;
+    }
+
+    const entries = await this.getEntries(workspaceId, 'all', from.toISOString());
+
+    // Get member info
+    const client = this.supabaseService.getServiceRoleClient();
+    const userIds = [...new Set(entries.map((e) => e.user_id))];
+
+    const members: { userId: string; username: string; displayName: string | null }[] = [];
+    if (userIds.length > 0) {
+      const { data: users } = await client
+        .from('users')
+        .select('id, username, display_name')
+        .in('id', userIds);
+
+      for (const u of users || []) {
+        members.push({ userId: u.id, username: u.username, displayName: u.display_name });
+      }
+    }
+
+    return { entries, members };
+  }
+}

@@ -11,6 +11,7 @@ import { SearchModule } from '@backend/search/search.module';
 import { ServersModule } from '@backend/servers/servers.module';
 import { SupabaseModule } from '@backend/supabase/supabase.module';
 import { TechStacksModule } from '@backend/tech-stacks/tech-stacks.module';
+import { TimeTrackingModule } from '@backend/time-tracking/time-tracking.module';
 import { VaultModule } from '@backend/vault/vault.module';
 import { WorkspacesModule } from '@backend/workspaces/workspaces.module';
 import { Module } from '@nestjs/common';
@@ -36,6 +37,7 @@ import { APP_GUARD, Reflector } from '@nestjs/core';
     ServersModule,
     DomainsModule,
     TechStacksModule,
+    TimeTrackingModule,
   ],
   controllers: [AppController],
   providers: [
