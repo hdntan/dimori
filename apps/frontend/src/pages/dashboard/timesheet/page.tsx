@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import { t } from '@lingui/macro';
-import { CalendarBlank, CaretDown, CaretLeft, CaretRight, Clock, Download, Play, Stop, Timer, TrendUp } from '@phosphor-icons/react';
+import { CalendarBlank, CaretDown, CaretLeft, CaretRight, Clock, Download, Play, Stop, Timer, TrendUp, User } from '@phosphor-icons/react';
 import dayjs from 'dayjs';
 import isToday from 'dayjs/plugin/isToday';
 import isoWeek from 'dayjs/plugin/isoWeek';
@@ -140,6 +140,18 @@ export const TimesheetPage = () => {
 
   const getDayMinutes = (dayEntries: TimeEntry[]) =>
     dayEntries.reduce((sum, e) => sum + (e.duration_minutes ?? 0), 0);
+
+  // Per-member summary (admin only)
+  const memberSummaries = isAdmin && members && entries
+    ? members.map((m) => {
+        const memberEntries = entries.filter((e) => e.user_id === m.userId);
+        const totalMins = memberEntries.reduce((sum, e) => sum + (e.duration_minutes ?? 0), 0);
+        const activeDays = new Set(memberEntries.map((e) => dayjs(e.clock_in).format('YYYY-MM-DD'))).size;
+        const isWorking = memberEntries.some((e) => !e.clock_out);
+        const lastEntry = memberEntries[0]; // already sorted desc
+        return { ...m, totalMins, activeDays, isWorking, lastEntry };
+      }).sort((a, b) => b.totalMins - a.totalMins)
+    : null;
 
   // Week label for navigation
   const weekLabel = period === 'week'
@@ -401,6 +413,95 @@ export const TimesheetPage = () => {
             <p className="font-display text-2xl font-bold tabular-nums">{uniqueDays}</p>
           </div>
         </div>
+
+        {/* Team Overview — admin only, when viewing all members */}
+        {isAdmin && memberSummaries && viewUserId === 'all' && memberSummaries.length > 0 && (
+          <div className="mt-5">
+            <h2 className="text-sm font-semibold mb-3">{t`Team Overview`}</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+              {memberSummaries.map((m) => {
+                const fillPct = Math.min((m.totalMins / (TARGET_HOURS_PER_DAY * 60 * (m.activeDays || 1))) * 100, 100);
+                return (
+                  <button
+                    key={m.userId}
+                    type="button"
+                    onClick={() => setViewUserId(m.userId)}
+                    className={cn(
+                      'flex items-center gap-3 rounded-lg border px-3.5 py-3 text-left transition-all hover:border-primary/30 hover:shadow-sm',
+                      m.isWorking ? 'border-emerald-500/30 bg-emerald-500/[0.04]' : 'border-border/50'
+                    )}
+                  >
+                    {/* Avatar */}
+                    <div className="relative shrink-0">
+                      <div className={cn(
+                        'flex h-9 w-9 items-center justify-center rounded-full text-xs font-bold',
+                        m.isWorking ? 'bg-emerald-500/15 text-emerald-400' : 'bg-muted text-muted-foreground'
+                      )}>
+                        {(m.displayName || m.username)[0].toUpperCase()}
+                      </div>
+                      {m.isWorking && (
+                        <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-background bg-emerald-400 animate-pulse" />
+                      )}
+                    </div>
+
+                    {/* Info */}
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2">
+                        <p className="text-sm font-semibold truncate">{m.displayName || m.username}</p>
+                        {m.isWorking && (
+                          <span className="text-[9px] font-semibold text-emerald-400 uppercase">{t`Working`}</span>
+                        )}
+                      </div>
+                      {/* Hours bar */}
+                      <div className="mt-1 flex items-center gap-2">
+                        <div className="h-1.5 flex-1 max-w-[80px] rounded-full bg-muted/50 overflow-hidden">
+                          <div
+                            className={cn(
+                              'h-full rounded-full transition-all',
+                              fillPct >= 100 ? 'bg-emerald-400' : fillPct >= 50 ? 'bg-primary' : 'bg-amber-400'
+                            )}
+                            style={{ width: `${fillPct}%` }}
+                          />
+                        </div>
+                        <span className="font-mono text-[10px] font-semibold tabular-nums text-muted-foreground">
+                          {formatMinutes(m.totalMins)}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Days count */}
+                    <div className="text-right shrink-0">
+                      <p className="text-xs font-bold tabular-nums">{m.activeDays}</p>
+                      <p className="text-[9px] text-muted-foreground">{t`days`}</p>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* Selected member header — when viewing specific member */}
+        {isAdmin && viewUserId !== 'all' && members && (
+          <div className="mt-5 flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setViewUserId('all')}
+              className="text-xs font-medium text-primary hover:underline"
+            >
+              {t`All Members`}
+            </button>
+            <span className="text-muted-foreground/30">/</span>
+            <div className="flex items-center gap-2">
+              <User size={14} className="text-muted-foreground" />
+              <span className="text-sm font-semibold">
+                {members.find((m) => m.userId === viewUserId)?.displayName ||
+                 members.find((m) => m.userId === viewUserId)?.username ||
+                 viewUserId}
+              </span>
+            </div>
+          </div>
+        )}
 
         {/* Filters + Week Navigation */}
         <div className="mt-5 flex flex-wrap items-center gap-3">
