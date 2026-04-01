@@ -204,7 +204,7 @@ export function SearchPage() {
                           </p>
                         )}
                       </div>
-                      <Badge variant={STATUS_BADGE_VARIANT[project.status] ?? 'secondary'} outline>
+                      <Badge variant={STATUS_BADGE_VARIANT[project.status] ?? 'secondary'} outline className="shrink-0">
                         {project.status}
                       </Badge>
                     </motion.button>
@@ -347,7 +347,7 @@ export function SearchPage() {
                           {server.region ? ` · ${server.region}` : ''}
                         </p>
                       </div>
-                      <Badge variant={server.status === 'ACTIVE' ? 'success' : 'secondary'} className="text-[10px] px-1.5 py-0">
+                      <Badge variant={server.status === 'ACTIVE' ? 'success' : 'secondary'} className="text-[10px] px-1.5 py-0 shrink-0">
                         {server.status}
                       </Badge>
                     </motion.button>
@@ -387,7 +387,7 @@ export function SearchPage() {
                       </div>
                       <Badge
                         variant={domain.ssl_status === 'ACTIVE' ? 'success' : domain.ssl_status === 'EXPIRED' ? 'error' : 'secondary'}
-                        className="text-[10px] px-1.5 py-0"
+                        className="text-[10px] px-1.5 py-0 shrink-0"
                       >
                         {domain.ssl_status === 'ACTIVE' ? 'SSL' : domain.ssl_status === 'EXPIRED' ? 'SSL Expired' : 'No SSL'}
                       </Badge>

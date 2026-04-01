@@ -231,7 +231,7 @@ export const ProjectsPage = () => {
                   >
                     <td className="px-4 py-3">
                       <div>
-                        <p className="font-medium">{project.name}</p>
+                        <p className="font-medium truncate">{project.name}</p>
                         {project.description && (
                           <p className="text-muted-foreground mt-0.5 line-clamp-1 text-sm">
                             {project.description}
