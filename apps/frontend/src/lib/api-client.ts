@@ -167,10 +167,8 @@ export class ApiClient {
       });
       if (!response.ok) {
         useAuthStore.getState().logout();
-        window.location.href = '/auth/login';
         return false;
       }
-      // Backend set new cookies — update user in store
       const result = await response.json();
       if (result.data?.user) {
         useAuthStore.getState().setAuth(result.data.user);
@@ -178,7 +176,6 @@ export class ApiClient {
       return true;
     } catch {
       useAuthStore.getState().logout();
-      window.location.href = '/auth/login';
       return false;
     }
   }
