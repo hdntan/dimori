@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 
 import { t } from '@lingui/macro';
-import { Buildings, CheckCircle, Copy, Eye, EyeSlash, FloppyDisk, Lock, SignOut, UserCircle, XCircle } from '@phosphor-icons/react';
+import { Buildings, CheckCircle, Copy, Eye, EyeSlash, FloppyDisk, Lock, MapPin, PlusIcon, SignOut, Trash, UserCircle, XCircle } from '@phosphor-icons/react';
 import { motion } from 'framer-motion';
 
 import { Badge } from '@frontend/components/Badge';
 import { Button } from '@frontend/components/Button';
 import { PageTransition } from '@frontend/components/PageTransition';
+import { useOfficeLocations, useCreateOfficeLocation, useDeleteOfficeLocation } from '@frontend/hooks/useTimeTracking';
 import { useUpdateWorkspace, useWorkspaceMembers } from '@frontend/hooks/useWorkspace';
 import { useAuth } from '@frontend/hooks/useAuth';
 import { useApiClient } from '@frontend/lib/api-client';
@@ -48,6 +49,15 @@ export const SettingsPage = () => {
   const [showNew, setShowNew] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Office locations (admin)
+  const { data: officeLocations } = useOfficeLocations(isOwner ? workspaceId : undefined);
+  const createOfficeLocation = useCreateOfficeLocation();
+  const deleteOfficeLocation = useDeleteOfficeLocation();
+  const [locName, setLocName] = useState('');
+  const [locLat, setLocLat] = useState('');
+  const [locLng, setLocLng] = useState('');
+  const [locRadius, setLocRadius] = useState('50');
 
   const isValid = currentPassword.length > 0 && isPasswordValid(newPassword) && confirmPassword === newPassword;
 
@@ -322,12 +332,117 @@ export const SettingsPage = () => {
           </form>
         </motion.div>
 
+        {/* Office Locations — OWNER only */}
+        {isOwner && (
+          <motion.div
+            className="border-border/50 mt-4 rounded-xl border p-6"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.18 }}
+          >
+            <div className="flex items-center gap-2 mb-4">
+              <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-rose-500/10">
+                <MapPin size={14} weight="duotone" className="text-rose-500" />
+              </div>
+              <div>
+                <h2 className="text-sm font-semibold">{t`Office Locations`}</h2>
+                <p className="text-muted-foreground text-xs">{t`GPS geofence for clock-in verification`}</p>
+              </div>
+            </div>
+
+            {/* Existing locations */}
+            {officeLocations && officeLocations.length > 0 && (
+              <div className="space-y-2 mb-4">
+                {officeLocations.map((loc) => (
+                  <div key={loc.id} className="flex items-center gap-3 rounded-lg border border-border/50 px-3 py-2.5">
+                    <MapPin size={14} className="text-rose-400 shrink-0" />
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium truncate">{loc.name}</p>
+                      <p className="text-[10px] text-muted-foreground font-mono">
+                        {loc.latitude.toFixed(6)}, {loc.longitude.toFixed(6)} · {loc.radius_meters}m
+                      </p>
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-7 w-7 text-muted-foreground hover:text-error shrink-0"
+                      onClick={async () => {
+                        if (!workspaceId) return;
+                        await deleteOfficeLocation.mutateAsync({ workspaceId, locationId: loc.id });
+                        addToast(t`Location deleted`);
+                      }}
+                    >
+                      <Trash size={12} />
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {officeLocations && officeLocations.length === 0 && (
+              <p className="text-xs text-muted-foreground mb-4">{t`No locations configured. Clock-in works from anywhere.`}</p>
+            )}
+
+            {/* Add location form */}
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                if (!workspaceId || !locName.trim() || !locLat || !locLng) return;
+                try {
+                  await createOfficeLocation.mutateAsync({
+                    workspaceId,
+                    name: locName.trim(),
+                    latitude: parseFloat(locLat),
+                    longitude: parseFloat(locLng),
+                    radiusMeters: parseInt(locRadius, 10) || 50,
+                  });
+                  addToast(t`Office location added`);
+                  setLocName(''); setLocLat(''); setLocLng(''); setLocRadius('50');
+                } catch {
+                  addToast(t`Failed to add location`, 'error');
+                }
+              }}
+              className="space-y-3"
+            >
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-medium text-muted-foreground">{t`Location Name`}</label>
+                  <input type="text" value={locName} onChange={(e) => setLocName(e.target.value)} required className={inputClass} placeholder={t`Main Office`} />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-medium text-muted-foreground">{t`Radius (meters)`}</label>
+                  <input type="number" value={locRadius} onChange={(e) => setLocRadius(e.target.value)} min="1" className={inputClass} placeholder="50" />
+                </div>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-medium text-muted-foreground">{t`Latitude`}</label>
+                  <input type="number" step="any" value={locLat} onChange={(e) => setLocLat(e.target.value)} required className={cn(inputClass, 'font-mono text-xs')} placeholder="10.762622" />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-medium text-muted-foreground">{t`Longitude`}</label>
+                  <input type="number" step="any" value={locLng} onChange={(e) => setLocLng(e.target.value)} required className={cn(inputClass, 'font-mono text-xs')} placeholder="106.660172" />
+                </div>
+              </div>
+              <div className="flex items-center justify-between border-t border-border/30 pt-3">
+                <p className="text-muted-foreground/40 text-[10px]">
+                  {locName.trim() && locLat && locLng ? t`Ready to add` : t`Fill name and coordinates`}
+                </p>
+                <Button type="submit" size="sm" disabled={!locName.trim() || !locLat || !locLng || createOfficeLocation.isPending} className="gap-1.5">
+                  <PlusIcon size={12} />
+                  {createOfficeLocation.isPending ? '...' : t`Add Location`}
+                </Button>
+              </div>
+            </form>
+          </motion.div>
+        )}
+
         {/* Session */}
         <motion.div
           className="border-border/50 mt-4 rounded-xl border p-5"
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: isOwner ? 0.2 : 0.15 }}
+          transition={{ delay: isOwner ? 0.25 : 0.15 }}
         >
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
