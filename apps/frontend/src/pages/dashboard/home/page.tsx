@@ -137,7 +137,9 @@ export function DashboardHomePage() {
             {t`Welcome back, ${displayName}`}
           </h1>
           <p className="text-muted-foreground mt-1 text-sm">
-            {t`Here's what's happening in your workspace today.`}
+            {isAdmin
+              ? t`Here's your workspace overview.`
+              : t`Here's what's happening in your workspace today.`}
           </p>
         </motion.div>
 
@@ -266,8 +268,8 @@ export function DashboardHomePage() {
                 onClick={() => navigate('/dashboard/timesheet')}
               >
                 <Timer size={16} weight="duotone" className="text-rose-400" />
-                {t`Timesheet`}
-                {clockStatus?.todayMinutes ? (
+                {isAdmin ? t`Team Timesheet` : t`Timesheet`}
+                {!isAdmin && clockStatus?.todayMinutes ? (
                   <span className="ml-auto text-[10px] tabular-nums text-muted-foreground/40">
                     {formatMinutes(clockStatus.todayMinutes)}
                   </span>
