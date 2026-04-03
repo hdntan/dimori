@@ -180,7 +180,7 @@ export function useDeleteOfficeLocation() {
 /**
  * Get current GPS position. Returns a promise with coordinates.
  */
-export function getCurrentPosition(): Promise<{ latitude: number; longitude: number }> {
+export function getCurrentPosition(): Promise<{ latitude: number; longitude: number; accuracy?: number }> {
   return new Promise((resolve, reject) => {
     if (!navigator.geolocation) {
       reject(new Error('Geolocation is not supported by this browser.'));
@@ -191,6 +191,7 @@ export function getCurrentPosition(): Promise<{ latitude: number; longitude: num
         resolve({
           latitude: position.coords.latitude,
           longitude: position.coords.longitude,
+          accuracy: position.coords.accuracy, // meters — useful for #11 GPS quality check
         });
       },
       (error) => {
