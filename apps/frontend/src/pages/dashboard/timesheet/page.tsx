@@ -168,6 +168,8 @@ export const TimesheetPage = () => {
   }, 0) ?? 0;
   const uniqueDays = groupedByDate.size;
   const avgMinutesPerDay = uniqueDays > 0 ? Math.round(totalMinutes / uniqueDays) : 0;
+  const expectedMinutes = uniqueDays * TARGET_HOURS_PER_DAY * 60;
+  const totalOvertimeMinutes = Math.max(0, totalMinutes - expectedMinutes);
 
   const getMemberName = (userId: string) => {
     if (userId === user?.id) return user?.displayName || user?.username || '';
