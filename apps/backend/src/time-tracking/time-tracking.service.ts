@@ -106,6 +106,13 @@ export class TimeTrackingService {
       .single();
 
     if (error) throw new Error(`Failed to clock out: ${error.message}`);
+
+    // Flag abnormally long sessions for admin review
+    if (durationMinutes > 16 * 60) {
+      // Add metadata flag — session over 16 hours likely indicates forgot-to-clock-out
+      data._warning = 'long_session';
+    }
+
     return data;
   }
 
