@@ -244,9 +244,22 @@ export class TimeTrackingController {
       })
       .join('\n');
 
+    // Summary rows by member
+    const memberTotals = new Map<string, number>();
+    entries.forEach((e) => {
+      const current = memberTotals.get(e.user_id) || 0;
+      memberTotals.set(e.user_id, current + (e.duration_minutes || 0));
+    });
+    const summaryRows = [...memberTotals.entries()]
+      .map(([uid, total]) => {
+        const name = escapeCSV(memberMap.get(uid) || uid);
+        return `,,,,,,,"SUMMARY: ${name} = ${(total / 60).toFixed(1)}h"`;
+      })
+      .join('\n');
+
     // BOM prefix for Excel UTF-8 compatibility (#26 export edge case)
     const bom = '\uFEFF';
-    const csv = bom + header + rows;
+    const csv = bom + header + rows + (summaryRows ? '\n' + summaryRows : '');
 
     const periodLabel = query.period === '6month' ? '6-months' : query.period === 'year' ? '12-months' : 'monthly';
     const filename = `timesheet-${periodLabel}-${new Date().toISOString().slice(0, 10)}.csv`;
