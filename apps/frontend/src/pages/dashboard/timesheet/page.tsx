@@ -815,6 +815,22 @@ export const TimesheetPage = () => {
             ))}
           </div>
 
+          {/* Admin member filter */}
+          {isAdmin && members && (
+            <select
+              value={viewUserId}
+              onChange={(e) => setViewUserId(e.target.value)}
+              className="h-8 rounded-lg border border-border bg-background px-2 text-xs font-medium"
+            >
+              <option value="all">{t`All Members`}</option>
+              {members.filter((m) => m.role === 'MEMBER').map((m) => (
+                <option key={m.userId} value={m.userId}>
+                  {m.displayName || m.username}
+                </option>
+              ))}
+            </select>
+          )}
+
           {/* Period navigation */}
           <div className="flex items-center gap-1">
             <button
