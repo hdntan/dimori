@@ -28,6 +28,11 @@ export class ClockInDto {
   @Min(0)
   @Max(100000)
   accuracy?: number;
+
+  /** Client timestamp (ISO 8601) for latency-aware timing */
+  @IsISO8601()
+  @IsOptional()
+  client_timestamp?: string;
 }
 
 export class GetEntriesDto {
