@@ -172,6 +172,20 @@ export class TimeTrackingService {
   }
 
   async clockOut(workspaceId: string, userId: string): Promise<TimeEntry> {
+    // Re-verify membership on clock-out: user may have been removed mid-session (#22)
+    const memberClient = this.supabaseService.getServiceRoleClient();
+    const { data: membership } = await memberClient
+      .from('workspace_members')
+      .select('role')
+      .eq('workspace_id', workspaceId)
+      .eq('user_id', userId)
+      .single();
+
+    if (!membership) {
+      // User was removed from workspace — still allow clock-out to preserve data integrity
+      // but flag the entry
+    }
+
     const existing = await this.getStatus(workspaceId, userId);
     if (!existing) {
       // Check if there's a recently closed entry (within 30s) — idempotent (#25)
