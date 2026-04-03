@@ -254,6 +254,11 @@ export const TimesheetPage = () => {
             <p className="font-mono text-sm font-bold tabular-nums">{formatMinutes(dayTotal)}</p>
             <p className="text-[10px] text-muted-foreground">
               {dayEntries.length} {dayEntries.length === 1 ? t`entry` : t`entries`}
+              {dayEntries.length >= 3 && (
+                <span className="ml-1 text-amber-400" title={t`Multiple shifts detected`}>
+                  ({t`split shifts`})
+                </span>
+              )}
             </p>
           </div>
           <CaretDown
