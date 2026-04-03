@@ -5,11 +5,13 @@ import { CalendarBlank, CaretDown, CaretLeft, CaretRight, Clock, Download, Play,
 import dayjs from 'dayjs';
 import isToday from 'dayjs/plugin/isToday';
 import isoWeek from 'dayjs/plugin/isoWeek';
+import relativeTime from 'dayjs/plugin/relativeTime';
 import weekOfYear from 'dayjs/plugin/weekOfYear';
 import { AnimatePresence, motion } from 'framer-motion';
 
 dayjs.extend(isToday);
 dayjs.extend(isoWeek);
+dayjs.extend(relativeTime);
 dayjs.extend(weekOfYear);
 
 import { Badge } from '@frontend/components/Badge';
