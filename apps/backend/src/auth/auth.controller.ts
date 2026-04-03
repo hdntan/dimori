@@ -38,7 +38,8 @@ export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
   @Post('register')
-  @Public()
+  // Registration requires authentication — only workspace admins can create users
+  // via POST /workspaces/:id/members. This endpoint is kept for internal use.
   async register(@Body() dto: RegisterDto, @Res({ passthrough: true }) res: Response) {
     const result = await this.authService.register(dto.username, dto.password, dto.displayName);
     setAuthCookies(res, result);
