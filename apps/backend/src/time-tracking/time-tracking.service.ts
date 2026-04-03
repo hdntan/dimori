@@ -544,6 +544,15 @@ export class TimeTrackingService {
       throw new BadRequestException('Clock-out must be after clock-in.');
     }
 
+    // Prevent future dates (admin should not pre-fill time entries)
+    const now = Date.now();
+    if (new Date(newClockIn).getTime() > now) {
+      throw new BadRequestException('Clock-in time cannot be in the future.');
+    }
+    if (newClockOut && new Date(newClockOut).getTime() > now) {
+      throw new BadRequestException('Clock-out time cannot be in the future.');
+    }
+
     const durationMinutes = newClockOut
       ? Math.max(0, Math.round((new Date(newClockOut).getTime() - new Date(newClockIn).getTime()) / 60000))
       : null;
