@@ -408,6 +408,35 @@ export class TimeTrackingService {
     return { closed, failed };
   }
 
+  /**
+   * Find entries with data integrity issues (#32 database restore recovery).
+   * Returns entries where duration_minutes doesn't match clock_in/clock_out delta.
+   */
+  async getInconsistentEntries(workspaceId: string, adminUserId: string): Promise<TimeEntry[]> {
+    await this.requireAdmin(workspaceId, adminUserId);
+
+    const client = this.supabaseService.getServiceRoleClient();
+    const { data, error } = await client
+      .from('time_entries')
+      .select('*')
+      .eq('workspace_id', workspaceId)
+      .not('clock_out', 'is', null)
+      .order('clock_in', { ascending: false })
+      .limit(500);
+
+    if (error) throw new Error(`Failed to fetch entries: ${error.message}`);
+    if (!data) return [];
+
+    // Find entries where stored duration deviates from calculated by more than 2 minutes
+    return data.filter((entry: TimeEntry) => {
+      if (entry.duration_minutes == null || !entry.clock_out) return false;
+      const calculated = Math.round(
+        (new Date(entry.clock_out).getTime() - new Date(entry.clock_in).getTime()) / 60000
+      );
+      return Math.abs(entry.duration_minutes - calculated) > 2;
+    });
+  }
+
   async getExportData(
     workspaceId: string,
     period: string
