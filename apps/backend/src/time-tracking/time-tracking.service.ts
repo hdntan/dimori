@@ -1,6 +1,6 @@
 import { OfficeLocationsService } from '@backend/office-locations/office-locations.service';
 import { SupabaseService } from '@backend/supabase/supabase.service';
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 
 export interface TimeEntry {
   id: string;
@@ -191,10 +191,28 @@ export class TimeTrackingService {
   }
 
   /**
+   * Verify the requesting user is ADMIN or OWNER in the workspace (#12, #30).
+   */
+  private async requireAdmin(workspaceId: string, userId: string): Promise<void> {
+    const client = this.supabaseService.getServiceRoleClient();
+    const { data } = await client
+      .from('workspace_members')
+      .select('role')
+      .eq('workspace_id', workspaceId)
+      .eq('user_id', userId)
+      .single();
+
+    if (!data || (data.role !== 'OWNER' && data.role !== 'ADMIN')) {
+      throw new ForbiddenException('Admin access required.');
+    }
+  }
+
+  /**
    * Find open sessions older than a threshold (default 24h).
    * Helps admin identify forgot-to-clock-out cases (#2).
    */
-  async getStaleSessions(workspaceId: string, hoursThreshold = 24): Promise<TimeEntry[]> {
+  async getStaleSessions(workspaceId: string, userId: string, hoursThreshold = 24): Promise<TimeEntry[]> {
+    await this.requireAdmin(workspaceId, userId);
     const cutoff = new Date(Date.now() - hoursThreshold * 60 * 60 * 1000).toISOString();
     const client = this.supabaseService.getServiceRoleClient();
     const { data, error } = await client
@@ -213,7 +231,8 @@ export class TimeTrackingService {
    * Force close a stale session (admin action).
    * Sets clock_out to current time and calculates duration.
    */
-  async forceClockOut(workspaceId: string, entryId: string): Promise<TimeEntry> {
+  async forceClockOut(workspaceId: string, entryId: string, adminUserId: string): Promise<TimeEntry> {
+    await this.requireAdmin(workspaceId, adminUserId);
     const client = this.supabaseService.getServiceRoleClient();
 
     const { data: entry } = await client

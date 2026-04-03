@@ -43,9 +43,10 @@ export class TimeTrackingController {
 
   @Get('stale-sessions')
   async getStaleSessions(
-    @Param('workspaceId') workspaceId: string
+    @Param('workspaceId') workspaceId: string,
+    @CurrentUser() userId: string
   ) {
-    const sessions = await this.timeTrackingService.getStaleSessions(workspaceId);
+    const sessions = await this.timeTrackingService.getStaleSessions(workspaceId, userId);
     return { message: 'Stale sessions retrieved', data: sessions };
   }
 
@@ -53,9 +54,10 @@ export class TimeTrackingController {
   @HttpCode(HttpStatus.OK)
   async forceClockOut(
     @Param('workspaceId') workspaceId: string,
-    @Param('entryId') entryId: string
+    @Param('entryId') entryId: string,
+    @CurrentUser() userId: string
   ) {
-    const entry = await this.timeTrackingService.forceClockOut(workspaceId, entryId);
+    const entry = await this.timeTrackingService.forceClockOut(workspaceId, entryId, userId);
     return { message: 'Session force-closed', data: entry };
   }
 
