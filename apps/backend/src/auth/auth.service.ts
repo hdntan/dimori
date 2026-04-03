@@ -1,5 +1,5 @@
 import { SupabaseService } from '@backend/supabase/supabase.service';
-import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
+import { ConflictException, HttpException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import * as bcrypt from 'bcryptjs';
 import * as crypto from 'crypto';
@@ -7,6 +7,34 @@ import * as jwt from 'jsonwebtoken';
 
 const BCRYPT_SALT_ROUNDS = 12;
 const REFRESH_TOKEN_EXPIRY_DAYS = 30;
+
+// Simple in-memory login rate limiter (QA Bug #3)
+const loginAttempts = new Map<string, { count: number; resetAt: number }>();
+const LOGIN_RATE_LIMIT = 10; // max attempts per window
+const LOGIN_RATE_WINDOW = 15 * 60 * 1000; // 15 minutes
+
+function checkLoginRateLimit(key: string): void {
+  const now = Date.now();
+  const record = loginAttempts.get(key);
+  if (record && now < record.resetAt) {
+    if (record.count >= LOGIN_RATE_LIMIT) {
+      const retryAfter = Math.ceil((record.resetAt - now) / 1000);
+      throw new HttpException(
+        `Too many login attempts. Try again in ${retryAfter} seconds.`,
+        429
+      );
+    }
+    record.count++;
+  } else {
+    loginAttempts.set(key, { count: 1, resetAt: now + LOGIN_RATE_WINDOW });
+  }
+  // Cleanup old entries periodically
+  if (loginAttempts.size > 10000) {
+    for (const [k, v] of loginAttempts) {
+      if (now > v.resetAt) loginAttempts.delete(k);
+    }
+  }
+}
 
 export interface UserProfile {
   id: string;
@@ -100,6 +128,9 @@ export class AuthService {
   }
 
   async login(username: string, password: string): Promise<AuthResponse> {
+    // Rate limit by username (QA Bug #3: brute force prevention)
+    checkLoginRateLimit(username.toLowerCase());
+
     const client = this.supabaseService.getServiceRoleClient();
 
     // Find user by username (use service role to bypass RLS)
