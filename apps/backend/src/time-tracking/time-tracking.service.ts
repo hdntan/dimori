@@ -51,6 +51,19 @@ export class TimeTrackingService {
       throw new BadRequestException('Already clocked in. Clock out first.');
     }
 
+    // Daily entry limit: max 10 clock-in/out cycles per day (#48 anti-abuse)
+    const todayUTC0 = new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), new Date().getUTCDate()));
+    const { count: todayCount } = await this.supabaseService.getServiceRoleClient()
+      .from('time_entries')
+      .select('*', { count: 'exact', head: true })
+      .eq('workspace_id', workspaceId)
+      .eq('user_id', userId)
+      .gte('clock_in', todayUTC0.toISOString());
+
+    if (todayCount != null && todayCount >= 10) {
+      throw new BadRequestException('Daily clock-in limit reached (10). Contact admin if you need more.');
+    }
+
     // Rate limit: prevent rapid cycling (#48) — check last clock-out was > 1 min ago
     const client0 = this.supabaseService.getServiceRoleClient();
     const { data: recentEntries } = await client0
