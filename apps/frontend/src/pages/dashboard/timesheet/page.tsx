@@ -298,8 +298,12 @@ export const TimesheetPage = () => {
                             <span className="text-sm font-semibold text-emerald-400">{t`now`}</span>
                           )}
                         </div>
-                        {entry.clock_in_location_name && (
-                          <span className="text-[10px] text-muted-foreground/60 ml-2">{entry.clock_in_location_name}</span>
+                        {(entry.clock_in_location_name || entry.notes) && (
+                          <span className="text-[10px] text-muted-foreground/60 ml-2">
+                            {entry.clock_in_location_name}
+                            {entry.clock_in_location_name && entry.notes && ' · '}
+                            {entry.notes}
+                          </span>
                         )}
                         {isAdmin && viewUserId === 'all' && (
                           <p className="text-xs text-muted-foreground mt-0.5">{getMemberName(entry.user_id)}</p>
