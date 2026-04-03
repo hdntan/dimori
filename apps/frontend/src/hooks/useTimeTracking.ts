@@ -87,6 +87,23 @@ export function formatMinutes(minutes: number): string {
 }
 
 /**
+ * Format duration as HH:MM for compact display.
+ */
+export function formatDuration(minutes: number): string {
+  if (minutes < 0) return '00:00';
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+}
+
+/**
+ * Calculate work percentage against a target (default 8h/day).
+ */
+export function workPercentage(minutes: number, targetHours = 8): number {
+  return Math.min(Math.round((minutes / (targetHours * 60)) * 100), 999);
+}
+
+/**
  * Check if a time entry crosses midnight (clock-in and clock-out on different dates).
  * Relevant for night shifts (#4 midnight crossover).
  */
