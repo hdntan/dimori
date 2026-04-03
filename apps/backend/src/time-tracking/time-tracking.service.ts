@@ -21,6 +21,19 @@ export interface TimeEntry {
   _raw_duration_seconds?: number;
 }
 
+type RoundingPolicy = 'round' | 'floor' | 'ceil' | 'ceil_15';
+
+/** Apply rounding policy to raw minutes (#46). Default: standard round. */
+function applyRounding(rawMinutes: number, policy: RoundingPolicy = 'round'): number {
+  switch (policy) {
+    case 'floor': return Math.max(0, Math.floor(rawMinutes));
+    case 'ceil': return Math.max(0, Math.ceil(rawMinutes));
+    case 'ceil_15': return Math.max(0, Math.ceil(rawMinutes / 15) * 15);
+    case 'round':
+    default: return Math.max(0, Math.round(rawMinutes));
+  }
+}
+
 @Injectable()
 export class TimeTrackingService {
   constructor(
@@ -184,7 +197,10 @@ export class TimeTrackingService {
 
     const now = new Date();
     const clockInTime = new Date(existing.clock_in);
-    const durationMinutes = Math.max(0, Math.round((now.getTime() - clockInTime.getTime()) / 60000));
+    // Round to nearest minute (standard). Other policies: 'floor' (always round down),
+    // 'ceil_15' (round up to 15-min) could be workspace-configurable (#46 rounding policy).
+    const rawMinutes = (now.getTime() - clockInTime.getTime()) / 60000;
+    const durationMinutes = applyRounding(rawMinutes);
 
     // Guard: reject sessions shorter than 1 minute (accidental tap)
     if (durationMinutes < 1) {
