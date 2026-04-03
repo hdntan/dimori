@@ -14,6 +14,7 @@ import {
   ForbiddenException,
   Get,
   Param,
+  ParseUUIDPipe,
   Post,
   Put,
 } from '@nestjs/common';
@@ -38,7 +39,7 @@ export class WorkspacesController {
   async updateWorkspace(
     @AuthToken() token: string,
     @CurrentUser() userId: string,
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() body: { name: string }
   ) {
     // Only OWNER/ADMIN can update workspace (QA Bug #4: MEMBER got 500 instead of 403)
