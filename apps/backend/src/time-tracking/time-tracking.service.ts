@@ -123,6 +123,23 @@ export class TimeTrackingService {
       }
     }
 
+    // Leave calendar cross-reference (#44): check if user has approved leave today
+    const { data: leaveToday } = await this.supabaseService.getServiceRoleClient()
+      .from('leave_requests')
+      .select('id, leave_type')
+      .eq('workspace_id', workspaceId)
+      .eq('user_id', userId)
+      .eq('status', 'approved')
+      .lte('start_date', todayUTC0.toISOString().slice(0, 10))
+      .gte('end_date', todayUTC0.toISOString().slice(0, 10))
+      .limit(1);
+
+    if (leaveToday && leaveToday.length > 0) {
+      throw new BadRequestException(
+        `You have approved ${leaveToday[0].leave_type || 'leave'} today. Please contact your admin if you need to work.`
+      );
+    }
+
     // GPS accuracy guard: reject if accuracy is extremely poor (#14 biometric fallback)
     if (accuracy != null && accuracy > 5000) {
       throw new BadRequestException(
