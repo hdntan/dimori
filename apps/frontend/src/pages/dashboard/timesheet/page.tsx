@@ -70,6 +70,12 @@ export const TimesheetPage = () => {
   const isClockedIn = !!clockStatus?.currentEntry;
   const isLongSession = isClockedIn && clockStatus?.todayMinutes && clockStatus.todayMinutes > 16 * 60;
 
+  // Detect clock drift between client and server (#10 timezone travel)
+  const clockDriftMinutes = clockStatus?.serverTime
+    ? Math.abs(Date.now() - new Date(clockStatus.serverTime).getTime()) / 60000
+    : 0;
+  const hasClockDrift = clockDriftMinutes > 5; // More than 5 min drift is suspicious
+
   // Keyboard shortcut: Shift+C to toggle clock-in/out (members only)
   useEffect(() => {
     if (isAdmin) return;
