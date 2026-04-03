@@ -149,6 +149,46 @@ export function useForceClockOut() {
   });
 }
 
+// Batch force clock-out (admin)
+export function useBatchForceClockOut() {
+  const apiClient = useApiClient();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (data: { workspaceId: string; entryIds: string[] }) => {
+      const result = await timeApi.batchForceClockOut(apiClient, data.workspaceId, data.entryIds);
+      if (result.error) throw result.error;
+      return (result.data as any)?.data as { closed: number; failed: number };
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: timeTrackingKeys.all });
+    },
+  });
+}
+
+// Admin edit entry
+export function useAdminEditEntry() {
+  const apiClient = useApiClient();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (data: {
+      workspaceId: string;
+      entryId: string;
+      clock_in?: string;
+      clock_out?: string;
+      notes?: string;
+      edit_reason?: string;
+    }) => {
+      const { workspaceId, entryId, ...rest } = data;
+      const result = await timeApi.adminEditEntry(apiClient, workspaceId, entryId, rest);
+      if (result.error) throw result.error;
+      return (result.data as any)?.data as TimeEntry;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: timeTrackingKeys.all });
+    },
+  });
+}
+
 // Office locations
 export const officeLocationKeys = {
   all: ['office-locations'] as const,
