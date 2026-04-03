@@ -36,6 +36,7 @@ export const TimesheetPage = () => {
 
   const [period, setPeriod] = useState<Period>('week');
   const [weekOffset, setWeekOffset] = useState(0); // 0 = current, -1 = last week, etc.
+  const [monthOffset, setMonthOffset] = useState(0); // 0 = current month, -1 = last month
   const [viewUserId, setViewUserId] = useState<string>('all');
   const [showExport, setShowExport] = useState(false);
   const [collapsedDays, setCollapsedDays] = useState<Set<string>>(new Set());
@@ -54,8 +55,8 @@ export const TimesheetPage = () => {
     rangeEnd = now.add(weekOffset, 'week').endOf('isoWeek');
     if (rangeEnd.isAfter(now)) rangeEnd = now.endOf('day');
   } else {
-    rangeStart = now.startOf('month');
-    rangeEnd = now.endOf('day');
+    rangeStart = now.add(monthOffset, 'month').startOf('month');
+    rangeEnd = monthOffset === 0 ? now.endOf('day') : now.add(monthOffset, 'month').endOf('month');
   }
 
   const { data: entries, isLoading } = useTimeEntries(workspaceId, {
@@ -814,43 +815,43 @@ export const TimesheetPage = () => {
             ))}
           </div>
 
-          {/* Week navigation — only in week view */}
-          {period === 'week' && (
-            <div className="flex items-center gap-1">
-              <button
-                type="button"
-                onClick={() => setWeekOffset((o) => o - 1)}
-                className="flex h-7 w-7 items-center justify-center rounded-md border border-border text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-              >
-                <CaretLeft size={14} />
-              </button>
-              <span className="px-2 text-xs font-semibold min-w-[100px] text-center">
-                {weekLabel}
-                {period === 'week' && totalMinutes > 0 && (
-                  <span className="ml-1.5 font-mono text-muted-foreground font-normal">
-                    ({formatMinutes(totalMinutes)})
-                  </span>
-                )}
-              </span>
-              <button
-                type="button"
-                onClick={() => setWeekOffset((o) => Math.min(o + 1, 0))}
-                disabled={weekOffset >= 0}
-                className="flex h-7 w-7 items-center justify-center rounded-md border border-border text-muted-foreground hover:text-foreground hover:bg-muted transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
-              >
-                <CaretRight size={14} />
-              </button>
-              {weekOffset !== 0 && (
-                <button
-                  type="button"
-                  onClick={() => setWeekOffset(0)}
-                  className="ml-1 text-[10px] font-medium text-primary hover:underline"
-                >
-                  {t`Today`}
-                </button>
+          {/* Period navigation */}
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => period === 'week' ? setWeekOffset((o) => o - 1) : setMonthOffset((o) => o - 1)}
+              className="flex h-7 w-7 items-center justify-center rounded-md border border-border text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+            >
+              <CaretLeft size={14} />
+            </button>
+            <span className="px-2 text-xs font-semibold min-w-[120px] text-center">
+              {period === 'week' ? weekLabel : (
+                monthOffset === 0 ? t`This Month` : now.add(monthOffset, 'month').format('MMM YYYY')
               )}
-            </div>
-          )}
+              {totalMinutes > 0 && (
+                <span className="ml-1.5 font-mono text-muted-foreground font-normal">
+                  ({formatMinutes(totalMinutes)})
+                </span>
+              )}
+            </span>
+            <button
+              type="button"
+              onClick={() => period === 'week' ? setWeekOffset((o) => Math.min(o + 1, 0)) : setMonthOffset((o) => Math.min(o + 1, 0))}
+              disabled={period === 'week' ? weekOffset >= 0 : monthOffset >= 0}
+              className="flex h-7 w-7 items-center justify-center rounded-md border border-border text-muted-foreground hover:text-foreground hover:bg-muted transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+            >
+              <CaretRight size={14} />
+            </button>
+            {((period === 'week' && weekOffset !== 0) || (period === 'month' && monthOffset !== 0)) && (
+              <button
+                type="button"
+                onClick={() => { setWeekOffset(0); setMonthOffset(0); }}
+                className="ml-1 text-[10px] font-medium text-primary hover:underline"
+              >
+                {t`Today`}
+              </button>
+            )}
+          </div>
 
         </div>
 
