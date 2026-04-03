@@ -104,9 +104,23 @@ export const TimesheetPage = () => {
       }
     } catch (err: any) {
       const message = err?.message || t`Failed`;
-      // Provide specific guidance for common errors (#13 network loss)
+      // Provide specific guidance for common errors
       if (message.includes('fetch') || message.includes('network') || message.includes('Network')) {
         addToast(t`Network error — please check your connection and try again`, 'error');
+      } else if (message.includes('Location permission denied') || message.includes('permission')) {
+        addToast(t`Location access required. Please enable it in browser settings and try again.`, 'error');
+      } else if (message.includes('Location unavailable') || message.includes('timed out')) {
+        addToast(t`Could not get your location. Please try again or move to an area with better GPS signal.`, 'error');
+      } else if (message.includes('already clocked in') || message.includes('Already clocked in')) {
+        addToast(t`You're already clocked in. Clock out first.`, 'error');
+      } else if (message.includes('Not clocked in')) {
+        addToast(t`You're not clocked in.`, 'error');
+      } else if (message.includes('nearest office') || message.includes('allowed radius')) {
+        addToast(message, 'error'); // Show the distance message directly
+      } else if (message.includes('wait') && message.includes('seconds')) {
+        addToast(message, 'error'); // Rate limit message
+      } else if (message.includes('limit reached')) {
+        addToast(message, 'error'); // Daily limit message
       } else {
         addToast(message, 'error');
       }
