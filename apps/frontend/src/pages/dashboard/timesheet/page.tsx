@@ -133,9 +133,18 @@ export const TimesheetPage = () => {
     }
   };
 
-  const handleExport = (exportPeriod: string) => {
-    window.open(getExportUrl(workspaceId, exportPeriod), '_blank');
-    setShowExport(false);
+  const [exportLoading, setExportLoading] = useState(false);
+  const handleExport = async (exportPeriod: string) => {
+    setExportLoading(true);
+    try {
+      window.open(getExportUrl(workspaceId, exportPeriod), '_blank');
+      addToast(t`Export started`);
+    } catch (err: any) {
+      addToast(err?.message || t`Export failed`, 'error');
+    } finally {
+      setExportLoading(false);
+      setShowExport(false);
+    }
   };
 
   const toggleDayCollapse = (date: string) => {
