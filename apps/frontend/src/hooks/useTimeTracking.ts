@@ -230,7 +230,7 @@ export function getCurrentPosition(): Promise<{ latitude: number; longitude: num
             reject(new Error('Failed to get location.'));
         }
       },
-      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 } // 15s timeout, accept 60s cached position
     );
   });
 }
