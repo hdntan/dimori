@@ -38,7 +38,7 @@ export const Sidebar = ({ setOpen }: Props) => {
   const location = useLocation();
   const { user, logout } = useAuth();
   const workspaceId = useAuthStore((s) => s.user?.workspaceId);
-  const { data: clockStatus } = useClockStatus(workspaceId);
+  const { data: clockStatus, isError: clockStatusError } = useClockStatus(workspaceId);
   const clockIn = useClockIn();
   const clockOut = useClockOut();
   const addToast = useToastStore((s) => s.addToast);
