@@ -13,6 +13,7 @@ export interface TimeEntry {
   clock_in_lng: number | null;
   clock_in_location_name: string | null;
   notes: string | null;
+  device_id: string | null;
   created_at: string;
   /** Set by clockOut when session exceeds 16h */
   _warning?: string;
@@ -45,7 +46,8 @@ export class TimeTrackingService {
     userId: string,
     latitude: number,
     longitude: number,
-    notes?: string
+    notes?: string,
+    deviceId?: string
   ): Promise<TimeEntry> {
     // Verify user is an active member of this workspace (#22 role change, #47 termination)
     const memberClient = this.supabaseService.getServiceRoleClient();
@@ -123,6 +125,7 @@ export class TimeTrackingService {
         clock_in_lng: longitude,
         clock_in_location_name: locationCheck.locationName,
         notes: notes ? notes.replace(/<[^>]*>/g, '').trim() : null, // Strip HTML tags (#31 XSS prevention)
+        device_id: deviceId || null, // (#7 buddy punching prevention — track device)
       })
       .select()
       .single();

@@ -9,6 +9,7 @@ export interface TimeEntry {
   clock_in_lng: number | null;
   clock_in_location_name: string | null;
   notes: string | null;
+  device_id: string | null;
   created_at: string;
   /** Backend may add warning metadata for long sessions */
   _warning?: 'long_session';

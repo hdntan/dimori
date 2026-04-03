@@ -37,7 +37,7 @@ export class TimeTrackingController {
     @CurrentUser() userId: string,
     @Body() dto: ClockInDto
   ) {
-    const entry = await this.timeTrackingService.clockIn(workspaceId, userId, dto.latitude, dto.longitude, dto.notes);
+    const entry = await this.timeTrackingService.clockIn(workspaceId, userId, dto.latitude, dto.longitude, dto.notes, dto.device_id);
     return { message: 'Clocked in', data: entry };
   }
 

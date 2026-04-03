@@ -15,6 +15,12 @@ export class ClockInDto {
   @IsOptional()
   @MaxLength(500)
   notes?: string;
+
+  /** Device fingerprint to detect buddy punching (#7) */
+  @IsString()
+  @IsOptional()
+  @MaxLength(128)
+  device_id?: string;
 }
 
 export class GetEntriesDto {
