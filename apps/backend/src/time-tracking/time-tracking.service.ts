@@ -476,6 +476,39 @@ export class TimeTrackingService {
   }
 
   /**
+   * Admin delete: remove an erroneous entry. Only completed entries older than 1h can be deleted.
+   * Active sessions must be force-closed first.
+   */
+  async adminDeleteEntry(workspaceId: string, entryId: string, adminUserId: string): Promise<void> {
+    await this.requireAdmin(workspaceId, adminUserId);
+
+    const client = this.supabaseService.getServiceRoleClient();
+    const { data: entry } = await client
+      .from('time_entries')
+      .select('*')
+      .eq('id', entryId)
+      .eq('workspace_id', workspaceId)
+      .single();
+
+    if (!entry) throw new NotFoundException('Entry not found.');
+    if (!entry.clock_out) throw new BadRequestException('Cannot delete an active session. Force-close it first.');
+
+    // Safety: only allow deleting entries older than 1 hour to prevent accidental deletion of recent work
+    const age = Date.now() - new Date(entry.clock_out).getTime();
+    if (age < 60 * 60 * 1000) {
+      throw new BadRequestException('Cannot delete entries less than 1 hour old. Wait before deleting.');
+    }
+
+    const { error } = await client
+      .from('time_entries')
+      .delete()
+      .eq('id', entryId)
+      .eq('workspace_id', workspaceId);
+
+    if (error) throw new Error(`Failed to delete entry: ${error.message}`);
+  }
+
+  /**
    * Admin edit: correct an entry's clock-in/out times (#34 retroactive changes).
    * Requires edit_reason for audit trail.
    */

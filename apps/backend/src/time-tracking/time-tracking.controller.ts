@@ -1,5 +1,5 @@
 import { CurrentUser } from '@backend/auth/decorators/current-user.decorator';
-import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post, Query, Res } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Post, Query, Res } from '@nestjs/common';
 import { Response } from 'express';
 import { AdminEditEntryDto, BatchForceClockOutDto, ClockInDto, ExportDto, GetEntriesDto } from './dto/time-tracking.dto';
 import { TimeTrackingService } from './time-tracking.service';
@@ -69,6 +69,17 @@ export class TimeTrackingController {
   ) {
     const entry = await this.timeTrackingService.forceClockOut(workspaceId, entryId, userId);
     return { message: 'Session force-closed', data: entry };
+  }
+
+  @Delete('entries/:entryId')
+  @HttpCode(HttpStatus.OK)
+  async adminDeleteEntry(
+    @Param('workspaceId') workspaceId: string,
+    @Param('entryId') entryId: string,
+    @CurrentUser() userId: string
+  ) {
+    await this.timeTrackingService.adminDeleteEntry(workspaceId, entryId, userId);
+    return { message: 'Entry deleted' };
   }
 
   @Post('entries/:entryId/edit')
