@@ -132,6 +132,24 @@ export class TimeTrackingService {
   async clockOut(workspaceId: string, userId: string): Promise<TimeEntry> {
     const existing = await this.getStatus(workspaceId, userId);
     if (!existing) {
+      // Check if there's a recently closed entry (within 30s) — idempotent (#25)
+      const client = this.supabaseService.getServiceRoleClient();
+      const { data: recentlyClosed } = await client
+        .from('time_entries')
+        .select('*')
+        .eq('workspace_id', workspaceId)
+        .eq('user_id', userId)
+        .not('clock_out', 'is', null)
+        .order('clock_out', { ascending: false })
+        .limit(1)
+        .single();
+
+      if (recentlyClosed) {
+        const closedAge = (Date.now() - new Date(recentlyClosed.clock_out!).getTime()) / 1000;
+        if (closedAge < 30) {
+          return recentlyClosed; // Already clocked out within 30s — idempotent
+        }
+      }
       throw new BadRequestException('Not clocked in.');
     }
 
