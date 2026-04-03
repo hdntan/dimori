@@ -58,9 +58,14 @@ export class TimeTrackingService {
       throw new BadRequestException('You are not a member of this workspace.');
     }
 
-    // Check not already clocked in
+    // Idempotent check: if already clocked in within last 30 seconds, return existing (#8 double tap)
     const existing = await this.getStatus(workspaceId, userId);
     if (existing) {
+      const clockInAge = (Date.now() - new Date(existing.clock_in).getTime()) / 1000;
+      if (clockInAge < 30) {
+        // Recent clock-in — treat as idempotent, return existing entry
+        return existing;
+      }
       throw new BadRequestException('Already clocked in. Clock out first.');
     }
 
