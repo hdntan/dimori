@@ -45,6 +45,19 @@ export class TimeTrackingService {
     longitude: number,
     notes?: string
   ): Promise<TimeEntry> {
+    // Verify user is an active member of this workspace (#22 role change, #47 termination)
+    const memberClient = this.supabaseService.getServiceRoleClient();
+    const { data: membership } = await memberClient
+      .from('workspace_members')
+      .select('role')
+      .eq('workspace_id', workspaceId)
+      .eq('user_id', userId)
+      .single();
+
+    if (!membership) {
+      throw new BadRequestException('You are not a member of this workspace.');
+    }
+
     // Check not already clocked in
     const existing = await this.getStatus(workspaceId, userId);
     if (existing) {
