@@ -18,7 +18,7 @@ import { Badge } from '@frontend/components/Badge';
 import { Button } from '@frontend/components/Button';
 import { EmptyState } from '@frontend/components/EmptyState';
 import { PageTransition } from '@frontend/components/PageTransition';
-import { useClockIn, useClockOut, useClockStatus, useTimeEntries, formatMinutes, getCurrentPosition, isCrossMidnight } from '@frontend/hooks/useTimeTracking';
+import { useClockIn, useClockOut, useClockStatus, useTimeEntries, formatMinutes, getCurrentPosition, isCrossMidnight, calculateBreakMinutes } from '@frontend/hooks/useTimeTracking';
 import { useWorkspaceMembers } from '@frontend/hooks/useWorkspace';
 import { getExportUrl } from '@frontend/services/time-tracking';
 import { cn } from '@frontend/lib/utils';
@@ -257,6 +257,7 @@ export const TimesheetPage = () => {
     const fillPct = Math.min((dayTotal / (TARGET_HOURS_PER_DAY * 60)) * 100, 100);
     const isOvertime = dayTotal > TARGET_HOURS_PER_DAY * 60;
     const overtimeMinutes = isOvertime ? dayTotal - TARGET_HOURS_PER_DAY * 60 : 0;
+    const breakMinutes = calculateBreakMinutes(dayEntries);
 
     return (
       <div key={date}>
@@ -299,6 +300,11 @@ export const TimesheetPage = () => {
             </p>
             <p className="text-[10px] text-muted-foreground">
               {dayEntries.length} {dayEntries.length === 1 ? t`entry` : t`entries`}
+              {breakMinutes > 0 && (
+                <span className="ml-1 text-muted-foreground/50" title={t`Break time between entries`}>
+                  {formatMinutes(breakMinutes)} {t`break`}
+                </span>
+              )}
               {dayEntries.length >= 3 && (
                 <span className="ml-1 text-amber-400" title={t`Multiple shifts detected`}>
                   ({t`split shifts`})
