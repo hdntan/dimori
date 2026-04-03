@@ -13,6 +13,8 @@ export interface TimeEntry {
   created_at: string;
   /** Backend may add warning metadata for long sessions */
   _warning?: 'long_session';
+  /** Raw duration in seconds before rounding to minutes (#43 rounding transparency) */
+  _raw_duration_seconds?: number;
 }
 
 export interface OfficeLocation {

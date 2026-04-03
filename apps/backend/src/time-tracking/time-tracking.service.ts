@@ -17,6 +17,8 @@ export interface TimeEntry {
   created_at: string;
   /** Set by clockOut when session exceeds 16h */
   _warning?: string;
+  /** Raw duration in seconds before rounding to minutes (#43 rounding transparency) */
+  _raw_duration_seconds?: number;
 }
 
 @Injectable()
@@ -203,6 +205,10 @@ export class TimeTrackingService {
       .single();
 
     if (error) throw new Error(`Failed to clock out: ${error.message}`);
+
+    // Attach raw seconds so FE can show rounding transparency (#43)
+    const rawSeconds = Math.max(0, Math.round((now.getTime() - clockInTime.getTime()) / 1000));
+    data._raw_duration_seconds = rawSeconds;
 
     // Flag abnormally long sessions for admin review
     if (durationMinutes > 16 * 60) {
