@@ -77,6 +77,30 @@ export async function forceClockOut(
   return apiClient.post(`/workspaces/${workspaceId}/time-tracking/force-clock-out/${entryId}`);
 }
 
+export async function batchForceClockOut(
+  apiClient: ApiClient,
+  workspaceId: string,
+  entryIds: string[]
+): Promise<ApiResponse<{ data: { closed: number; failed: number } }>> {
+  return apiClient.post(`/workspaces/${workspaceId}/time-tracking/batch-force-clock-out`, { entryIds });
+}
+
+export async function adminEditEntry(
+  apiClient: ApiClient,
+  workspaceId: string,
+  entryId: string,
+  data: { clock_in?: string; clock_out?: string; notes?: string; edit_reason?: string }
+): Promise<ApiResponse<{ data: TimeEntry }>> {
+  return apiClient.post(`/workspaces/${workspaceId}/time-tracking/entries/${entryId}/edit`, data);
+}
+
+export async function getInconsistentEntries(
+  apiClient: ApiClient,
+  workspaceId: string
+): Promise<ApiResponse<{ data: TimeEntry[] }>> {
+  return apiClient.get(`/workspaces/${workspaceId}/time-tracking/inconsistent-entries`);
+}
+
 export function getExportUrl(workspaceId: string, period: string): string {
   return `/api/workspaces/${workspaceId}/time-tracking/export?period=${period}`;
 }
