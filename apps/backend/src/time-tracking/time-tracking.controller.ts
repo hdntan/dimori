@@ -96,13 +96,19 @@ export class TimeTrackingController {
         targetUserId = query.userId;
       }
     }
+    const limit = query.limit ?? 500;
     const entries = await this.timeTrackingService.getEntries(
       workspaceId,
       targetUserId,
       query.from,
-      query.to
+      query.to,
+      limit
     );
-    return { message: 'Entries retrieved', data: entries };
+    return {
+      message: 'Entries retrieved',
+      data: entries,
+      meta: { count: entries.length, limit, truncated: entries.length >= limit },
+    };
   }
 
   @Get('export')
