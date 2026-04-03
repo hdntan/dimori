@@ -178,7 +178,13 @@ export const TimesheetPage = () => {
         const activeDays = new Set(memberEntries.map((e) => dayjs(e.clock_in).format('YYYY-MM-DD'))).size;
         const isWorking = memberEntries.some((e) => !e.clock_out);
         const lastEntry = memberEntries[0]; // already sorted desc
-        return { ...m, totalMins, activeDays, isWorking, lastEntry };
+        // Flag members with abnormally long active sessions (#2 forgot clock-out)
+        const activeEntry = memberEntries.find((e) => !e.clock_out);
+        const activeMinutes = activeEntry
+          ? Math.round((Date.now() - new Date(activeEntry.clock_in).getTime()) / 60000)
+          : 0;
+        const hasLongSession = activeMinutes > 16 * 60;
+        return { ...m, totalMins, activeDays, isWorking, lastEntry, hasLongSession };
       }).sort((a, b) => b.totalMins - a.totalMins)
     : null;
 
@@ -663,7 +669,12 @@ export const TimesheetPage = () => {
 
                       {/* Status */}
                       <div className="w-20 flex justify-end">
-                        {m.isWorking ? (
+                        {m.isWorking && m.hasLongSession ? (
+                          <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-md" title={t`Session over 16 hours — may have forgotten to clock out`}>
+                            <span className="h-1.5 w-1.5 rounded-full bg-amber-400 animate-pulse" />
+                            {t`Long`}
+                          </span>
+                        ) : m.isWorking ? (
                           <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-md">
                             <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
                             {t`Working`}
