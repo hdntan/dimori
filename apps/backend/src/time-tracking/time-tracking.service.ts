@@ -123,6 +123,27 @@ export class TimeTrackingService {
       }
     }
 
+    // Weekly hour limit: warn if approaching 60h/week (labor law compliance)
+    const weekStart = new Date(todayUTC0);
+    weekStart.setUTCDate(weekStart.getUTCDate() - weekStart.getUTCDay() + 1); // Monday
+    if (weekStart > todayUTC0) weekStart.setUTCDate(weekStart.getUTCDate() - 7);
+    const { data: weekEntries } = await this.supabaseService.getServiceRoleClient()
+      .from('time_entries')
+      .select('duration_minutes')
+      .eq('workspace_id', workspaceId)
+      .eq('user_id', userId)
+      .gte('clock_in', weekStart.toISOString())
+      .not('clock_out', 'is', null);
+
+    const weekMinutes = (weekEntries || []).reduce(
+      (sum: number, e: { duration_minutes: number | null }) => sum + (e.duration_minutes || 0), 0
+    );
+    if (weekMinutes >= 60 * 60) {
+      throw new BadRequestException(
+        'Weekly hour limit (60h) reached. Please contact your admin for approval to work additional hours.'
+      );
+    }
+
     // Leave calendar cross-reference (#44): check if user has approved leave today
     const { data: leaveToday } = await this.supabaseService.getServiceRoleClient()
       .from('leave_requests')
