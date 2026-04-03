@@ -29,6 +29,12 @@ export class GetEntriesDto {
   @IsString()
   @IsOptional()
   userId?: string;
+
+  @IsNumber()
+  @IsOptional()
+  @Min(1)
+  @Max(1000)
+  limit?: number;
 }
 
 export class ExportDto {

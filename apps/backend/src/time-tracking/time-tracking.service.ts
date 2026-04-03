@@ -154,7 +154,8 @@ export class TimeTrackingService {
     workspaceId: string,
     userId: string | 'all',
     from?: string,
-    to?: string
+    to?: string,
+    maxResults = 500
   ): Promise<TimeEntry[]> {
     const client = this.supabaseService.getServiceRoleClient();
 
@@ -174,7 +175,7 @@ export class TimeTrackingService {
       query = query.lte('clock_in', to);
     }
 
-    const { data, error } = await query.limit(500);
+    const { data, error } = await query.limit(Math.min(maxResults, 1000));
     if (error) throw new Error(`Failed to fetch time entries: ${error.message}`);
     return data || [];
   }
