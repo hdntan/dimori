@@ -370,7 +370,12 @@ export const TimesheetPage = () => {
                         )}
                       </div>
                       {entry.duration_minutes != null ? (
-                        <span className="font-mono text-sm font-bold tabular-nums">{formatMinutes(entry.duration_minutes)}</span>
+                        <span className={cn(
+                          'font-mono text-sm font-bold tabular-nums',
+                          entry.duration_minutes > 16 * 60 && 'text-amber-400' // Flag long sessions (#2)
+                        )}>
+                          {formatMinutes(entry.duration_minutes)}
+                        </span>
                       ) : (
                         <Badge variant="success" className="text-[10px] px-2 py-0.5 font-semibold">{t`Live`}</Badge>
                       )}
