@@ -219,6 +219,8 @@ export const TimesheetPage = () => {
     const dayTotal = getDayMinutes(dayEntries);
     const isCollapsed = collapsedDays.has(date);
     const fillPct = Math.min((dayTotal / (TARGET_HOURS_PER_DAY * 60)) * 100, 100);
+    const isOvertime = dayTotal > TARGET_HOURS_PER_DAY * 60;
+    const overtimeMinutes = isOvertime ? dayTotal - TARGET_HOURS_PER_DAY * 60 : 0;
 
     return (
       <div key={date}>
@@ -251,7 +253,14 @@ export const TimesheetPage = () => {
             </div>
           </div>
           <div className="text-right shrink-0">
-            <p className="font-mono text-sm font-bold tabular-nums">{formatMinutes(dayTotal)}</p>
+            <p className="font-mono text-sm font-bold tabular-nums">
+              {formatMinutes(dayTotal)}
+              {isOvertime && (
+                <span className="ml-1 text-[10px] font-semibold text-amber-400">
+                  +{formatMinutes(overtimeMinutes)} OT
+                </span>
+              )}
+            </p>
             <p className="text-[10px] text-muted-foreground">
               {dayEntries.length} {dayEntries.length === 1 ? t`entry` : t`entries`}
               {dayEntries.length >= 3 && (
