@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { t } from '@lingui/macro';
 import { CalendarBlank, CaretDown, CaretLeft, CaretRight, Clock, Download, Play, Stop, Timer, TrendUp, User } from '@phosphor-icons/react';
@@ -69,6 +69,19 @@ export const TimesheetPage = () => {
 
   const isClockedIn = !!clockStatus?.currentEntry;
   const isLongSession = isClockedIn && clockStatus?.todayMinutes && clockStatus.todayMinutes > 16 * 60;
+
+  // Keyboard shortcut: Shift+C to toggle clock-in/out (members only)
+  useEffect(() => {
+    if (isAdmin) return;
+    const handler = (e: KeyboardEvent) => {
+      if (e.shiftKey && e.key === 'C' && !e.ctrlKey && !e.metaKey) {
+        e.preventDefault();
+        handleClockToggle();
+      }
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  });
 
   if (!workspaceId) {
     return (
