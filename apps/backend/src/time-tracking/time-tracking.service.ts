@@ -132,13 +132,14 @@ export class TimeTrackingService {
   }
 
   async getTodayTotal(workspaceId: string, userId: string): Promise<number> {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+    // Use UTC midnight to ensure consistent behavior regardless of server timezone
+    const now = new Date();
+    const todayUTC = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
 
     const entries = await this.getEntries(
       workspaceId,
       userId,
-      today.toISOString()
+      todayUTC.toISOString()
     );
 
     let totalMinutes = 0;
