@@ -22,8 +22,9 @@ export function useClockStatus(workspaceId: string | undefined) {
       return (result.data as any)?.data as ClockStatus;
     },
     enabled: !!workspaceId,
-    refetchInterval: 60_000, // refresh every minute for live timer
-    staleTime: 30_000,
+    refetchInterval: 30_000, // refresh every 30s for more responsive timer (#2 stale detection)
+    staleTime: 15_000,
+    retry: 2, // Retry on transient failures (#23)
   });
 }
 
