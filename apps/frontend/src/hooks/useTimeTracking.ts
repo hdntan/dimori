@@ -41,6 +41,8 @@ export function useClockIn() {
       queryClient.invalidateQueries({ queryKey: timeTrackingKeys.status(variables.workspaceId) });
       queryClient.invalidateQueries({ queryKey: timeTrackingKeys.all });
     },
+    retry: 1, // One retry for network resilience (#13)
+    retryDelay: 2000,
   });
 }
 
