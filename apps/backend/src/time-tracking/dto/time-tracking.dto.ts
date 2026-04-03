@@ -1,4 +1,4 @@
-import { IsIn, IsNumber, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
+import { IsIn, IsISO8601, IsNumber, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
 
 export class ClockInDto {
   @IsNumber()
@@ -24,11 +24,11 @@ export class ClockInDto {
 }
 
 export class GetEntriesDto {
-  @IsString()
+  @IsISO8601()
   @IsOptional()
   from?: string;
 
-  @IsString()
+  @IsISO8601()
   @IsOptional()
   to?: string;
 
