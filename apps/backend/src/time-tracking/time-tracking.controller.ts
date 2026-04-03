@@ -129,7 +129,9 @@ export class TimeTrackingController {
       })
       .join('\n');
 
-    const csv = header + rows;
+    // BOM prefix for Excel UTF-8 compatibility (#26 export edge case)
+    const bom = '\uFEFF';
+    const csv = bom + header + rows;
 
     const periodLabel = query.period === '6month' ? '6-months' : query.period === 'year' ? '12-months' : 'monthly';
     const filename = `timesheet-${periodLabel}-${new Date().toISOString().slice(0, 10)}.csv`;
