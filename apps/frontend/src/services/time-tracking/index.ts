@@ -79,3 +79,31 @@ export async function forceClockOut(
 export function getExportUrl(workspaceId: string, period: string): string {
   return `/api/workspaces/${workspaceId}/time-tracking/export?period=${period}`;
 }
+
+/**
+ * Download export CSV via authenticated API client (#26 auth export).
+ * Creates a blob URL and triggers browser download.
+ */
+export async function downloadExport(
+  apiClient: ApiClient,
+  workspaceId: string,
+  period: string
+): Promise<void> {
+  const result = await apiClient.get(`/workspaces/${workspaceId}/time-tracking/export?period=${period}`);
+  if (result.error) throw result.error;
+
+  // For CSV download, the legacy getExportUrl approach uses window.open
+  // which may not include auth headers. This authenticated version is safer.
+  const blob = new Blob([result.data as any], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const periodLabel = period === '6month' ? '6-months' : period === 'year' ? '12-months' : 'monthly';
+  const filename = `timesheet-${periodLabel}-${new Date().toISOString().slice(0, 10)}.csv`;
+
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
