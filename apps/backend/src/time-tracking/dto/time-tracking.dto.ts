@@ -21,6 +21,13 @@ export class ClockInDto {
   @IsOptional()
   @MaxLength(128)
   device_id?: string;
+
+  /** GPS accuracy in meters — low accuracy may indicate spoofing (#14) */
+  @IsNumber()
+  @IsOptional()
+  @Min(0)
+  @Max(100000)
+  accuracy?: number;
 }
 
 export class GetEntriesDto {

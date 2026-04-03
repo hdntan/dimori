@@ -62,7 +62,8 @@ export class TimeTrackingService {
     latitude: number,
     longitude: number,
     notes?: string,
-    deviceId?: string
+    deviceId?: string,
+    accuracy?: number
   ): Promise<TimeEntry> {
     // Verify user is an active member of this workspace (#22 role change, #47 termination)
     const memberClient = this.supabaseService.getServiceRoleClient();
@@ -120,6 +121,13 @@ export class TimeTrackingService {
           `Please wait ${Math.ceil(60 - secondsSince)} seconds before clocking in again.`
         );
       }
+    }
+
+    // GPS accuracy guard: reject if accuracy is extremely poor (#14 biometric fallback)
+    if (accuracy != null && accuracy > 5000) {
+      throw new BadRequestException(
+        'GPS accuracy is too low (>5km). Please move to an area with better signal or enable Wi-Fi for improved accuracy.'
+      );
     }
 
     // Bot detection: check if last 5 clock-ins have identical coordinates (#29)
