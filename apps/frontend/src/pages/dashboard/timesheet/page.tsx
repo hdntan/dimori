@@ -18,7 +18,7 @@ import { Badge } from '@frontend/components/Badge';
 import { Button } from '@frontend/components/Button';
 import { EmptyState } from '@frontend/components/EmptyState';
 import { PageTransition } from '@frontend/components/PageTransition';
-import { useClockIn, useClockOut, useClockStatus, useTimeEntries, formatMinutes, getCurrentPosition, isCrossMidnight, calculateBreakMinutes } from '@frontend/hooks/useTimeTracking';
+import { useClockIn, useClockOut, useClockStatus, useTimeEntries, useStaleSessions, formatMinutes, getCurrentPosition, isCrossMidnight, calculateBreakMinutes } from '@frontend/hooks/useTimeTracking';
 import { useWorkspaceMembers } from '@frontend/hooks/useWorkspace';
 import { getExportUrl } from '@frontend/services/time-tracking';
 import { cn } from '@frontend/lib/utils';
@@ -47,6 +47,8 @@ export const TimesheetPage = () => {
   const clockIn = useClockIn();
   const clockOut = useClockOut();
   const { data: members } = useWorkspaceMembers(isAdmin ? workspaceId : undefined);
+  const { data: staleSessions } = useStaleSessions(isAdmin ? workspaceId : undefined, isAdmin);
+  const staleCount = staleSessions?.length ?? 0;
 
   // Compute date range
   const now = dayjs();
@@ -414,6 +416,16 @@ export const TimesheetPage = () => {
             <Clock size={14} weight="bold" className="text-amber-400 shrink-0" />
             <span className="text-xs text-amber-300">
               {t`Your device clock differs from the server by`} {Math.round(clockDriftMinutes)} {t`minutes. Times shown may be inaccurate.`}
+            </span>
+          </div>
+        )}
+
+        {/* Stale sessions alert — admin only */}
+        {isAdmin && staleCount > 0 && (
+          <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-500/20 bg-red-500/5 px-4 py-2.5">
+            <Timer size={14} weight="bold" className="text-red-400 shrink-0" />
+            <span className="text-xs font-semibold text-red-300">
+              {staleCount} {staleCount === 1 ? t`stale session` : t`stale sessions`} {t`detected (open > 24h)`}
             </span>
           </div>
         )}
