@@ -13,9 +13,10 @@ export async function clockIn(
   workspaceId: string,
   latitude: number,
   longitude: number,
-  notes?: string
+  notes?: string,
+  accuracy?: number
 ): Promise<ApiResponse<{ data: TimeEntry }>> {
-  return apiClient.post(`/workspaces/${workspaceId}/time-tracking/clock-in`, { latitude, longitude, notes });
+  return apiClient.post(`/workspaces/${workspaceId}/time-tracking/clock-in`, { latitude, longitude, notes, accuracy });
 }
 
 // Office locations

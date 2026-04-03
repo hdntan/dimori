@@ -117,7 +117,7 @@ export const TimesheetPage = () => {
         setGpsLoading(true);
         try {
           const pos = await getCurrentPosition();
-          const clockedInEntry = await clockIn.mutateAsync({ workspaceId, latitude: pos.latitude, longitude: pos.longitude, notes: clockInNote || undefined });
+          const clockedInEntry = await clockIn.mutateAsync({ workspaceId, latitude: pos.latitude, longitude: pos.longitude, notes: clockInNote || undefined, accuracy: pos.accuracy });
           setClockInNote('');
           const locationMsg = clockedInEntry?.clock_in_location_name
             ? ` at ${clockedInEntry.clock_in_location_name}`

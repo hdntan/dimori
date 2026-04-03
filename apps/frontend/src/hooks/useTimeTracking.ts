@@ -33,8 +33,8 @@ export function useClockIn() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (data: { workspaceId: string; latitude: number; longitude: number; notes?: string }) => {
-      const result = await timeApi.clockIn(apiClient, data.workspaceId, data.latitude, data.longitude, data.notes);
+    mutationFn: async (data: { workspaceId: string; latitude: number; longitude: number; notes?: string; accuracy?: number }) => {
+      const result = await timeApi.clockIn(apiClient, data.workspaceId, data.latitude, data.longitude, data.notes, data.accuracy);
       if (result.error) throw result.error;
       return (result.data as any)?.data as TimeEntry;
     },
