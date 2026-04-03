@@ -105,6 +105,15 @@ export class TimeTrackingController {
     return { message: `Batch complete: ${result.closed} closed, ${result.failed} failed`, data: result };
   }
 
+  @Get('summary')
+  async getWorkspaceSummary(
+    @Param('workspaceId') workspaceId: string,
+    @CurrentUser() userId: string
+  ) {
+    const summary = await this.timeTrackingService.getWorkspaceSummary(workspaceId, userId);
+    return { message: 'Summary retrieved', data: summary };
+  }
+
   @Get('inconsistent-entries')
   async getInconsistentEntries(
     @Param('workspaceId') workspaceId: string,

@@ -597,6 +597,71 @@ export class TimeTrackingService {
     });
   }
 
+  /**
+   * Get workspace-level summary stats for admin dashboards.
+   * Returns aggregate metrics: active sessions, today's total, week total.
+   */
+  async getWorkspaceSummary(workspaceId: string, adminUserId: string): Promise<{
+    activeSessionCount: number;
+    todayTotalMinutes: number;
+    weekTotalMinutes: number;
+    memberCount: number;
+  }> {
+    await this.requireAdmin(workspaceId, adminUserId);
+
+    const client = this.supabaseService.getServiceRoleClient();
+
+    // Active sessions
+    const { count: activeCount } = await client
+      .from('time_entries')
+      .select('*', { count: 'exact', head: true })
+      .eq('workspace_id', workspaceId)
+      .is('clock_out', null);
+
+    // Today's total
+    const now = new Date();
+    const todayUTC = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+    const { data: todayEntries } = await client
+      .from('time_entries')
+      .select('duration_minutes')
+      .eq('workspace_id', workspaceId)
+      .gte('clock_in', todayUTC.toISOString())
+      .not('clock_out', 'is', null);
+
+    const todayTotal = (todayEntries || []).reduce(
+      (sum: number, e: { duration_minutes: number | null }) => sum + (e.duration_minutes || 0), 0
+    );
+
+    // Week total
+    const weekStart = new Date(todayUTC);
+    weekStart.setUTCDate(weekStart.getUTCDate() - weekStart.getUTCDay() + 1);
+    if (weekStart > todayUTC) weekStart.setUTCDate(weekStart.getUTCDate() - 7);
+    const { data: weekEntries } = await client
+      .from('time_entries')
+      .select('duration_minutes')
+      .eq('workspace_id', workspaceId)
+      .gte('clock_in', weekStart.toISOString())
+      .not('clock_out', 'is', null);
+
+    const weekTotal = (weekEntries || []).reduce(
+      (sum: number, e: { duration_minutes: number | null }) => sum + (e.duration_minutes || 0), 0
+    );
+
+    // Member count
+    const { count: memberCount } = await client
+      .from('workspace_members')
+      .select('*', { count: 'exact', head: true })
+      .eq('workspace_id', workspaceId)
+      .eq('role', 'MEMBER');
+
+    return {
+      activeSessionCount: activeCount || 0,
+      todayTotalMinutes: todayTotal,
+      weekTotalMinutes: weekTotal,
+      memberCount: memberCount || 0,
+    };
+  }
+
   async getExportData(
     workspaceId: string,
     period: string
