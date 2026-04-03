@@ -527,10 +527,10 @@ export const TimesheetPage = () => {
             )}
             {isAdmin && (
               <div className="relative">
-                <Button variant="outline" size="sm" className="gap-1.5 text-xs" onClick={() => setShowExport(!showExport)}>
-                  <Download size={12} />
-                  {t`Export`}
-                  <CaretDown size={10} className="opacity-50" />
+                <Button variant="outline" size="sm" className="gap-1.5 text-xs" onClick={() => setShowExport(!showExport)} disabled={exportLoading}>
+                  <Download size={12} className={exportLoading ? 'animate-pulse' : ''} />
+                  {exportLoading ? t`Exporting...` : t`Export`}
+                  {!exportLoading && <CaretDown size={10} className="opacity-50" />}
                 </Button>
                 {showExport && (
                   <motion.div
