@@ -336,7 +336,8 @@ export class TimeTrackingService {
         break;
     }
 
-    const entries = await this.getEntries(workspaceId, 'all', from.toISOString());
+    // Cap export to 5000 entries to prevent OOM on large datasets (#40)
+    const entries = await this.getEntries(workspaceId, 'all', from.toISOString(), undefined, 5000);
 
     // Get member info
     const client = this.supabaseService.getServiceRoleClient();
