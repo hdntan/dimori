@@ -103,6 +103,7 @@ export const TimesheetPage = () => {
   const [lastToggleTime, setLastToggleTime] = useState(0);
   const [clockInNote, setClockInNote] = useState('');
   const [lastGpsAccuracy, setLastGpsAccuracy] = useState<number | null>(null);
+  const [showClockOutConfirm, setShowClockOutConfirm] = useState(false);
 
   const handleClockToggle = async () => {
     // Debounce: prevent double-tap within 2 seconds (#8 double clock-in)
@@ -453,15 +454,36 @@ export const TimesheetPage = () => {
                     )}
                   </p>
                 </div>
-                <Button
-                  size="sm"
-                  onClick={handleClockToggle}
-                  disabled={clockOut.isPending}
-                  className="bg-emerald-500 hover:bg-emerald-600 text-white gap-1.5 shrink-0"
-                >
-                  <Stop size={12} weight="fill" />
-                  {clockOut.isPending ? '...' : t`Clock Out`}
-                </Button>
+                {showClockOutConfirm ? (
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <Button
+                      size="sm"
+                      onClick={() => { setShowClockOutConfirm(false); handleClockToggle(); }}
+                      disabled={clockOut.isPending}
+                      className="bg-red-500 hover:bg-red-600 text-white text-xs px-2"
+                    >
+                      {clockOut.isPending ? '...' : t`Confirm`}
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => setShowClockOutConfirm(false)}
+                      className="text-xs px-2"
+                    >
+                      {t`Cancel`}
+                    </Button>
+                  </div>
+                ) : (
+                  <Button
+                    size="sm"
+                    onClick={() => setShowClockOutConfirm(true)}
+                    disabled={clockOut.isPending}
+                    className="bg-emerald-500 hover:bg-emerald-600 text-white gap-1.5 shrink-0"
+                  >
+                    <Stop size={12} weight="fill" />
+                    {t`Clock Out`}
+                  </Button>
+                )}
               </div>
             </motion.div>
           )}
