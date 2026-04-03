@@ -200,6 +200,16 @@ export function useDeleteOfficeLocation() {
 }
 
 /**
+ * Check if a date range spans a DST transition (#5/#6 DST awareness).
+ * Returns true if the UTC offset differs between start and end of period.
+ */
+export function spansDSTTransition(start: string, end: string): boolean {
+  const startOffset = new Date(start).getTimezoneOffset();
+  const endOffset = new Date(end).getTimezoneOffset();
+  return startOffset !== endOffset;
+}
+
+/**
  * Get current GPS position. Returns a promise with coordinates.
  */
 export function getCurrentPosition(): Promise<{ latitude: number; longitude: number; accuracy?: number }> {
