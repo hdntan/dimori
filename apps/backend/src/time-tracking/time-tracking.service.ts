@@ -339,6 +339,7 @@ export class TimeTrackingService {
     const clockInTime = new Date(entry.clock_in);
     const durationMinutes = Math.max(0, Math.round((now.getTime() - clockInTime.getTime()) / 60000));
 
+    // Use optimistic lock: only update if still open (#37 concurrent admin conflict)
     const { data, error } = await client
       .from('time_entries')
       .update({
@@ -347,10 +348,14 @@ export class TimeTrackingService {
         notes: entry.notes ? `${entry.notes} [auto-closed by admin]` : '[auto-closed by admin]',
       })
       .eq('id', entryId)
+      .is('clock_out', null) // Prevent concurrent admin edits
       .select()
       .single();
 
     if (error) throw new Error(`Failed to force clock out: ${error.message}`);
+    if (!data) {
+      throw new BadRequestException('Session was already closed by another admin or the user.');
+    }
     return data;
   }
 
