@@ -716,6 +716,13 @@ export const TimesheetPage = () => {
                         {m.activeDays}d
                       </span>
 
+                      {/* Last activity */}
+                      {m.lastEntry && !m.isWorking && (
+                        <span className="w-20 text-right text-[10px] text-muted-foreground/50 tabular-nums hidden lg:block" title={dayjs(m.lastEntry.clock_out || m.lastEntry.clock_in).format('YYYY-MM-DD HH:mm')}>
+                          {dayjs(m.lastEntry.clock_out || m.lastEntry.clock_in).fromNow()}
+                        </span>
+                      )}
+
                       {/* Status */}
                       <div className="w-20 flex justify-end">
                         {m.isWorking && m.hasLongSession ? (
