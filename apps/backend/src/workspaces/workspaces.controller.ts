@@ -37,9 +37,15 @@ export class WorkspacesController {
   @Put(':id')
   async updateWorkspace(
     @AuthToken() token: string,
+    @CurrentUser() userId: string,
     @Param('id') id: string,
     @Body() body: { name: string }
   ) {
+    // Only OWNER/ADMIN can update workspace (QA Bug #4: MEMBER got 500 instead of 403)
+    const role = await this.workspacesService.getUserWorkspaceRole(userId, id);
+    if (role !== 'OWNER' && role !== 'ADMIN') {
+      throw new ForbiddenException('Only workspace owners and admins can update workspace settings.');
+    }
     const workspace = await this.workspacesService.updateWorkspace(token, id, body);
     return { message: 'Workspace updated', data: workspace };
   }
