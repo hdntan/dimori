@@ -271,8 +271,11 @@ export class TimeTrackingController {
     const bom = '\uFEFF';
     const csv = bom + header + rows + (summaryRows ? '\n' + summaryRows : '');
 
-    const periodLabel = query.period === '6month' ? '6-months' : query.period === 'year' ? '12-months' : 'monthly';
-    const filename = `timesheet-${periodLabel}-${new Date().toISOString().slice(0, 10)}.csv`;
+    const allowedPeriods: Record<string, string> = { '6month': '6-months', year: '12-months', month: 'monthly' };
+    const periodLabel = allowedPeriods[query.period] || 'monthly';
+    const dateStr = new Date().toISOString().slice(0, 10);
+    // Sanitize filename components to prevent header injection
+    const filename = `timesheet-${periodLabel}-${dateStr}.csv`.replace(/[^a-zA-Z0-9._-]/g, '');
 
     res.setHeader('Content-Type', 'text/csv');
     res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
