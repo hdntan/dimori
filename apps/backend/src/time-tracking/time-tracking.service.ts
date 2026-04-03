@@ -563,7 +563,8 @@ export class TimeTrackingService {
       ? Math.max(0, Math.round((new Date(newClockOut).getTime() - new Date(newClockIn).getTime()) / 60000))
       : null;
 
-    const auditNote = `[edited by admin: ${updates.edit_reason}]`;
+    const sanitizedReason = updates.edit_reason.replace(/<[^>]*>/g, '').trim().slice(0, 200);
+    const auditNote = `[edited by admin: ${sanitizedReason}]`;
     const existingNotes = updates.notes ?? entry.notes ?? '';
     const finalNotes = existingNotes ? `${existingNotes} ${auditNote}` : auditNote;
 
