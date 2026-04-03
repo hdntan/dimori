@@ -30,6 +30,10 @@ export interface OfficeLocation {
 export interface ClockStatus {
   currentEntry: TimeEntry | null;
   todayMinutes: number;
+  /** Server timestamp for clock drift detection */
+  serverTime?: string;
+  /** Elapsed minutes for active session (server-calculated) */
+  elapsedMinutes?: number;
 }
 
 /** Stale session — an open entry older than threshold (admin view) */
