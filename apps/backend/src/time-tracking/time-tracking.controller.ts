@@ -277,8 +277,10 @@ export class TimeTrackingController {
     // Sanitize filename components to prevent header injection
     const filename = `timesheet-${periodLabel}-${dateStr}.csv`.replace(/[^a-zA-Z0-9._-]/g, '');
 
-    res.setHeader('Content-Type', 'text/csv');
+    const csvBuffer = Buffer.from(csv, 'utf-8');
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Length', csvBuffer.length);
     res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
-    res.send(csv);
+    res.send(csvBuffer);
   }
 }
