@@ -10,6 +10,8 @@ export interface TimeEntry {
   clock_in_location_name: string | null;
   notes: string | null;
   created_at: string;
+  /** Backend may add warning metadata for long sessions */
+  _warning?: 'long_session';
 }
 
 export interface OfficeLocation {
@@ -25,4 +27,9 @@ export interface OfficeLocation {
 export interface ClockStatus {
   currentEntry: TimeEntry | null;
   todayMinutes: number;
+}
+
+/** Stale session — an open entry older than threshold (admin view) */
+export interface StaleSession extends TimeEntry {
+  elapsed_hours: number;
 }
