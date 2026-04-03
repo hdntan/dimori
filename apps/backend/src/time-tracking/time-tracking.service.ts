@@ -107,6 +107,28 @@ export class TimeTrackingService {
       }
     }
 
+    // Bot detection: check if last 5 clock-ins have identical coordinates (#29)
+    const { data: recentClockIns } = await this.supabaseService.getServiceRoleClient()
+      .from('time_entries')
+      .select('clock_in_lat, clock_in_lng')
+      .eq('workspace_id', workspaceId)
+      .eq('user_id', userId)
+      .order('clock_in', { ascending: false })
+      .limit(5);
+
+    if (recentClockIns && recentClockIns.length >= 5) {
+      const allIdentical = recentClockIns.every(
+        (e: { clock_in_lat: number | null; clock_in_lng: number | null }) =>
+          e.clock_in_lat === latitude && e.clock_in_lng === longitude
+      );
+      if (allIdentical) {
+        // Exact same coords 5+ times in a row is suspicious — likely spoofed
+        throw new BadRequestException(
+          'Suspicious location pattern detected. Please ensure you are using genuine GPS.'
+        );
+      }
+    }
+
     // Verify location against office locations
     const locationCheck = await this.officeLocationsService.verifyLocation(workspaceId, latitude, longitude);
     if (!locationCheck.matched) {
