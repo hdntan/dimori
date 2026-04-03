@@ -445,6 +445,12 @@ export const TimesheetPage = () => {
                     <span className="mx-2 text-emerald-400/30">|</span>
                     <span className="font-mono font-bold text-emerald-300">{formatMinutes(clockStatus.todayMinutes)}</span>
                     <span className="ml-1">{t`today`}</span>
+                    {clockStatus.currentEntry.clock_in_location_name && (
+                      <>
+                        <span className="mx-2 text-emerald-400/30">|</span>
+                        <span className="text-emerald-400/60">{clockStatus.currentEntry.clock_in_location_name}</span>
+                      </>
+                    )}
                   </p>
                 </div>
                 <Button
