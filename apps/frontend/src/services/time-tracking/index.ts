@@ -61,6 +61,21 @@ export async function getTimeEntries(
   return apiClient.get(`/workspaces/${workspaceId}/time-tracking/entries?${qs.toString()}`);
 }
 
+export async function getStaleSessions(
+  apiClient: ApiClient,
+  workspaceId: string
+): Promise<ApiResponse<{ data: TimeEntry[] }>> {
+  return apiClient.get(`/workspaces/${workspaceId}/time-tracking/stale-sessions`);
+}
+
+export async function forceClockOut(
+  apiClient: ApiClient,
+  workspaceId: string,
+  entryId: string
+): Promise<ApiResponse<{ data: TimeEntry }>> {
+  return apiClient.post(`/workspaces/${workspaceId}/time-tracking/force-clock-out/${entryId}`);
+}
+
 export function getExportUrl(workspaceId: string, period: string): string {
   return `/api/workspaces/${workspaceId}/time-tracking/export?period=${period}`;
 }

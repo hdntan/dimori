@@ -97,6 +97,36 @@ export function isCrossMidnight(entry: { clock_in: string; clock_out: string | n
   return inDate !== outDate;
 }
 
+// Stale sessions (admin)
+export function useStaleSessions(workspaceId: string | undefined, enabled = false) {
+  const apiClient = useApiClient();
+  return useQuery({
+    queryKey: [...timeTrackingKeys.all, 'stale', workspaceId] as const,
+    queryFn: async () => {
+      const result = await timeApi.getStaleSessions(apiClient, workspaceId!);
+      if (result.error) throw result.error;
+      return (result.data as any)?.data as ClockStatus['currentEntry'][];
+    },
+    enabled: !!workspaceId && enabled,
+    staleTime: 60_000,
+  });
+}
+
+export function useForceClockOut() {
+  const apiClient = useApiClient();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (data: { workspaceId: string; entryId: string }) => {
+      const result = await timeApi.forceClockOut(apiClient, data.workspaceId, data.entryId);
+      if (result.error) throw result.error;
+      return (result.data as any)?.data as TimeEntry;
+    },
+    onSuccess: (_data, variables) => {
+      queryClient.invalidateQueries({ queryKey: timeTrackingKeys.all });
+    },
+  });
+}
+
 // Office locations
 export const officeLocationKeys = {
   all: ['office-locations'] as const,
