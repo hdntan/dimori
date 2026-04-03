@@ -824,7 +824,14 @@ export const TimesheetPage = () => {
               >
                 <CaretLeft size={14} />
               </button>
-              <span className="px-2 text-xs font-semibold min-w-[100px] text-center">{weekLabel}</span>
+              <span className="px-2 text-xs font-semibold min-w-[100px] text-center">
+                {weekLabel}
+                {period === 'week' && totalMinutes > 0 && (
+                  <span className="ml-1.5 font-mono text-muted-foreground font-normal">
+                    ({formatMinutes(totalMinutes)})
+                  </span>
+                )}
+              </span>
               <button
                 type="button"
                 onClick={() => setWeekOffset((o) => Math.min(o + 1, 0))}
