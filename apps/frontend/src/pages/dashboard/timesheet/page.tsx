@@ -16,7 +16,7 @@ import { Badge } from '@frontend/components/Badge';
 import { Button } from '@frontend/components/Button';
 import { EmptyState } from '@frontend/components/EmptyState';
 import { PageTransition } from '@frontend/components/PageTransition';
-import { useClockIn, useClockOut, useClockStatus, useTimeEntries, formatMinutes, getCurrentPosition } from '@frontend/hooks/useTimeTracking';
+import { useClockIn, useClockOut, useClockStatus, useTimeEntries, formatMinutes, getCurrentPosition, isCrossMidnight } from '@frontend/hooks/useTimeTracking';
 import { useWorkspaceMembers } from '@frontend/hooks/useWorkspace';
 import { getExportUrl } from '@frontend/services/time-tracking';
 import { cn } from '@frontend/lib/utils';
@@ -281,6 +281,11 @@ export const TimesheetPage = () => {
                           {entry.clock_out ? (
                             <span className="font-mono text-sm font-semibold tabular-nums">
                               {dayjs(entry.clock_out).format('HH:mm')}
+                              {isCrossMidnight(entry) && (
+                                <span className="ml-1 text-[10px] font-normal text-amber-400" title={dayjs(entry.clock_out).format('MMM D')}>
+                                  +1d
+                                </span>
+                              )}
                             </span>
                           ) : (
                             <span className="text-sm font-semibold text-emerald-400">{t`now`}</span>
