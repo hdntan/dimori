@@ -1,8 +1,16 @@
 import { CurrentUser } from '@backend/auth/decorators/current-user.decorator';
-import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Post, Query, Res } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Post, Query, Res } from '@nestjs/common';
 import { Response } from 'express';
 import { AdminEditEntryDto, BatchForceClockOutDto, ClockInDto, ExportDto, GetEntriesDto } from './dto/time-tracking.dto';
 import { TimeTrackingService } from './time-tracking.service';
+
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function validateUUID(id: string, label = 'ID'): void {
+  if (!UUID_REGEX.test(id)) {
+    throw new BadRequestException(`Invalid ${label} format.`);
+  }
+}
 
 @Controller('workspaces/:workspaceId/time-tracking')
 export class TimeTrackingController {
@@ -67,6 +75,7 @@ export class TimeTrackingController {
     @Param('entryId') entryId: string,
     @CurrentUser() userId: string
   ) {
+    validateUUID(entryId, 'entry ID');
     const entry = await this.timeTrackingService.forceClockOut(workspaceId, entryId, userId);
     return { message: 'Session force-closed', data: entry };
   }
@@ -78,6 +87,7 @@ export class TimeTrackingController {
     @Param('entryId') entryId: string,
     @CurrentUser() userId: string
   ) {
+    validateUUID(entryId, 'entry ID');
     await this.timeTrackingService.adminDeleteEntry(workspaceId, entryId, userId);
     return { message: 'Entry deleted' };
   }
