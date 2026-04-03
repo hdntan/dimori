@@ -71,17 +71,21 @@ export class TimeTrackingController {
 
     const memberMap = new Map(members.map((m) => [m.userId, m.displayName || m.username]));
 
-    // Build CSV (simple Excel-compatible format)
-    const header = 'Date,Member,Clock In,Clock Out,Hours\n';
+    // Build CSV with consistent UTC-based formatting
+    const header = 'Date,Member,Clock In,Clock Out,Hours,Location,Notes,Status\n';
+    const escapeCSV = (val: string) => val.includes(',') || val.includes('"') ? `"${val.replace(/"/g, '""')}"` : val;
     const rows = entries
-      .filter((e) => e.clock_out)
       .map((e) => {
-        const date = new Date(e.clock_in).toLocaleDateString();
-        const member = memberMap.get(e.user_id) || e.user_id;
-        const clockIn = new Date(e.clock_in).toLocaleTimeString();
-        const clockOut = new Date(e.clock_out!).toLocaleTimeString();
-        const hours = ((e.duration_minutes || 0) / 60).toFixed(1);
-        return `${date},${member},${clockIn},${clockOut},${hours}`;
+        const clockInDate = new Date(e.clock_in);
+        const date = clockInDate.toISOString().slice(0, 10);
+        const member = escapeCSV(memberMap.get(e.user_id) || e.user_id);
+        const clockIn = clockInDate.toISOString().slice(11, 16);
+        const status = e.clock_out ? 'complete' : 'open';
+        const clockOut = e.clock_out ? new Date(e.clock_out).toISOString().slice(11, 16) : '';
+        const hours = e.duration_minutes != null ? (e.duration_minutes / 60).toFixed(1) : '';
+        const location = escapeCSV(e.clock_in_location_name || '');
+        const notes = escapeCSV(e.notes || '');
+        return `${date},${member},${clockIn},${clockOut},${hours},${location},${notes},${status}`;
       })
       .join('\n');
 
