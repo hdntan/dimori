@@ -407,6 +407,16 @@ export const TimesheetPage = () => {
   return (
     <PageTransition>
       <div className="pb-8">
+        {/* Clock drift warning (#10 timezone travel) */}
+        {hasClockDrift && (
+          <div className="mb-3 flex items-center gap-2 rounded-lg border border-amber-500/20 bg-amber-500/5 px-4 py-2.5">
+            <Clock size={14} weight="bold" className="text-amber-400 shrink-0" />
+            <span className="text-xs text-amber-300">
+              {t`Your device clock differs from the server by`} {Math.round(clockDriftMinutes)} {t`minutes. Times shown may be inaccurate.`}
+            </span>
+          </div>
+        )}
+
         {/* Active Timer Banner — members only */}
         <AnimatePresence>
           {!isAdmin && isClockedIn && clockStatus?.currentEntry && (
