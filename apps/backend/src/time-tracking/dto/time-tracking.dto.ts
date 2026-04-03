@@ -43,6 +43,26 @@ export class GetEntriesDto {
   limit?: number;
 }
 
+export class AdminEditEntryDto {
+  @IsISO8601()
+  @IsOptional()
+  clock_in?: string;
+
+  @IsISO8601()
+  @IsOptional()
+  clock_out?: string;
+
+  @IsString()
+  @IsOptional()
+  @MaxLength(500)
+  notes?: string;
+
+  @IsString()
+  @IsOptional()
+  @MaxLength(200)
+  edit_reason?: string;
+}
+
 export class BatchForceClockOutDto {
   @IsString({ each: true })
   entryIds: string[];

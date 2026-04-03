@@ -430,6 +430,66 @@ export class TimeTrackingService {
   }
 
   /**
+   * Admin edit: correct an entry's clock-in/out times (#34 retroactive changes).
+   * Requires edit_reason for audit trail.
+   */
+  async adminEditEntry(
+    workspaceId: string,
+    entryId: string,
+    adminUserId: string,
+    updates: { clock_in?: string; clock_out?: string; notes?: string; edit_reason?: string }
+  ): Promise<TimeEntry> {
+    await this.requireAdmin(workspaceId, adminUserId);
+
+    if (!updates.edit_reason) {
+      throw new BadRequestException('Edit reason is required for audit trail.');
+    }
+
+    const client = this.supabaseService.getServiceRoleClient();
+    const { data: entry } = await client
+      .from('time_entries')
+      .select('*')
+      .eq('id', entryId)
+      .eq('workspace_id', workspaceId)
+      .single();
+
+    if (!entry) {
+      throw new NotFoundException('Entry not found.');
+    }
+
+    const newClockIn = updates.clock_in || entry.clock_in;
+    const newClockOut = updates.clock_out || entry.clock_out;
+
+    // Validate: clock_out must be after clock_in
+    if (newClockOut && new Date(newClockOut).getTime() <= new Date(newClockIn).getTime()) {
+      throw new BadRequestException('Clock-out must be after clock-in.');
+    }
+
+    const durationMinutes = newClockOut
+      ? Math.max(0, Math.round((new Date(newClockOut).getTime() - new Date(newClockIn).getTime()) / 60000))
+      : null;
+
+    const auditNote = `[edited by admin: ${updates.edit_reason}]`;
+    const existingNotes = updates.notes ?? entry.notes ?? '';
+    const finalNotes = existingNotes ? `${existingNotes} ${auditNote}` : auditNote;
+
+    const { data, error } = await client
+      .from('time_entries')
+      .update({
+        clock_in: newClockIn,
+        clock_out: newClockOut,
+        duration_minutes: durationMinutes,
+        notes: finalNotes.replace(/<[^>]*>/g, '').trim(),
+      })
+      .eq('id', entryId)
+      .select()
+      .single();
+
+    if (error) throw new Error(`Failed to edit entry: ${error.message}`);
+    return data;
+  }
+
+  /**
    * Find entries with data integrity issues (#32 database restore recovery).
    * Returns entries where duration_minutes doesn't match clock_in/clock_out delta.
    */
