@@ -77,8 +77,14 @@ export const TimesheetPage = () => {
   }
 
   const [gpsLoading, setGpsLoading] = useState(false);
+  const [lastToggleTime, setLastToggleTime] = useState(0);
 
   const handleClockToggle = async () => {
+    // Debounce: prevent double-tap within 2 seconds (#8 double clock-in)
+    const now = Date.now();
+    if (now - lastToggleTime < 2000) return;
+    setLastToggleTime(now);
+
     try {
       if (isClockedIn) {
         await clockOut.mutateAsync({ workspaceId });
@@ -94,7 +100,13 @@ export const TimesheetPage = () => {
         }
       }
     } catch (err: any) {
-      addToast(err?.message || t`Failed`, 'error');
+      const message = err?.message || t`Failed`;
+      // Provide specific guidance for common errors (#13 network loss)
+      if (message.includes('fetch') || message.includes('network') || message.includes('Network')) {
+        addToast(t`Network error — please check your connection and try again`, 'error');
+      } else {
+        addToast(message, 'error');
+      }
     }
   };
 
