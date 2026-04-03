@@ -190,6 +190,63 @@ export class TimeTrackingService {
     return totalMinutes;
   }
 
+  /**
+   * Find open sessions older than a threshold (default 24h).
+   * Helps admin identify forgot-to-clock-out cases (#2).
+   */
+  async getStaleSessions(workspaceId: string, hoursThreshold = 24): Promise<TimeEntry[]> {
+    const cutoff = new Date(Date.now() - hoursThreshold * 60 * 60 * 1000).toISOString();
+    const client = this.supabaseService.getServiceRoleClient();
+    const { data, error } = await client
+      .from('time_entries')
+      .select('*')
+      .eq('workspace_id', workspaceId)
+      .is('clock_out', null)
+      .lt('clock_in', cutoff)
+      .order('clock_in', { ascending: true });
+
+    if (error) throw new Error(`Failed to fetch stale sessions: ${error.message}`);
+    return data || [];
+  }
+
+  /**
+   * Force close a stale session (admin action).
+   * Sets clock_out to current time and calculates duration.
+   */
+  async forceClockOut(workspaceId: string, entryId: string): Promise<TimeEntry> {
+    const client = this.supabaseService.getServiceRoleClient();
+
+    const { data: entry } = await client
+      .from('time_entries')
+      .select('*')
+      .eq('id', entryId)
+      .eq('workspace_id', workspaceId)
+      .is('clock_out', null)
+      .single();
+
+    if (!entry) {
+      throw new NotFoundException('Open session not found.');
+    }
+
+    const now = new Date();
+    const clockInTime = new Date(entry.clock_in);
+    const durationMinutes = Math.max(0, Math.round((now.getTime() - clockInTime.getTime()) / 60000));
+
+    const { data, error } = await client
+      .from('time_entries')
+      .update({
+        clock_out: now.toISOString(),
+        duration_minutes: durationMinutes,
+        notes: entry.notes ? `${entry.notes} [auto-closed by admin]` : '[auto-closed by admin]',
+      })
+      .eq('id', entryId)
+      .select()
+      .single();
+
+    if (error) throw new Error(`Failed to force clock out: ${error.message}`);
+    return data;
+  }
+
   async getExportData(
     workspaceId: string,
     period: string
