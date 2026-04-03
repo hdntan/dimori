@@ -115,7 +115,7 @@ export class TimeTrackingService {
         clock_in_lat: latitude,
         clock_in_lng: longitude,
         clock_in_location_name: locationCheck.locationName,
-        notes: notes || null,
+        notes: notes ? notes.replace(/<[^>]*>/g, '').trim() : null, // Strip HTML tags (#31 XSS prevention)
       })
       .select()
       .single();
