@@ -15,9 +15,19 @@ export class TimeTrackingController {
   ) {
     const entry = await this.timeTrackingService.getStatus(workspaceId, userId);
     const todayMinutes = await this.timeTrackingService.getTodayTotal(workspaceId, userId);
+    // Include elapsed minutes for active session and server timestamp (#42 timezone awareness)
+    const elapsedMinutes = entry
+      ? Math.max(0, Math.round((Date.now() - new Date(entry.clock_in).getTime()) / 60000))
+      : 0;
+
     return {
       message: 'Status retrieved',
-      data: { currentEntry: entry, todayMinutes },
+      data: {
+        currentEntry: entry,
+        todayMinutes,
+        elapsedMinutes,
+        serverTime: new Date().toISOString(),
+      },
     };
   }
 
