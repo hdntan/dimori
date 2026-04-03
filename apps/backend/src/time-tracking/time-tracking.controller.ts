@@ -99,8 +99,11 @@ export class TimeTrackingController {
   async exportExcel(
     @Param('workspaceId') workspaceId: string,
     @Query() query: ExportDto,
+    @CurrentUser() userId: string,
     @Res() res: Response
   ) {
+    // Export is admin-only (#12 permission)
+    await this.timeTrackingService['requireAdmin'](workspaceId, userId);
     const { entries, members } = await this.timeTrackingService.getExportData(
       workspaceId,
       query.period || 'month'
