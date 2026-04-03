@@ -704,6 +704,9 @@ export const TimesheetPage = () => {
               <div className="rounded-lg border border-border/50 p-8 text-center">
                 <User size={24} className="text-muted-foreground/30 mx-auto mb-2" />
                 <p className="text-xs text-muted-foreground">{t`No team members yet`}</p>
+                <p className="text-[10px] text-muted-foreground/50 mt-1">
+                  {t`Invite members to your workspace to start tracking their time.`}
+                </p>
               </div>
             ) : (
               /* Table-style list — scales well for 10+ members */
