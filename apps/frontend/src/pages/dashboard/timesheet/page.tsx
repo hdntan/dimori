@@ -102,6 +102,7 @@ export const TimesheetPage = () => {
   const [gpsLoading, setGpsLoading] = useState(false);
   const [lastToggleTime, setLastToggleTime] = useState(0);
   const [clockInNote, setClockInNote] = useState('');
+  const [lastGpsAccuracy, setLastGpsAccuracy] = useState<number | null>(null);
 
   const handleClockToggle = async () => {
     // Debounce: prevent double-tap within 2 seconds (#8 double clock-in)
@@ -117,6 +118,7 @@ export const TimesheetPage = () => {
         setGpsLoading(true);
         try {
           const pos = await getCurrentPosition();
+          setLastGpsAccuracy(pos.accuracy ?? null);
           const clockedInEntry = await clockIn.mutateAsync({ workspaceId, latitude: pos.latitude, longitude: pos.longitude, notes: clockInNote || undefined, accuracy: pos.accuracy });
           setClockInNote('');
           const locationMsg = clockedInEntry?.clock_in_location_name
