@@ -131,6 +131,53 @@ export class TimeTrackingController {
     };
   }
 
+  @Get('export/ical')
+  async exportICal(
+    @Param('workspaceId') workspaceId: string,
+    @Query() query: ExportDto,
+    @CurrentUser() userId: string,
+    @Res() res: Response
+  ) {
+    // iCal export is admin-only (#38 calendar integration)
+    await this.timeTrackingService['requireAdmin'](workspaceId, userId);
+    const { entries, members } = await this.timeTrackingService.getExportData(
+      workspaceId,
+      query.period || 'month'
+    );
+
+    const memberMap = new Map(members.map((m) => [m.userId, m.displayName || m.username]));
+
+    const events = entries
+      .filter((e) => e.clock_out)
+      .map((e) => {
+        const dtStart = e.clock_in.replace(/[-:]/g, '').replace(/\.\d+/, '');
+        const dtEnd = e.clock_out!.replace(/[-:]/g, '').replace(/\.\d+/, '');
+        const summary = `Work: ${memberMap.get(e.user_id) || 'Unknown'}`;
+        const location = e.clock_in_location_name || '';
+        return [
+          'BEGIN:VEVENT',
+          `DTSTART:${dtStart}`,
+          `DTEND:${dtEnd}`,
+          `SUMMARY:${summary}`,
+          location ? `LOCATION:${location}` : '',
+          `UID:${e.id}@dimori`,
+          'END:VEVENT',
+        ].filter(Boolean).join('\r\n');
+      });
+
+    const ical = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//Dimori//Time Tracking//EN',
+      ...events,
+      'END:VCALENDAR',
+    ].join('\r\n');
+
+    res.setHeader('Content-Type', 'text/calendar; charset=utf-8');
+    res.setHeader('Content-Disposition', 'attachment; filename="timesheet.ics"');
+    res.send(ical);
+  }
+
   @Get('export')
   async exportExcel(
     @Param('workspaceId') workspaceId: string,
