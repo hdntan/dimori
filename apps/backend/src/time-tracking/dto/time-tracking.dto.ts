@@ -1,14 +1,19 @@
-import { IsNumber, IsOptional, IsString } from 'class-validator';
+import { IsIn, IsNumber, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
 
 export class ClockInDto {
   @IsNumber()
+  @Min(-90)
+  @Max(90)
   latitude: number;
 
   @IsNumber()
+  @Min(-180)
+  @Max(180)
   longitude: number;
 
   @IsString()
   @IsOptional()
+  @MaxLength(500)
   notes?: string;
 }
 
@@ -28,5 +33,6 @@ export class GetEntriesDto {
 
 export class ExportDto {
   @IsString()
-  period: string; // 'month' | '6month' | 'year'
+  @IsIn(['month', '6month', 'year'])
+  period: string;
 }
