@@ -329,16 +329,21 @@ export class TimeTrackingService {
     let from: Date;
 
     switch (period) {
-      case '6month':
-        from = new Date(now.getFullYear(), now.getMonth() - 6, 1);
+      case '6month': {
+        // Use UTC to avoid year-end boundary issues (#39) when month-6 wraps to previous year
+        const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 6, 1));
+        from = d;
         break;
-      case 'year':
-        from = new Date(now.getFullYear() - 1, now.getMonth(), 1);
+      }
+      case 'year': {
+        from = new Date(Date.UTC(now.getUTCFullYear() - 1, now.getUTCMonth(), 1));
         break;
+      }
       case 'month':
-      default:
-        from = new Date(now.getFullYear(), now.getMonth(), 1);
+      default: {
+        from = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
         break;
+      }
     }
 
     // Cap export to 5000 entries to prevent OOM on large datasets (#40)
