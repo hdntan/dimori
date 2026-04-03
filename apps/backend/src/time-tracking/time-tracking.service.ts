@@ -354,6 +354,39 @@ export class TimeTrackingService {
     return data;
   }
 
+  /**
+   * Batch force-close multiple stale sessions (admin action).
+   * Capped at 20 entries per call to prevent accidental mass operations (#36).
+   */
+  async batchForceClockOut(
+    workspaceId: string,
+    entryIds: string[],
+    adminUserId: string
+  ): Promise<{ closed: number; failed: number }> {
+    await this.requireAdmin(workspaceId, adminUserId);
+
+    if (entryIds.length === 0) {
+      throw new BadRequestException('No entry IDs provided.');
+    }
+    if (entryIds.length > 20) {
+      throw new BadRequestException('Maximum 20 entries per batch operation. Please reduce selection.');
+    }
+
+    let closed = 0;
+    let failed = 0;
+
+    for (const entryId of entryIds) {
+      try {
+        await this.forceClockOut(workspaceId, entryId, adminUserId);
+        closed++;
+      } catch {
+        failed++;
+      }
+    }
+
+    return { closed, failed };
+  }
+
   async getExportData(
     workspaceId: string,
     period: string

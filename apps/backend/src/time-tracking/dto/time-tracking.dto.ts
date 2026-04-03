@@ -43,6 +43,11 @@ export class GetEntriesDto {
   limit?: number;
 }
 
+export class BatchForceClockOutDto {
+  @IsString({ each: true })
+  entryIds: string[];
+}
+
 export class ExportDto {
   @IsString()
   @IsIn(['month', '6month', 'year'])
