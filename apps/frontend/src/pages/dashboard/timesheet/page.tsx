@@ -65,6 +65,7 @@ export const TimesheetPage = () => {
   });
 
   const isClockedIn = !!clockStatus?.currentEntry;
+  const isLongSession = isClockedIn && clockStatus?.todayMinutes && clockStatus.todayMinutes > 16 * 60;
 
   if (!workspaceId) {
     return (
@@ -326,12 +327,19 @@ export const TimesheetPage = () => {
               exit={{ opacity: 0, y: -20, height: 0 }}
               className="mb-5"
             >
-              <div className="flex items-center gap-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 sm:px-5 py-4">
+              <div className={cn(
+                'flex items-center gap-4 rounded-xl border px-4 sm:px-5 py-4',
+                isLongSession
+                  ? 'border-amber-500/30 bg-amber-500/10'
+                  : 'border-emerald-500/30 bg-emerald-500/10'
+              )}>
                 <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-500/20 shrink-0">
                   <span className="h-3 w-3 rounded-full bg-emerald-400 animate-pulse shadow-lg shadow-emerald-400/30" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-bold text-emerald-300">{t`Currently working`}</p>
+                  <p className={cn('text-sm font-bold', isLongSession ? 'text-amber-300' : 'text-emerald-300')}>
+                    {isLongSession ? t`Long session — did you forget to clock out?` : t`Currently working`}
+                  </p>
                   <p className="text-xs text-emerald-400/80 mt-0.5">
                     {t`Since`}{' '}
                     <span className="font-mono font-semibold">{dayjs(clockStatus.currentEntry.clock_in).format('HH:mm')}</span>
