@@ -519,7 +519,7 @@ export const TimesheetPage = () => {
                   placeholder={t`Add a note (optional)`}
                   className="h-8 w-40 rounded-lg border border-border bg-background px-2.5 text-xs placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-primary"
                 />
-                <Button size="sm" onClick={handleClockToggle} disabled={clockIn.isPending || gpsLoading} className="gap-1.5">
+                <Button size="sm" onClick={handleClockToggle} disabled={clockIn.isPending || gpsLoading} className="gap-1.5" title={t`Keyboard shortcut: Shift+C`}>
                   <Play size={12} weight="fill" />
                   {gpsLoading ? t`Getting location...` : clockIn.isPending ? '...' : t`Clock In`}
                 </Button>
