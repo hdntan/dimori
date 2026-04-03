@@ -202,6 +202,13 @@ export class TimeTrackingService {
     const rawMinutes = (now.getTime() - clockInTime.getTime()) / 60000;
     const durationMinutes = applyRounding(rawMinutes);
 
+    // Guard: protect against leap second / NTP clock adjustment producing negative values (#27)
+    if (rawMinutes < 0) {
+      throw new BadRequestException(
+        'Clock inconsistency detected (negative duration). This may be caused by a system clock adjustment. Please try again.'
+      );
+    }
+
     // Guard: reject sessions shorter than 1 minute (accidental tap)
     if (durationMinutes < 1) {
       throw new BadRequestException(
