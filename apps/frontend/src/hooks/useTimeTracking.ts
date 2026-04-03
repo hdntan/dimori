@@ -200,6 +200,29 @@ export function useDeleteOfficeLocation() {
 }
 
 /**
+ * Calculate break time between consecutive entries on the same day (#19 break tracking).
+ * Returns total break minutes (gaps between clock-out and next clock-in).
+ */
+export function calculateBreakMinutes(dayEntries: { clock_in: string; clock_out: string | null }[]): number {
+  if (dayEntries.length < 2) return 0;
+
+  // Sort by clock_in ascending
+  const sorted = [...dayEntries]
+    .filter((e) => e.clock_out) // Only completed entries
+    .sort((a, b) => new Date(a.clock_in).getTime() - new Date(b.clock_in).getTime());
+
+  let breakTotal = 0;
+  for (let i = 0; i < sorted.length - 1; i++) {
+    const gapMs = new Date(sorted[i + 1].clock_in).getTime() - new Date(sorted[i].clock_out!).getTime();
+    if (gapMs > 0 && gapMs < 4 * 60 * 60 * 1000) {
+      // Only count gaps under 4 hours as breaks (longer gaps are likely off-shift)
+      breakTotal += gapMs / 60000;
+    }
+  }
+  return Math.round(breakTotal);
+}
+
+/**
  * Check if a date range spans a DST transition (#5/#6 DST awareness).
  * Returns true if the UTC offset differs between start and end of period.
  */
