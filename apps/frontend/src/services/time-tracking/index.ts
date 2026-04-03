@@ -101,6 +101,14 @@ export async function getInconsistentEntries(
   return apiClient.get(`/workspaces/${workspaceId}/time-tracking/inconsistent-entries`);
 }
 
+export async function adminDeleteEntry(
+  apiClient: ApiClient,
+  workspaceId: string,
+  entryId: string
+): Promise<ApiResponse<unknown>> {
+  return apiClient.delete(`/workspaces/${workspaceId}/time-tracking/entries/${entryId}`);
+}
+
 export function getExportUrl(workspaceId: string, period: string): string {
   return `/api/workspaces/${workspaceId}/time-tracking/export?period=${period}`;
 }

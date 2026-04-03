@@ -189,6 +189,21 @@ export function useAdminEditEntry() {
   });
 }
 
+// Admin delete entry
+export function useAdminDeleteEntry() {
+  const apiClient = useApiClient();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (data: { workspaceId: string; entryId: string }) => {
+      const result = await timeApi.adminDeleteEntry(apiClient, data.workspaceId, data.entryId);
+      if (result.error) throw result.error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: timeTrackingKeys.all });
+    },
+  });
+}
+
 // Office locations
 export const officeLocationKeys = {
   all: ['office-locations'] as const,
