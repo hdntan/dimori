@@ -144,7 +144,22 @@ export class TimeTrackingService {
       );
     }
 
-    // TODO: Leave calendar cross-reference (#44) — requires leave_requests table migration first
+    // Leave calendar cross-reference (#44): check if user has approved leave today
+    const { data: leaveToday } = await this.supabaseService.getServiceRoleClient()
+      .from('leave_requests')
+      .select('id, leave_type')
+      .eq('workspace_id', workspaceId)
+      .eq('user_id', userId)
+      .eq('status', 'approved')
+      .lte('start_date', todayUTC0.toISOString().slice(0, 10))
+      .gte('end_date', todayUTC0.toISOString().slice(0, 10))
+      .limit(1);
+
+    if (leaveToday && leaveToday.length > 0) {
+      throw new BadRequestException(
+        `You have approved ${leaveToday[0].leave_type || 'leave'} today. Please contact your admin if you need to work.`
+      );
+    }
 
     // GPS accuracy guard: reject if accuracy is extremely poor (#14 biometric fallback)
     if (accuracy != null && accuracy > 5000) {
@@ -193,7 +208,7 @@ export class TimeTrackingService {
         clock_in_lng: longitude,
         clock_in_location_name: locationCheck.locationName,
         notes: notes ? notes.replace(/<[^>]*>/g, '').trim().slice(0, 500) : null, // Strip HTML (#31 XSS) + truncate (defense in depth)
-        // TODO: device_id requires migration to add column to time_entries table (#7)
+        device_id: deviceId || null, // (#7 buddy punching prevention — track device)
       })
       .select()
       .single();
