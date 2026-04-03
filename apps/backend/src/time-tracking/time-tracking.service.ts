@@ -14,6 +14,8 @@ export interface TimeEntry {
   clock_in_location_name: string | null;
   notes: string | null;
   created_at: string;
+  /** Set by clockOut when session exceeds 16h */
+  _warning?: string;
 }
 
 @Injectable()
