@@ -869,11 +869,15 @@ export const TimesheetPage = () => {
               icon={Timer}
               title={t`No time entries`}
               description={
-                weekOffset !== 0
-                  ? t`No entries for this week.`
-                  : isClockedIn
-                    ? t`You're currently clocked in. Clock out to see your entry.`
-                    : t`Click "Clock In" to start tracking your time.`
+                isAdmin && viewUserId === 'all'
+                  ? t`No team activity for this period. Team members will appear once they clock in.`
+                  : isAdmin && viewUserId !== 'all'
+                    ? t`This member has no entries for this period.`
+                    : weekOffset !== 0
+                      ? t`No entries for this week. Navigate to the current week to see today's activity.`
+                      : isClockedIn
+                        ? t`You're currently clocked in. Clock out to see your entry.`
+                        : t`Click "Clock In" to start tracking your time.`
               }
               actionLabel={!isAdmin && !isClockedIn && weekOffset === 0 ? t`Clock In` : undefined}
               onAction={!isAdmin && !isClockedIn && weekOffset === 0 ? handleClockToggle : undefined}
