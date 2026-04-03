@@ -193,6 +193,7 @@ export class TimeTrackingService {
       );
     }
 
+    // Optimistic lock: only update if clock_out is still null (#50 payroll race condition)
     const client = this.supabaseService.getServiceRoleClient();
     const { data, error } = await client
       .from('time_entries')
@@ -201,10 +202,14 @@ export class TimeTrackingService {
         duration_minutes: durationMinutes,
       })
       .eq('id', existing.id)
+      .is('clock_out', null) // Prevents double-close race
       .select()
       .single();
 
     if (error) throw new Error(`Failed to clock out: ${error.message}`);
+    if (!data) {
+      throw new BadRequestException('Session was already closed (concurrent update detected).');
+    }
 
     // Attach raw seconds so FE can show rounding transparency (#43)
     const rawSeconds = Math.max(0, Math.round((now.getTime() - clockInTime.getTime()) / 1000));
