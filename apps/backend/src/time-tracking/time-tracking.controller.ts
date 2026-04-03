@@ -68,7 +68,24 @@ export class TimeTrackingController {
     @Query() query: GetEntriesDto
   ) {
     // Allow admin to view specific member or all members
-    const targetUserId = query.userId ? query.userId : userId;
+    // Non-admins can only see their own entries (#12, #41)
+    let targetUserId = userId;
+    if (query.userId && query.userId !== userId) {
+      // Requesting another user's entries — verify admin
+      const client = this.timeTrackingService['supabaseService'].getServiceRoleClient();
+      const { data: membership } = await client
+        .from('workspace_members')
+        .select('role')
+        .eq('workspace_id', workspaceId)
+        .eq('user_id', userId)
+        .single();
+
+      if (!membership || (membership.role !== 'OWNER' && membership.role !== 'ADMIN')) {
+        targetUserId = userId; // Silently fall back to own entries
+      } else {
+        targetUserId = query.userId;
+      }
+    }
     const entries = await this.timeTrackingService.getEntries(
       workspaceId,
       targetUserId,
