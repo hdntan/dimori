@@ -79,6 +79,7 @@ export const TimesheetPage = () => {
 
   const [gpsLoading, setGpsLoading] = useState(false);
   const [lastToggleTime, setLastToggleTime] = useState(0);
+  const [clockInNote, setClockInNote] = useState('');
 
   const handleClockToggle = async () => {
     // Debounce: prevent double-tap within 2 seconds (#8 double clock-in)
@@ -94,7 +95,8 @@ export const TimesheetPage = () => {
         setGpsLoading(true);
         try {
           const pos = await getCurrentPosition();
-          await clockIn.mutateAsync({ workspaceId, latitude: pos.latitude, longitude: pos.longitude });
+          await clockIn.mutateAsync({ workspaceId, latitude: pos.latitude, longitude: pos.longitude, notes: clockInNote || undefined });
+          setClockInNote('');
           addToast(t`Clocked in`);
         } finally {
           setGpsLoading(false);
@@ -382,10 +384,19 @@ export const TimesheetPage = () => {
           </div>
           <div className="flex items-center gap-2">
             {!isAdmin && !isClockedIn && (
-              <Button size="sm" onClick={handleClockToggle} disabled={clockIn.isPending || gpsLoading} className="gap-1.5">
-                <Play size={12} weight="fill" />
-                {gpsLoading ? t`Getting location...` : clockIn.isPending ? '...' : t`Clock In`}
-              </Button>
+              <div className="flex items-center gap-2">
+                <input
+                  type="text"
+                  value={clockInNote}
+                  onChange={(e) => setClockInNote(e.target.value.slice(0, 500))}
+                  placeholder={t`Add a note (optional)`}
+                  className="h-8 w-40 rounded-lg border border-border bg-background px-2.5 text-xs placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-primary"
+                />
+                <Button size="sm" onClick={handleClockToggle} disabled={clockIn.isPending || gpsLoading} className="gap-1.5">
+                  <Play size={12} weight="fill" />
+                  {gpsLoading ? t`Getting location...` : clockIn.isPending ? '...' : t`Clock In`}
+                </Button>
+              </div>
             )}
             {isAdmin && (
               <div className="relative">
