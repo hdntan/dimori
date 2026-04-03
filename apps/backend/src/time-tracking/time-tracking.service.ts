@@ -85,7 +85,14 @@ export class TimeTrackingService {
 
     const now = new Date();
     const clockInTime = new Date(existing.clock_in);
-    const durationMinutes = Math.round((now.getTime() - clockInTime.getTime()) / 60000);
+    const durationMinutes = Math.max(0, Math.round((now.getTime() - clockInTime.getTime()) / 60000));
+
+    // Guard: reject sessions shorter than 1 minute (accidental tap)
+    if (durationMinutes < 1) {
+      throw new BadRequestException(
+        'Session too short (less than 1 minute). If this was accidental, please wait a moment before clocking out.'
+      );
+    }
 
     const client = this.supabaseService.getServiceRoleClient();
     const { data, error } = await client
