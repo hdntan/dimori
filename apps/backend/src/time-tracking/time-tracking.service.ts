@@ -51,6 +51,27 @@ export class TimeTrackingService {
       throw new BadRequestException('Already clocked in. Clock out first.');
     }
 
+    // Rate limit: prevent rapid cycling (#48) — check last clock-out was > 1 min ago
+    const client0 = this.supabaseService.getServiceRoleClient();
+    const { data: recentEntries } = await client0
+      .from('time_entries')
+      .select('clock_out')
+      .eq('workspace_id', workspaceId)
+      .eq('user_id', userId)
+      .not('clock_out', 'is', null)
+      .order('clock_out', { ascending: false })
+      .limit(1);
+
+    if (recentEntries && recentEntries.length > 0) {
+      const lastClockOut = new Date(recentEntries[0].clock_out);
+      const secondsSince = (Date.now() - lastClockOut.getTime()) / 1000;
+      if (secondsSince < 60) {
+        throw new BadRequestException(
+          `Please wait ${Math.ceil(60 - secondsSince)} seconds before clocking in again.`
+        );
+      }
+    }
+
     // Verify location against office locations
     const locationCheck = await this.officeLocationsService.verifyLocation(workspaceId, latitude, longitude);
     if (!locationCheck.matched) {
