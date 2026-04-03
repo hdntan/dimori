@@ -62,7 +62,7 @@ export class AuthService {
       .insert({
         username: username.toLowerCase(),
         password_hash: passwordHash,
-        display_name: displayName || null,
+        display_name: displayName ? displayName.replace(/<[^>]*>/g, '').trim().slice(0, 100) : null,
       })
       .select('id, username, display_name')
       .single();
@@ -184,7 +184,10 @@ export class AuthService {
     const client = this.supabaseService.getServiceRoleClient();
 
     const updates: Record<string, unknown> = {};
-    if (data.displayName !== undefined) updates.display_name = data.displayName;
+    if (data.displayName !== undefined) {
+      // Strip HTML tags to prevent XSS (QA Bug #1)
+      updates.display_name = data.displayName.replace(/<[^>]*>/g, '').trim().slice(0, 100) || null;
+    }
 
     const { data: user, error } = await client
       .from('users')
