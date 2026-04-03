@@ -958,6 +958,19 @@ export const TimesheetPage = () => {
             />
           )}
 
+          {/* Period overtime summary */}
+          {!isLoading && entries && entries.length > 0 && totalOvertimeMinutes > 0 && (
+            <div className="mb-3 flex items-center gap-2 rounded-lg border border-amber-500/20 bg-amber-500/5 px-4 py-2.5">
+              <TrendUp size={14} weight="bold" className="text-amber-400 shrink-0" />
+              <span className="text-xs font-semibold text-amber-300">
+                {t`Period overtime`}: {formatMinutes(totalOvertimeMinutes)}
+              </span>
+              <span className="text-[10px] text-muted-foreground ml-auto">
+                {t`Based on`} {TARGET_HOURS_PER_DAY}h/{t`day`} x {uniqueDays} {t`days`} = {formatMinutes(expectedMinutes)} {t`expected`}
+              </span>
+            </div>
+          )}
+
           {!isLoading && entries && entries.length > 0 && (
             <div className="space-y-1">
               {period === 'month' ? (
