@@ -207,7 +207,7 @@ export class TimeTrackingService {
         clock_in_lat: latitude,
         clock_in_lng: longitude,
         clock_in_location_name: locationCheck.locationName,
-        notes: notes ? notes.replace(/<[^>]*>/g, '').trim() : null, // Strip HTML tags (#31 XSS prevention)
+        notes: notes ? notes.replace(/<[^>]*>/g, '').trim().slice(0, 500) : null, // Strip HTML (#31 XSS) + truncate (defense in depth)
         device_id: deviceId || null, // (#7 buddy punching prevention — track device)
       })
       .select()
