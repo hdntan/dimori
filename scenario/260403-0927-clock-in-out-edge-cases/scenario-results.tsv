@@ -1,0 +1,51 @@
+iteration	dimension	classification	severity	title	description	parent
+1	happy_path	new	-	Normal clock-in and clock-out	Member clocks in at 9:00 AM, works 8 hours, clocks out at 5:00 PM. Admin sees accurate record.	-
+2	error_path	new	HIGH	Forgot to clock out	Member clocks in but forgets to clock out at end of day. System has no end time. Admin sees open session next morning.	-
+3	error_path	new	HIGH	Forgot to clock in	Member arrives and works all day but forgot to clock in. No record exists. Discovers at clock-out time.	-
+4	edge_case	new	CRITICAL	Midnight shift crossover	Night shift member clocks in at 10 PM, clocks out at 6 AM next day. Which date does this belong to? How are hours split?	-
+5	temporal	new	CRITICAL	Daylight Saving Time spring forward	Member clocks in at 1:30 AM, DST springs forward to 3:00 AM. Clock-out at 7 AM. System calculates 4.5 hours but member worked 5.5 real hours.	-
+6	temporal	new	CRITICAL	Daylight Saving Time fall back	Member clocks in at 12:30 AM, DST falls back. 1:00-2:00 AM happens twice. Clock-out at 7 AM. System might calculate 8.5h instead of 7.5h.	-
+7	abuse	new	CRITICAL	Buddy punching	Member A clocks in for Member B who hasn't arrived yet. Admin sees Member B as present when they're not.	-
+8	concurrent	new	HIGH	Double clock-in from two devices	Member taps clock-in on phone and desktop simultaneously. System creates two overlapping sessions.	-
+9	edge_case	new	HIGH	Clock-in then immediate clock-out	Member accidentally clocks in then immediately clocks out (< 1 second gap). System records 0-hour workday.	-
+10	temporal	new	CRITICAL	Member travels across timezones	Remote worker clocks in from Tokyo (UTC+9), flies to London (UTC+0), clocks out. 8 real hours of work but timestamps show -1 hours or 17 hours depending on calculation.	-
+11	abuse	new	CRITICAL	GPS location spoofing	Member uses fake GPS app to appear at office while actually at home. Geofenced clock-in accepts the spoofed location.	-
+12	permission	new	HIGH	Admin edits own timesheet	Admin modifies their own clock-in/out records to show more hours. No second-level approval exists.	-
+13	error_path	new	MEDIUM	Network loss during clock-in	Member taps clock-in button but network drops. App shows spinner indefinitely. Member assumes it worked.	-
+14	integration	new	HIGH	Biometric device offline	Fingerprint scanner is down. Members can't clock in. No fallback mechanism. Entire team has no records for the day.	-
+15	scale	new	HIGH	Mass simultaneous clock-in	500 employees all clock in between 8:55-9:05 AM. Server throttles requests. Some clock-ins register 9:06 AM (late).	-
+16	edge_case	new	MEDIUM	Clock-in exactly at midnight	Member clocks in at exactly 00:00:00. System assigns to previous day or next day inconsistently.	-
+17	state_transition	new	HIGH	Clock-in while already clocked in	Member is already clocked in but taps clock-in again. System creates nested session or overwrites first one.	-
+18	state_transition	new	HIGH	Clock-out without clock-in	Member tries to clock out but has no active clock-in session. System either rejects or creates orphan record.	-
+19	temporal	new	HIGH	Break that spans midnight	Member takes a break at 11:45 PM, resumes at 12:15 AM. Break crosses day boundary. Work hours split across two dates incorrectly.	-
+20	data_variation	new	MEDIUM	Negative duration from clock correction	Admin corrects clock-in to 5:00 PM and clock-out to 9:00 AM (swapped). System calculates -8 hours.	-
+21	abuse	new	HIGH	Clock-in from unauthorized location	Remote worker clocks in from a country where the company has no legal entity. Compliance/tax implications invisible to admin.	-
+22	permission	new	CRITICAL	Role change mid-pay-period	Member promoted to admin mid-month. Old timesheet records show as member, new ones as admin. Reports break or double-count.	-
+23	recovery	new	CRITICAL	Server crash during clock-out	Server crashes exactly when member clicks clock-out. Transaction not committed. Member thinks they clocked out. System shows them still clocked in.	-
+24	edge_case	new	HIGH	24+ hour continuous shift	Doctor/nurse clocks in for a 26-hour shift. System designed for max 24h. Overtime calc overflows or wraps.	-
+25	concurrent	new	CRITICAL	Admin edits record while member clocks out	Admin is correcting member's clock-in time at the exact moment the member clocks out. Race condition: admin's edit overwrites the clock-out or vice versa.	-
+26	integration	new	HIGH	Payroll sync with stale data	Payroll system pulls timesheet data at 11 PM. Admin approves a correction at 11:05 PM. Payroll has wrong data. Employee gets incorrect pay.	-
+27	temporal	new	MEDIUM	Leap second	A leap second is added at midnight. Clock-in timestamp shows 23:59:60 which is invalid in most datetime libraries. Record corrupts or rejects.	-
+28	edge_case	new	HIGH	Multiple short shifts in one day	Gig worker clocks in/out 4 times in one day (split shifts). System designed for single shift per day aggregates incorrectly.	-
+29	abuse	new	HIGH	Automated clock-in bot	Tech-savvy member writes a script to auto-clock-in at exactly 9:00 AM every day, even on days they don't work.	-
+30	permission	new	HIGH	Former admin retains access	Employee demoted from admin role but system cache still shows admin permissions. Can still edit others' timesheets for hours until cache expires.	-
+31	data_variation	new	MEDIUM	Unicode/special chars in notes	Member adds clock-in note with emoji, Arabic text, or SQL injection attempt in the reason field. System crashes or stores corrupted data.	-
+32	recovery	new	HIGH	Database restore loses recent clock-ins	Database restored from backup 2 hours old. All clock-ins from last 2 hours are lost. Members and admin unaware.	-
+33	edge_case	new	HIGH	Clock-in on public holiday	Member clocks in on a public holiday not knowing it's a holiday. System records normal hours instead of holiday overtime rate. Admin doesn't notice.	-
+34	temporal	new	HIGH	Schedule change retroactive effect	Admin changes member's work schedule from 9-5 to 8-4, effective last Monday. Past clock-ins at 9 AM now show as 1 hour late retroactively.	-
+35	state_transition	new	MEDIUM	Break started but never ended	Member starts break at noon, gets called to emergency, forgets to end break. System shows infinite break duration.	-
+36	abuse	new	CRITICAL	Admin bulk-approves without reviewing	Admin has 200 timesheet corrections pending. Bulk-approves all without reviewing. Fraudulent entries get approved.	-
+37	concurrent	new	HIGH	Two admins edit same timesheet	Admin A and Admin B both open member's timesheet simultaneously. Both make different corrections. Last save wins, first admin's changes lost silently.	-
+38	integration	new	HIGH	Calendar integration conflict	Member's calendar shows "Out of Office" but they clocked in. Or member is in a meeting (calendar) but system shows them on break. Conflicting data confuses admin.	-
+39	edge_case	new	CRITICAL	Year-end boundary	Member clocks in Dec 31 at 10 PM, clocks out Jan 1 at 6 AM. Work hours need to split across two fiscal years. Tax calculations, annual hour caps, and PTO accrual all affected.	-
+40	scale	new	MEDIUM	Report generation timeout	Admin requests attendance report for 1000 employees over 12 months. Query takes 30+ seconds. Request times out. Admin retries, creating duplicate background jobs.	-
+41	permission	new	HIGH	Multi-workspace member	Member belongs to 2 projects/workspaces. Clocks into Workspace A but works on Workspace B tasks. Hours attributed to wrong project. Admin of Workspace B sees no hours.	-
+42	temporal	new	HIGH	Timezone mismatch between member and admin	Member in UTC+5:30 (India), Admin in UTC-5 (EST). Member clocks in at their 9 AM. Admin's dashboard shows 10:30 PM previous day. Admin thinks member worked overnight.	-
+43	edge_case	new	MEDIUM	Exactly 0 minutes of overtime	Member works exactly 8:00:00 hours. System rounds to 8h00m. No overtime. But member worked 8h00m30s — 30 seconds lost. Over a year, this adds up to hours.	-
+44	abuse	new	HIGH	Clock-in during approved leave	Member is on approved vacation but clocks in remotely. System allows it. Member gets both leave pay and work pay. Admin doesn't cross-reference.	-
+45	recovery	new	CRITICAL	Partial transaction — clock-in saved but notification failed	Clock-in record saved to DB but the notification to admin failed. Admin's real-time dashboard doesn't show the member as present. Fire drill happens, admin thinks member is absent.	-
+46	data_variation	new	HIGH	Rounding policy inconsistencies	Company rounds to nearest 15 minutes. Member clocks in at 9:07. System rounds to 9:00 (favorable) or 9:15 (unfavorable) depending on config. Different departments have different rounding rules.	-
+47	state_transition	new	HIGH	Member terminated while clocked in	HR terminates member's account at 2 PM. Member is currently clocked in. System either: auto-clocks-out (losing real hours), leaves orphan open session, or crashes.	-
+48	edge_case	new	MEDIUM	Micro clock-in/out rapid cycling	Member rapidly clocks in and out 50 times in 1 minute (testing, child playing with phone). System creates 50 records. Timesheet is unusable. Admin notification flood.	-
+49	integration	new	HIGH	Mobile app version mismatch	Member uses outdated app version that sends clock-in in old API format. Backend rejects silently or parses incorrectly. Member sees success, server has no record.	-
+50	concurrent	new	CRITICAL	Payroll calculation during active edits	Payroll runs at midnight while admin is still making timesheet corrections. Some employees calculated with old data, some with new. Inconsistent pay batch.	-
