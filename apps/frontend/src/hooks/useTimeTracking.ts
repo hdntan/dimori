@@ -80,9 +80,21 @@ export function useTimeEntries(
 }
 
 export function formatMinutes(minutes: number): string {
+  if (minutes < 0) return '0m'; // Guard against negative durations (#20)
   const h = Math.floor(minutes / 60);
   const m = minutes % 60;
   return h > 0 ? `${h}h ${m}m` : `${m}m`;
+}
+
+/**
+ * Check if a time entry crosses midnight (clock-in and clock-out on different dates).
+ * Relevant for night shifts (#4 midnight crossover).
+ */
+export function isCrossMidnight(entry: { clock_in: string; clock_out: string | null }): boolean {
+  if (!entry.clock_out) return false;
+  const inDate = new Date(entry.clock_in).toISOString().slice(0, 10);
+  const outDate = new Date(entry.clock_out).toISOString().slice(0, 10);
+  return inDate !== outDate;
 }
 
 // Office locations
